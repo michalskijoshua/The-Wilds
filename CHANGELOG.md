@@ -11,8 +11,8 @@ Director update: big patches allowed; IDs and saves need not be preserved.
 - **Native spawning replaces the one-per-500-block-square spawner** (`spawn_rules/frost_lynx.json`): taiga (all
   kinds, incl. old growth), snowy taiga, grove, snowy plains and other frozen land, windswept forest. Weight 6,
   1-2 at a time, at most 3 near each other, daylight, on grass/podzol/dirt/snow/moss. Works in explored chunks.
-- Skins: `frost_lynx_snow_white.png` and `frost_lynx_copperwood.png` are **interim recolours** of the original
-  skin until the Codex skins (Frost Lynx - Snow White / Copperwood .bbmodel) are exported in; same UV layout.
+- Skins: the Codex Snow White and Copperwood skins, extracted from their .bbmodel files (same 512 x 512 UV layout
+  as the original, which is the Silver coat).
 - New render controller `controller.render.wilds.frost_lynx` (`Array.skins[q.variant]`).
 - Test hook: `/scriptevent wilds:lynx_coat silver|snow|copper` (nearest lynx); `lynx_info` shows the coat.
   `lynx_visit` removed.
@@ -20,6 +20,20 @@ Director update: big patches allowed; IDs and saves need not be preserved.
   in 8 biomes: snowy (cold_taiga, grove, ice_plains) gave only Snow White/Silver, snow-free (taiga, mega_taiga,
   redwood_taiga_mutated, extreme_hills_plus_trees, plains) only Copperwood/Silver. Natural spawn rate needs a
   player in game (not testable headless). Console hook: `/scriptevent wilds:test lynx_info x y z`.
+
+### Basalt armour (Tier III), first specialty armour set
+
+- New: `wilds:tempered_basalt_plate` (shapeless: 4 polished basalt + 1 magma cream + 1 obsidian -> 2) and
+  `wilds:basalt_helmet|chestplate|leggings|boots` (standard armour shapes, 24 plates a set).
+- Tier III stats: protection 3/8/6/3 (20), durability 363/528/495/429, enchantability 10, repairs with a plate
+  (+25%), non-stackable, tagged `minecraft:is_armor`.
+- Full set: no fire/burning damage, lava damage halved, never left burning (`scripts/armour.js`; not Fire Resistance).
+- Looks: Codex models (assets/armour/basalt) as player attachables; anchor bones renamed to the player skeleton.
+- Icons: **interim 16 x 16 pixel icons** until PixelLab art lands in `assets/armour/basalt/icons/`.
+- `tools/armour_build.py` builds any set from a short spec (items, recipes, attachables, icons, names); Carapax,
+  Gloom Moth and Tuskbeast can be added there once their materials are set.
+- Tested on BDS: items and recipes load with no errors, pieces equip into armour slots. Fire/lava effect needs a
+  player in game. Console hook: `/scriptevent wilds:test armour 0 0 0`.
 
 ## 0.0.23 (25 Nov 2026): Aetherseed Roost model
 

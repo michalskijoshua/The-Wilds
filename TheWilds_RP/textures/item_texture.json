@@ -118,6 +118,21 @@
     },
     "wilds_aetherseed_roost": {
       "textures": "textures/items/wilds/aetherseed_roost"
+    },
+    "wilds_tempered_basalt_plate": {
+      "textures": "textures/items/wilds/armour/tempered_basalt_plate"
+    },
+    "wilds_basalt_helmet": {
+      "textures": "textures/items/wilds/armour/basalt_helmet"
+    },
+    "wilds_basalt_chestplate": {
+      "textures": "textures/items/wilds/armour/basalt_chestplate"
+    },
+    "wilds_basalt_leggings": {
+      "textures": "textures/items/wilds/armour/basalt_leggings"
+    },
+    "wilds_basalt_boots": {
+      "textures": "textures/items/wilds/armour/basalt_boots"
     }
   }
 }
