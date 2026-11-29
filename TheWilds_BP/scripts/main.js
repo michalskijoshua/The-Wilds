@@ -67,6 +67,8 @@ const stand = (x, y, z) => ({ dimension: world.getDimension("overworld"), locati
 let moveRun, cageHeld;
 const FORMS_LIST = Object.keys(DROPS);
 const TESTS = {
+  lynx_info: (p) => { const d = p.dimension; let b; try { b = d.getBiome(p.location)?.id; } catch { /* */ }
+    const ls = d.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 48 }); p.sendMessage(`biome ${b}: ${ls.length} lynx`); for (const l of ls) p.sendMessage(lynxInfo(l)); },
   seat: (p, [owner]) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 16, closest: 1 })[0]; p.sendMessage(b ? `seated ${testSeat(b, owner)}` : "no beast"); },
   move: (p, [on]) => {
     if (moveRun !== undefined) { system.clearRun(moveRun); moveRun = undefined; }

@@ -16,7 +16,10 @@ Director update: big patches allowed; IDs and saves need not be preserved.
 - New render controller `controller.render.wilds.frost_lynx` (`Array.skins[q.variant]`).
 - Test hook: `/scriptevent wilds:lynx_coat silver|snow|copper` (nearest lynx); `lynx_info` shows the coat.
   `lynx_visit` removed.
-- Status: static checks only (JSON parses, scripts pass `node --check`); not yet run in game.
+- Status: **tested on Bedrock Dedicated Server 1.26.66.1**: pack loads with no content-log errors; 48 summons
+  in 8 biomes: snowy (cold_taiga, grove, ice_plains) gave only Snow White/Silver, snow-free (taiga, mega_taiga,
+  redwood_taiga_mutated, extreme_hills_plus_trees, plains) only Copperwood/Silver. Natural spawn rate needs a
+  player in game (not testable headless). Console hook: `/scriptevent wilds:test lynx_info x y z`.
 
 ## 0.0.23 (25 Nov 2026): Aetherseed Roost model
 
