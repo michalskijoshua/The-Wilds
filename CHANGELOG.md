@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.0.24 (29 Nov 2026): Frost Lynx coats and natural spawning
+
+Director update: big patches allowed; IDs and saves need not be preserved.
+- **Three coats** (`minecraft:variant`, picked at spawn from the biome):
+  - 0 Silver (the original tan coat): snowy and snow-free biomes.
+  - 1 Snow White: snowy biomes only (tags `frozen`, `cold`, `grove`, `snowy_slopes`); 70% of snowy spawns.
+  - 2 Copperwood (summer coat): snow-free biomes only, never in snow; 65% of snow-free spawns.
+  - Lynxes from before 0.0.24 show as Silver. Taming keeps the coat.
+- **Native spawning replaces the one-per-500-block-square spawner** (`spawn_rules/frost_lynx.json`): taiga (all
+  kinds, incl. old growth), snowy taiga, grove, snowy plains and other frozen land, windswept forest. Weight 6,
+  1-2 at a time, at most 3 near each other, daylight, on grass/podzol/dirt/snow/moss. Works in explored chunks.
+- Skins: `frost_lynx_snow_white.png` and `frost_lynx_copperwood.png` are **interim recolours** of the original
+  skin until the Codex skins (Frost Lynx - Snow White / Copperwood .bbmodel) are exported in; same UV layout.
+- New render controller `controller.render.wilds.frost_lynx` (`Array.skins[q.variant]`).
+- Test hook: `/scriptevent wilds:lynx_coat silver|snow|copper` (nearest lynx); `lynx_info` shows the coat.
+  `lynx_visit` removed.
+- Status: static checks only (JSON parses, scripts pass `node --check`); not yet run in game.
+
 ## 0.0.23 (25 Nov 2026): Aetherseed Roost model
 
 - The Roost's placeholder look is replaced by the real model: a carved oak pedestal with a woven, mossy nest

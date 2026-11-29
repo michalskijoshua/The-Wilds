@@ -27,7 +27,7 @@ import { lock, unlock } from "./core/txn.js";
 import { immunityStats } from "./tusk/durability.js";
 import { dropsFor, DROPS } from "./mimic/drops.js";
 import { EGGS } from "./eggs_data.js";
-import { lynxSpawner, setMode, reward, lynxInfo, lynxStats } from "./lynx.js";
+import { setMode, reward, lynxInfo, lynxStats } from "./lynx.js";
 import { bloomVisit, looksAt, spawnBloomling, bloomStats, LOOKS as BLOOM_LOOKS } from "./bloomling.js";
 import { seedSpawner, spawnSeed, boneMeal, seedReport, summonZombie, snuff, villageCheck } from "./aether/life.js";
 
@@ -192,11 +192,12 @@ const TESTS = {
   },
   bloom_list: (p) => { const c = {}; for (const b of p.dimension.getEntities({ type: "wilds:bloomling", location: p.location, maxDistance: 64 })) { const k = `${BLOOM_LOOKS[b.getComponent("minecraft:mark_variant")?.value ?? 0]}${b.getComponent("minecraft:is_baby") ? "(baby)" : ""}${b.getComponent("minecraft:persistent") ? "" : "(wild)"}`; c[k] = (c[k] ?? 0) + 1; } p.sendMessage(JSON.stringify(c)); },
   // Frost Lynx (0.0.14)
-  lynx_visit: (p) => { lynxSpawner.visit(p); p.sendMessage(lynxSpawner.info(p)); },
   lynx_info: (p) => { for (const l of p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 48 })) p.sendMessage(lynxInfo(l)); p.sendMessage(JSON.stringify(lynxStats)); },
   lynx_tame: (p, [owner]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
     l.triggerEvent("wilds:on_tame"); l.setDynamicProperty("wilds:owner", owner ?? "test"); l.setDynamicProperty("wilds:mode", "follow"); system.runTimeout(() => p.sendMessage(lynxInfo(l)), 2); },
   lynx_mode: (p, [mode]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx"); setMode(l, mode); system.runTimeout(() => p.sendMessage(lynxInfo(l)), 2); },
+  lynx_coat: (p, [c]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    l.triggerEvent(`wilds:coat_${c ?? "silver"}`); system.runTimeout(() => p.sendMessage(lynxInfo(l)), 2); },   // silver | snow | copper
   lynx_trick: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; p.sendMessage(l ? `trick ${reward(undefined, l)} | ${JSON.stringify(lynxStats)}` : "no lynx"); },
   // Cage (0.0.13): catch the nearest creature, then let it out here (optionally as if kept N minutes)
   cage_catch: (p) => {

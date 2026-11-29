@@ -187,6 +187,26 @@
           ]
         }
       }
+    },
+    "controller.render.wilds.frost_lynx": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.silver",
+            "Texture.snow_white",
+            "Texture.copperwood"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.variant]"
+      ]
     }
   }
 }

@@ -7,7 +7,9 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/frost_lynx/frost_lynx"
+        "silver": "textures/entity/frost_lynx/frost_lynx",
+        "snow_white": "textures/entity/frost_lynx/frost_lynx_snow_white",
+        "copperwood": "textures/entity/frost_lynx/frost_lynx_copperwood"
       },
       "geometry": {
         "default": "geometry.wilds_frost_lynx"
@@ -35,7 +37,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.wilds.frost_lynx"
       ],
       "spawn_egg": {
         "base_color": "#d9e4ea",

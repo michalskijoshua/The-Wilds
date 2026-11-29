@@ -1,5 +1,6 @@
 // Frost Lynx (0.0.14, Batch C, Director 24 Nov 2026).
-//   Wild: snowy spruce (cold_taiga), one per 500 x 500 square, back 1 real day after it dies. Flees players (at 11
+//   Wild: native spawn rule (0.0.24) in taiga, snowy taiga, grove, snowy plains and windswept forest; 1-2 at a time.
+//         Three coats by biome: Snow White (snow), Silver (both), Copperwood (summer coat, never in snow). Flees players (at 11
 //         blocks; 4 when you sneak; a sneaking player holding raw meat is not feared). Never fights back. Hunts
 //         rabbits, chickens and Bloomlings at dusk and night (entity file).
 //   Taming: raw meat (beef, porkchop, mutton, chicken, rabbit), about 1 in 3 per feed (vanilla tameable). The tamer owns it.
@@ -14,7 +15,7 @@ import { guard, dbg, sfx, dist } from "./core/util.js";
 import { entityById } from "./core/util.js";
 import { near, lock, unlock, pay } from "./core/txn.js";
 import { registerCompanion, isDown, healDown, note } from "./companions.js";
-import { squareSpawner, squareTaken } from "./core/spawner.js";
+import { squareTaken } from "./core/spawner.js";
 
 const LYNX = "wilds:frost_lynx";
 export const MEAT = ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"];
@@ -31,11 +32,10 @@ const tameOf = (e) => e.getComponent("minecraft:tameable");
 const ownerId = (e) => { try { return e.getDynamicProperty("wilds:owner") ?? tameOf(e)?.tamedToPlayerId; } catch { return undefined; } };   // TW-04: our record first
 const isTamed = (e) => !!e.getComponent("minecraft:is_tamed");
 
-export const LYNX_BIOMES = ["cold_taiga", "cold_taiga_hills", "cold_taiga_mutated"];
-export const lynxSpawner = squareSpawner({
-  key: "frost_lynx", square: 500, returnMs: 24 * 3600 * 1000, fits: (b) => LYNX_BIOMES.includes(b),
-  spawn: (dim, spot) => dim.spawnEntity(LYNX, spot),
-});
+// 0.0.24: wild lynxes come from the native spawn rule (spawn_rules/frost_lynx.json), not the one-per-square spawner.
+// Coat is picked at spawn from the biome (entity file): Snow White (snow only), Silver (anywhere), Copperwood (no snow).
+export const COATS = ["Silver", "Snow White", "Copperwood"];
+export const coatOf = (e) => COATS[e.getComponent("minecraft:variant")?.value ?? 0] ?? "Silver";
 
 // tamed: remember the owner (also for players who are offline) and greet
 world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("lynx.tame", (e) => {
@@ -104,7 +104,7 @@ world.afterEvents.entityHurt.subscribe(guard("lynx.bite", (e) => {
   anim(a, isTamed(a) ? "pin_and_bite" : "rabbit_pounce"); lynxStats.bites++;
   sfx(a.dimension, "wilds.frost_lynx.pounce", a.location);
 }));
-export const lynxInfo = (l) => `lynx ${Math.floor(l.location.x)},${Math.floor(l.location.y)},${Math.floor(l.location.z)}: tamed ${isTamed(l)}, owner ${ownerId(l) ?? "-"}, mode ${l.getDynamicProperty("wilds:mode") ?? "-"}, staying ${l.getComponent("minecraft:skin_id")?.value === 1}, speed ${l.getComponent("minecraft:movement")?.defaultValue ?? l.getComponent("minecraft:movement")?.currentValue}, hp ${l.getComponent("minecraft:health")?.currentValue}`;
+export const lynxInfo = (l) => `lynx (${coatOf(l)}) ${Math.floor(l.location.x)},${Math.floor(l.location.y)},${Math.floor(l.location.z)}: tamed ${isTamed(l)}, owner ${ownerId(l) ?? "-"}, mode ${l.getDynamicProperty("wilds:mode") ?? "-"}, staying ${l.getComponent("minecraft:skin_id")?.value === 1}, speed ${l.getComponent("minecraft:movement")?.defaultValue ?? l.getComponent("minecraft:movement")?.currentValue}, hp ${l.getComponent("minecraft:health")?.currentValue}`;
 
 // ---- sounds (Codex, 0.0.18): a hiss when a wild lynx bolts from a player, a purr near its owner now and then
 const lastHiss = new Map();
