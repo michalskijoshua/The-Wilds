@@ -29,6 +29,7 @@ import { dropsFor, DROPS } from "./mimic/drops.js";
 import { EGGS } from "./eggs_data.js";
 import { setMode, reward, lynxInfo, lynxStats } from "./lynx.js";
 import { armourStats, fullSet } from "./armour.js";
+import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock } from "./kindlesprite.js";
 import { bloomVisit, looksAt, spawnBloomling, bloomStats, LOOKS as BLOOM_LOOKS } from "./bloomling.js";
 import { seedSpawner, spawnSeed, boneMeal, seedReport, summonZombie, snuff, villageCheck } from "./aether/life.js";
 
@@ -68,6 +69,11 @@ const stand = (x, y, z) => ({ dimension: world.getDimension("overworld"), locati
 let moveRun, cageHeld;
 const FORMS_LIST = Object.keys(DROPS);
 const TESTS = {
+  ks_info: (p) => { for (const e of p.dimension.getEntities({ type: "wilds:kindlesprite", location: p.location, maxDistance: 32 })) p.sendMessage(ksInfo(e));
+    const b = p.dimension.getBlock(p.location); p.sendMessage(`block ${b?.typeId} ${JSON.stringify(b?.permutation.getAllStates())} bond ${bondAtBlock(p.dimension.id, p.location)}`); p.sendMessage(`lures ${JSON.stringify(ksLures())} ${JSON.stringify(ksStats)}`); },
+  ks_lure: (p) => p.sendMessage(`lure ${testLure(p, p.location)}`),
+  ks_release: (p, [bond]) => p.sendMessage(testRelease(bond)),
+  ks_recapture: (p, [bond]) => p.sendMessage(testRecapture(bond)),
   armour: (p) => { for (const pl of world.getAllPlayers()) p.sendMessage(`${pl.name}: set ${fullSet(pl) ?? "-"}`); p.sendMessage(JSON.stringify(armourStats)); },
   lynx_info: (p) => { const d = p.dimension; let b; try { b = d.getBiome(p.location)?.id; } catch { /* */ }
     const ls = d.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 48 }); p.sendMessage(`biome ${b}: ${ls.length} lynx`); for (const l of ls) p.sendMessage(lynxInfo(l)); },

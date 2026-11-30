@@ -1,0 +1,98 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:spawn_rules": {
+    "description": {
+      "identifier": "wilds:kindlesprite",
+      "population_control": "ambient"
+    },
+    "conditions": [
+      {
+        "minecraft:spawns_on_surface": {},
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 7,
+          "adjust_for_weather": true
+        },
+        "minecraft:spawns_on_block_filter": [
+          "minecraft:grass_block",
+          "minecraft:podzol",
+          "minecraft:dirt",
+          "minecraft:coarse_dirt",
+          "minecraft:moss_block",
+          "minecraft:pale_moss_block",
+          "minecraft:snow",
+          "minecraft:snow_layer",
+          "minecraft:mud",
+          "minecraft:mycelium"
+        ],
+        "minecraft:weight": {
+          "default": 8
+        },
+        "minecraft:herd": {
+          "min_size": 1,
+          "max_size": 2
+        },
+        "minecraft:density_limit": {
+          "surface": 4
+        },
+        "minecraft:biome_filter": {
+          "any_of": [
+            {
+              "test": "has_biome_tag",
+              "value": "forest"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "taiga"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "jungle"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "swamp"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "mangrove_swamp"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "pale_garden"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "roofed"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "birch"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "grove"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "cherry_grove"
+            },
+            {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "value": "frozen"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "operator": "!=",
+                  "value": "ocean"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

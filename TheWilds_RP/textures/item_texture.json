@@ -133,6 +133,36 @@
     },
     "wilds_basalt_boots": {
       "textures": "textures/items/wilds/armour/basalt_boots"
+    },
+    "wilds_kindle_lantern_hearth_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_hearth_lit"
+    },
+    "wilds_kindle_lantern_hearth_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_hearth_empty"
+    },
+    "wilds_kindle_lantern_autumn_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_autumn_lit"
+    },
+    "wilds_kindle_lantern_autumn_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_autumn_empty"
+    },
+    "wilds_kindle_lantern_frost_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_frost_lit"
+    },
+    "wilds_kindle_lantern_frost_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_frost_empty"
+    },
+    "wilds_kindle_lantern_verdant_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_verdant_lit"
+    },
+    "wilds_kindle_lantern_verdant_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_verdant_empty"
+    },
+    "wilds_kindle_lantern_umbral_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_umbral_lit"
+    },
+    "wilds_kindle_lantern_umbral_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_umbral_empty"
     }
   }
 }

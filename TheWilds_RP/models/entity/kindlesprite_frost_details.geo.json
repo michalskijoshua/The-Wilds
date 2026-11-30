@@ -1,0 +1,1805 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.wilds_kindlesprite_frost_layer1",
+        "texture_width": 512,
+        "texture_height": 512,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "kindlesprite",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "hearth",
+          "pivot": [
+            0,
+            22,
+            0
+          ],
+          "cubes": [],
+          "parent": "kindlesprite"
+        },
+        {
+          "name": "firebox",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [],
+          "parent": "hearth"
+        },
+        {
+          "name": "lower_ember",
+          "pivot": [
+            0,
+            13,
+            0
+          ],
+          "cubes": [],
+          "parent": "hearth"
+        },
+        {
+          "name": "left_arm",
+          "pivot": [
+            9.25,
+            25.25,
+            -0.75
+          ],
+          "cubes": [],
+          "parent": "hearth"
+        },
+        {
+          "name": "left_hook",
+          "pivot": [
+            16.5,
+            26.5,
+            -0.75
+          ],
+          "cubes": [],
+          "parent": "left_arm"
+        },
+        {
+          "name": "left_lantern",
+          "pivot": [
+            20.5,
+            27,
+            -0.75
+          ],
+          "cubes": [
+            {
+              "origin": [
+                17.865000000000002,
+                14.615,
+                -3.385
+              ],
+              "size": [
+                5.269999999999996,
+                6.769999999999998,
+                4.77
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "left_hook"
+        },
+        {
+          "name": "left_lamp_light",
+          "pivot": [
+            20.5,
+            18.0,
+            -1.0
+          ],
+          "cubes": [],
+          "parent": "left_lantern"
+        },
+        {
+          "name": "right_arm",
+          "pivot": [
+            -9.25,
+            25.25,
+            -0.75
+          ],
+          "cubes": [],
+          "parent": "hearth"
+        },
+        {
+          "name": "right_hook",
+          "pivot": [
+            -16.5,
+            26.5,
+            -0.75
+          ],
+          "cubes": [],
+          "parent": "right_arm"
+        },
+        {
+          "name": "right_lantern",
+          "pivot": [
+            -20.5,
+            27,
+            -0.75
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -23.134999999999998,
+                14.615,
+                -3.385
+              ],
+              "size": [
+                5.269999999999996,
+                6.769999999999998,
+                4.77
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    22,
+                    115
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "right_hook"
+        },
+        {
+          "name": "right_lamp_light",
+          "pivot": [
+            -20.5,
+            18.0,
+            -1.0
+          ],
+          "cubes": [],
+          "parent": "right_lantern"
+        },
+        {
+          "name": "hook_ember",
+          "pivot": [
+            -20.5,
+            29.5,
+            -0.75
+          ],
+          "cubes": [],
+          "parent": "right_hook"
+        },
+        {
+          "name": "crown_high_flame",
+          "pivot": [
+            1.5,
+            32.75,
+            0.25
+          ],
+          "cubes": [],
+          "parent": "hearth"
+        },
+        {
+          "name": "crown_low_flame",
+          "pivot": [
+            -1,
+            32.75,
+            0.5
+          ],
+          "cubes": [],
+          "parent": "hearth"
+        },
+        {
+          "name": "crown_rear_flame",
+          "pivot": [
+            -0.25,
+            32.75,
+            -1.5
+          ],
+          "cubes": [],
+          "parent": "hearth"
+        },
+        {
+          "name": "light_effects",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [],
+          "parent": "kindlesprite"
+        },
+        {
+          "name": "light_mote_01",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_02",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_03",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_04",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_05",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_06",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_07",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_08",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_09",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_10",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_11",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_12",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_13",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_14",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_15",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "light_mote_16",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.45
+              ],
+              "size": [
+                1.0,
+                1.0,
+                0.9000000000000004
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    88
+                  ],
+                  "uv_size": [
+                    11,
+                    11
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "drift_streak_1",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.5
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "drift_streak_2",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.5
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "drift_streak_3",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.5
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "drift_streak_4",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.5
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "drift_streak_5",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.5,
+                -6.5
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    88
+                  ],
+                  "uv_size": [
+                    21,
+                    7
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "protective_wave_near",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.991,
+                -6.5
+              ],
+              "size": [
+                1.0,
+                0.018000000000000682,
+                1.0
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    2,
+                    2
+                  ],
+                  "uv_size": [
+                    80,
+                    80
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    2,
+                    2
+                  ],
+                  "uv_size": [
+                    80,
+                    80
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "protective_wave_far",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24.991,
+                -6.5
+              ],
+              "size": [
+                1.0,
+                0.018000000000000682,
+                1.0
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    86,
+                    2
+                  ],
+                  "uv_size": [
+                    80,
+                    80
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    86,
+                    2
+                  ],
+                  "uv_size": [
+                    80,
+                    80
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "light_effects"
+        },
+        {
+          "name": "firebox_glint",
+          "pivot": [
+            0,
+            25,
+            -6
+          ],
+          "cubes": [],
+          "parent": "light_effects"
+        }
+      ]
+    }
+  ]
+}

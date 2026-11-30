@@ -207,6 +207,68 @@
       "textures": [
         "Array.skins[q.variant]"
       ]
+    },
+    "controller.render.wilds.kindlesprite": {
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.hearth",
+            "Geometry.autumn",
+            "Geometry.frost",
+            "Geometry.verdant",
+            "Geometry.umbral"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.hearth",
+            "Texture.autumn",
+            "Texture.frost",
+            "Texture.verdant",
+            "Texture.umbral"
+          ]
+        }
+      },
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ]
+    },
+    "controller.render.wilds.kindlesprite_details": {
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.hearth_details",
+            "Geometry.autumn_details",
+            "Geometry.frost_details",
+            "Geometry.verdant_details",
+            "Geometry.umbral_details"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.hearth_details",
+            "Texture.autumn_details",
+            "Texture.frost_details",
+            "Texture.verdant_details",
+            "Texture.umbral_details"
+          ]
+        }
+      },
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ]
     }
   }
 }

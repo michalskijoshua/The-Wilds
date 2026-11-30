@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.0.25 (30 Nov 2026): Kindlesprite and the Bonded Lantern
+
+- **Kindlesprite** (`wilds:kindlesprite`): the five Codex models, base + emissive "details" layer, their 9 clips.
+  Drifts at dusk and night (native spawn rule, ambient, 1-2 at a time) in forest, taiga, birch/dark forest, jungle,
+  swamp, grove, cherry grove, snowy land and the Pale Garden. Variant from the biome: **Umbral** in the Pale Garden,
+  **Frost** in snow, **Verdant** in jungle/swamp, **Autumn** in birch/dark forest, **Hearth** everywhere else.
+  Wild ones despawn far from players, greet a sneaking player, start at others. No fire/lava/fall damage.
+- **Bonding**: place a lantern (or tap one with an empty hand); the closest wild sprite within 6 blocks drifts to it,
+  gathers light and flies in. The lantern becomes a lit Kindlesprite Lantern in its colour (block
+  `wilds:kindle_lantern`, states variant/lit/hanging; light 15 lit, 10 empty). Held lanterns and cages never capture.
+- **Using it**: break it to carry it (the item keeps the bond in its lore). Use the lit lantern in the air = the sprite
+  comes out. Hold its lantern = it follows you (teleports along past 24 blocks and across dimensions). Place or hang
+  the lantern = it stays within 12 blocks. Use the lantern on the sprite, or in the air within 8 blocks = back in.
+  Tap a placed lantern with an empty hand = let out / call in. Whoever holds the lantern controls the sprite.
+- **Abilities (released only)**, with particles: Hearth *Ward* (monsters within 6 pushed away, flame ring, every 2 s);
+  Autumn *Harvest Glow* (crops within 3 may grow a stage, every 8 s); Frost *Chill* (monsters within 6 get Slowness II
+  3 s, snowflakes); Verdant *Mending Glow* (players within 5 get Regeneration I 5 s, every 6 s); Umbral *Dread Lure*
+  (monsters within 16 are drawn toward it, soul wisps, every 1.5 s).
+- A bonded sprite never dies: lethal damage sends it back into its lantern. One record per bond (`wilds:ks:<id>`) is
+  the truth; a duplicate bonded sprite that loads is removed. Lantern blocks can't be blown up.
+- Interim lantern art (plain box lantern, 10 textures, icons) until Codex delivers: `CODEX_HANDOFF_KINDLESPRITE.md`.
+- `tools/kindlesprite_build.py` regenerates every Kindlesprite file (client and behaviour).
+- **Tested on BDS 1.26.66.1**: no content-log errors; variants by biome correct in 6 biomes (18 summons); a wild
+  sprite 4 blocks from a placed lantern flew in within ~3 s and the lantern became a lit Hearth lantern; the bond
+  survived a restart; release dims the lantern; Ward fired on a zombie; a lethal hit sent it back in; release and
+  recapture repeat cleanly. Not testable headless: item use, follow, placing/breaking by a player, how it looks.
+  Console hooks: `ks_info`, `ks_lure`, `ks_release <bond>`, `ks_recapture <bond>`.
+
 ## 0.0.24 (29 Nov 2026): Frost Lynx coats and natural spawning
 
 Director update: big patches allowed; IDs and saves need not be preserved.

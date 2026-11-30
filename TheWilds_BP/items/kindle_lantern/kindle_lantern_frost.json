@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wilds:kindle_lantern_frost",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wilds_kindle_lantern_frost_lit",
+      "minecraft:display_name": {
+        "value": "item.wilds:kindle_lantern_frost.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:block_placer": {
+        "block": "wilds:kindle_lantern"
+      },
+      "minecraft:tags": {
+        "tags": [
+          "wilds:kindle_lantern"
+        ]
+      }
+    }
+  }
+}
