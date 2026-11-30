@@ -32,7 +32,10 @@ PATTERN = {"helmet": ["MMM", "M M"], "chestplate": ["M M", "MMM", "MMM"], "leggi
 TITLE = {"helmet": "Helmet", "chestplate": "Chestplate", "leggings": "Leggings", "boots": "Boots"}
 BONE_MAP = {"head_anchor": "head", "chest_anchor": "body", "waist_anchor": "body", "arm_r_anchor": "rightArm",
             "arm_l_anchor": "leftArm", "leg_r_anchor": "rightLeg", "leg_l_anchor": "leftLeg",
-            "boot_r_anchor": "rightLeg", "boot_l_anchor": "leftLeg"}
+            "boot_r_anchor": "rightLeg", "boot_l_anchor": "leftLeg",
+            "fit_head": "head", "fit_body": "body", "fit_waist": "body", "fit_leftarm": "leftArm", "fit_rightarm": "rightArm",
+            "fit_leftleg": "leftLeg", "fit_rightleg": "rightLeg"}
+PIVOT = {"head": [0, 24, 0], "body": [0, 24, 0], "rightArm": [-5, 22, 0], "leftArm": [5, 22, 0], "rightLeg": [-1.9, 12, 0], "leftLeg": [1.9, 12, 0]}
 
 SETS = {
     "basalt": dict(
@@ -40,6 +43,11 @@ SETS = {
         material=dict(id="tempered_basalt_plate", name="Tempered Basalt Plate",
                       recipe=dict(ingredients=[("minecraft:polished_basalt", 4), ("minecraft:magma_cream", 1), ("minecraft:obsidian", 1)], count=2)),
         palette=dict(o=(33, 31, 38), d=(53, 52, 61), m=(72, 69, 78), l=(103, 97, 106), c=(185, 118, 64), r=(226, 186, 131)),
+    ),
+    "tuskbeast": dict(
+        name="Tuskbeast", tier=2, texture="tuskbeast_armour",
+        material=dict(id="tuskbeast_hide", name="Tuskbeast Hide"),   # dropped by wild Tuskbeasts (6-10), no recipe
+        palette=dict(o=(42, 28, 20), d=(83, 55, 39), m=(133, 86, 55), l=(171, 121, 80), c=(141, 170, 195), r=(233, 214, 170)),
     ),
 }
 
@@ -93,7 +101,10 @@ def geometry(src, ident):
         if n in BONE_MAP:
             pb = BONE_MAP[n]
             if pb in seen: continue                                        # e.g. waist + chest both on body: keep one
-            seen.add(pb); nb = {k: v for k, v in b.items() if k != "parent"}; nb["name"] = pb; out.append(nb); continue
+            nb = {k: v for k, v in b.items() if k != "parent"}; nb["name"] = pb; nb["pivot"] = PIVOT[pb]
+            if pb in seen:                                                 # a second part on the same player bone (waist on body)
+                nb["name"] = f"wilds_{n}"; nb["parent"] = pb
+            seen.add(pb); out.append(nb); continue
         nb = dict(b); nb["name"] = f"wilds_{n}"                            # keep cubes in uniquely named child bones
         par = b.get("parent")
         nb["parent"] = renamed.get(par, f"wilds_{par}")
@@ -122,8 +133,8 @@ def build(key, s):
         "description": {"identifier": mid, "menu_category": {"category": "items"}},
         "components": {"minecraft:icon": f"wilds_{mat['id']}", "minecraft:display_name": {"value": f"item.{mid}.name"}, "minecraft:max_stack_size": 64}}})
     lang[f"item.{mid}.name"] = mat["name"]
-    r = mat["recipe"]
-    wj(f"{BP}/recipes/armour/{mat['id']}.json", {"format_version": FMT, "minecraft:recipe_shapeless": {
+    r = mat.get("recipe")
+    if r: wj(f"{BP}/recipes/armour/{mat['id']}.json", {"format_version": FMT, "minecraft:recipe_shapeless": {
         "description": {"identifier": mid}, "tags": ["crafting_table"],
         "ingredients": [{"item": i, "count": n} for i, n in r["ingredients"]],
         "unlock": [{"item": r["ingredients"][0][0]}], "result": {"item": mid, "count": r["count"]}}})

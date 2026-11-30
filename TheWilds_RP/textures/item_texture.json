@@ -172,6 +172,21 @@
     },
     "wilds_fur_copperwood": {
       "textures": "textures/items/wilds/fur_copperwood"
+    },
+    "wilds_tuskbeast_hide": {
+      "textures": "textures/items/wilds/armour/tuskbeast_hide"
+    },
+    "wilds_tuskbeast_helmet": {
+      "textures": "textures/items/wilds/armour/tuskbeast_helmet"
+    },
+    "wilds_tuskbeast_chestplate": {
+      "textures": "textures/items/wilds/armour/tuskbeast_chestplate"
+    },
+    "wilds_tuskbeast_leggings": {
+      "textures": "textures/items/wilds/armour/tuskbeast_leggings"
+    },
+    "wilds_tuskbeast_boots": {
+      "textures": "textures/items/wilds/armour/tuskbeast_boots"
     }
   }
 }

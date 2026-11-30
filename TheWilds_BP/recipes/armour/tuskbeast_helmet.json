@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:tuskbeast_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:tuskbeast_hide"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:tuskbeast_hide"
+      }
+    ],
+    "result": {
+      "item": "wilds:tuskbeast_helmet",
+      "count": 1
+    }
+  }
+}

@@ -61,6 +61,7 @@ const PAGES = [
     "§lCage:§r catches Aetherseeds and Bloomlings. Tap the ground with a full cage to let it out.",
     "§lAetherseed Roost:§r a home for one Aetherseed.",
     "§lBasalt armour:§r craft Tempered Basalt Plates (4 polished basalt, 1 magma cream, 1 obsidian makes 2). A full set stops fire from hurting you and halves lava damage.",
+    "§lTuskbeast armour:§r made from Tuskbeast Hide, which wild Tuskbeasts drop (6 to 10 each; tamed ones never drop any). 24 hides make a full set, and a full set means you never freeze.",
     "§lName tags§r work on all your creatures."] },
 ];
 

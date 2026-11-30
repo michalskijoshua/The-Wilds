@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.32 (30 Nov 2026): Tuskbeast armour (Tier II)
+
+- `wilds:tuskbeast_hide`: wild Tuskbeasts drop 6-10 (Looting +0-2); tamed ones drop nothing (no reason to kill a mount).
+- `wilds:tuskbeast_helmet|chestplate|leggings|boots`: standard armour shapes from hide (24 a set). Tier II: protection
+  3/7/6/3 (19), durability 275/400/375/325, enchantability 10, repair with hide (+25%).
+- Full set: immune to freezing damage only (powder snow, freezing). Ivory: not added (no use approved yet).
+- Codex's Tuskbeast armour models as attachables (`fit_*` bones mapped to the player skeleton, pivots matched).
+  Interim icons until PixelLab art. Field Guide updated.
+- Tested on BDS: loads with no errors; a killed wild Tuskbeast dropped Tuskbeast Hide.
+
 ## 0.0.31 (30 Nov 2026): landmark creatures, hiding trick
 
 - **Oni Cairn, Meadow Colossus, Serpentwreath**: Codex's models and animations (assets/landmarks, built by

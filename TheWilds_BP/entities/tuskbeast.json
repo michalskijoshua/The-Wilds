@@ -96,6 +96,9 @@
           "speed_multiplier": 1.2,
           "target_dist": 0.0,
           "track_target": true
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/wilds_tuskbeast_wild.json"
         }
       },
       "wilds:tame": {
