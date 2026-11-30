@@ -13,7 +13,7 @@ const PAGES = [
     "§lMeeting one:§r it is shy and runs from people. §eSneak§r and hold raw meat and it will let you come close.",
     "§lTaming:§r feed it raw meat (beef, pork, mutton, chicken or rabbit). It may take a few tries.",
     "§lA hurt lynx:§r sometimes you find one resting and limping. Feed it raw meat until it is better, and it will choose you as its friend.",
-    "§lYour lynx:§r tap it with an empty hand: Follow, Stay or Wander. Raw meat makes it do a trick. It protects you.",
+    "§lYour lynx:§r tap it with an empty hand: Follow, Stay or Wander. Raw meat makes it do a trick: a spin, a paw, a listen, or it hides and pops back out. It protects you.",
     "§lIf it gets hurt:§r it never dies; it lies down knocked out. Feed it raw meat to help it up. It is saved from lava, water and falling out of the world.",
     "§lLost it?§r Use your Companion Whistle (bone + iron nugget) to call it back.",
     "§lGives:§r fur. It does not have babies."] },
@@ -51,6 +51,11 @@ const PAGES = [
     "§lFood:§r it eats flowers.",
     "§lBreeding:§r give two grown Bloomlings a small flower. The baby looks like one of its parents.",
     "§lCarrying:§r catch it with a Cage; it keeps its name, health and age."] },
+  { name: "Wonders", icon: "§5", text: [
+    "§lOni Cairn:§r a huge stone guardian who lives alone among cherry trees. Very rare. It paces under its trees and warns you if you come close. Nobody knows yet what happens if you challenge it...",
+    "§lMeadow Colossus:§r a gentle giant that wanders the meadows and plains. Sometimes it stops and flowers grow all around it. If you hurt it, it curls up into a big boulder until it feels safe.",
+    "§lSerpentwreath:§r a long, shining sky serpent that circles high above the tallest mountain peaks. Look up!",
+    "§lThey come back:§r if a wonder is lost, another may appear in its place after a few days."] },
   { name: "Handy things", icon: "§f", text: [
     "§lCompanion Whistle§r (bone + iron nugget): see all your companions, where they are, and call them to you.",
     "§lCage:§r catches Aetherseeds and Bloomlings. Tap the ground with a full cage to let it out.",

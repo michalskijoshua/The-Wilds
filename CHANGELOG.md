@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.0.31 (30 Nov 2026): landmark creatures, hiding trick
+
+- **Oni Cairn, Meadow Colossus, Serpentwreath**: Codex's models and animations (assets/landmarks, built by
+  `tools/landmark_build.py`) replace the placeholder markers; the landmark planner places them as before.
+  - Oni Cairn (scale 0.6): paces slowly within 10 blocks of where it appeared; warning gesture to players within 10
+    blocks (every 20 s at most). Can't be hurt: its boss fight isn't designed yet (Phase II: OPEN).
+  - Meadow Colossus (scale 0.5, ~12 blocks tall): wanders slowly; sometimes a "meadow blessing" grows up to 6 flowers
+    on grass around it; when hurt it curls into a boulder (can't be hurt) for 30 s, then uncurls. Never attacks.
+  - Serpentwreath (scale 0.6): circles 24 blocks around where it appeared, high up, can't be hurt.
+  - Stormmantle keeps the placeholder marker (no model yet).
+- Frost Lynx: **hiding is a trick** (slip into hiding, stay hidden ~3 s, pop out), alongside spin, paw and listen.
+- Field Guide: "Wonders" page.
+- Tested on BDS: all three load without content-log warnings; Oni took no damage and paced; Colossus curled on
+  being hit; Serpentwreath circled. Test hook: `beings`.
+
 ## 0.0.30 (30 Nov 2026): QA Patch C, batch 3
 
 `AUDIT_TRACKER.md`: TW-78, 88, 91, 92 and the Phase II Lynx rescue.

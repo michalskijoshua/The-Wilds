@@ -16,9 +16,9 @@ export const RETURN_FELLED = true, RETURN_MS = 3 * 24 * 3600 * 1000;   // defaul
 // player, and their own return time and role. Numbers other than the 3-day default are Claude's proposals.
 export const KINDS = [
   // chance = share of cells that hold this kind (proposal, except Oni: cherry groves only, approved)
-  { key: "oni", name: "Oni Cairn", chance: 1.0, biomes: ["cherry_grove"], role: "stationary landmark", w: 3, h: 4, minPlayer: 40, returnMs: RETURN_MS },
-  { key: "colossus", name: "Meadow Colossus", chance: 0.5, biomes: ["meadow", "plains", "sunflower_plains", "flower_forest"], role: "neutral giant", w: 5, h: 9, minPlayer: 48, returnMs: RETURN_MS },
-  { key: "serpent", name: "Serpentwreath", chance: 0.15, biomes: ["jagged_peaks", "frozen_peaks", "stony_peaks", "snowy_slopes"], role: "rare high-altitude wonder (not a boss, not tameable)", w: 5, h: 5, flying: true, air: 24, minPlayer: 64, returnMs: RETURN_MS },
+  { key: "oni", name: "Oni Cairn", chance: 1.0, biomes: ["cherry_grove"], role: "solitary guardian (paces under its trees)", w: 5, h: 5, minPlayer: 40, returnMs: RETURN_MS },
+  { key: "colossus", name: "Meadow Colossus", chance: 0.5, biomes: ["meadow", "plains", "sunflower_plains", "flower_forest"], role: "peaceful giant (wanders, curls up when hurt)", w: 11, h: 12, minPlayer: 48, returnMs: RETURN_MS },
+  { key: "serpent", name: "Serpentwreath", chance: 0.15, biomes: ["jagged_peaks", "frozen_peaks", "stony_peaks", "snowy_slopes"], role: "rare high-altitude wonder (not a boss, not tameable)", w: 9, h: 6, flying: true, air: 24, minPlayer: 64, returnMs: RETURN_MS },
   { key: "storm", name: "Stormmantle", chance: 0.35, biomes: ["extreme_hills", "extreme_hills_mutated", "extreme_hills_plus_trees", "extreme_hills_plus_trees_mutated", "extreme_hills_edge", "stony_peaks"], role: "neutral giant", w: 5, h: 8, minPlayer: 48, returnMs: RETURN_MS },
 ];
 // TW-42: plans differ per world (the world seed, or a saved random salt if a seed can't be read) and stay the same in
@@ -31,7 +31,10 @@ export function worldSalt() {
   else { saltCache = world.getDynamicProperty("wilds:world_salt") ?? (Math.random() * 2 ** 31) | 0; world.setDynamicProperty("wilds:world_salt", saltCache); }
   return saltCache;
 }
-const MARKER = "wilds:landmark_marker";
+const MARKER = "wilds:landmark_marker";                 // Stormmantle only (model not made yet)
+// 0.0.31: Codex models for the others (landmarks/beings.js)
+const TYPE = { oni: "wilds:oni_cairn", colossus: "wilds:meadow_colossus", serpent: "wilds:serpentwreath", storm: MARKER };
+const TYPES = [...new Set(Object.values(TYPE))];
 
 /** Deterministic 0..1 from integers (32-bit mix). Same cell, same answer, on every device and every restart. */
 export function hash01(a, b, salt) {
@@ -107,10 +110,9 @@ function place(p, cx, cz, rec, kind, i) {
   entry.state = "placed"; entry.x = spot.x; entry.y = spot.y; entry.z = spot.z; entry.t = Date.now();
   jset(recKey(cx, cz), rec);                                                          // record first, then spawn
   try {
-    const m = p.dimension.spawnEntity(MARKER, spot);
-    m.setProperty("wilds:kind", i);
+    const m = p.dimension.spawnEntity(TYPE[kind.key] ?? MARKER, spot);
     m.setDynamicProperty("wilds:lm_key", key);
-    m.nameTag = `${kind.name} (placeholder)`;
+    if (m.typeId === MARKER) { m.setProperty("wilds:kind", i); m.nameTag = `${kind.name} (placeholder)`; }
     entry.id = m.id; entry.seen = Date.now(); entry.miss = 0; jset(recKey(cx, cz), rec);   // TW-69: confirmed with its id
     dbg(`placed ${kind.name} in cell ${cx},${cz} at ${spot.x} ${spot.y} ${spot.z}`);
   } catch (err) {
@@ -152,7 +154,7 @@ function reconcileCell(p) {
     const at = { x: e.x, y: e.y, z: e.z }; let loaded = false; try { loaded = !!p.dimension.getBlock(at); } catch { /* */ }
     const watched = world.getAllPlayers().some((q) => q.dimension.id === p.dimension.id && dist2d(q.location, at) <= 48);
     if (!loaded || !watched) continue;
-    const key = `${cx},${cz}:${k.key}`, found = p.dimension.getEntities({ type: MARKER, location: at, maxDistance: 96 }).find((x) => x.getDynamicProperty("wilds:lm_key") === key);
+    const key = `${cx},${cz}:${k.key}`, found = p.dimension.getEntities({ location: at, maxDistance: 96 }).filter((x) => TYPES.includes(x.typeId)).find((x) => x.getDynamicProperty("wilds:lm_key") === key);
     if (found) { e.id = found.id; e.miss = 0; changed = true; continue; }
     e.miss = (e.miss ?? 0) + 1; changed = true;
     if (e.miss >= 3) { e.state = "felled"; e.ft = now; e.lost = true; delete e.id; dbg(`${k.key} in cell ${cx},${cz} lost (3 checks): returns later`); }
@@ -168,7 +170,7 @@ world.afterEvents.entityDie.subscribe(guard("lm.die", (e) => {
   const rec = jget(recKey(cx, cz), null); if (!rec?.kinds[kind]) return;
   rec.kinds[kind].state = "felled"; rec.kinds[kind].ft = Date.now(); jset(recKey(cx, cz), rec);
   dbg(`${kind} in cell ${cell} felled; it will ${RETURN_FELLED ? "return in 3 days" : "not return"}`);
-}), { entityTypes: [MARKER] });
+}), { entityTypes: TYPES });
 
 export function landmarkInfo(player) {
   const { cx, cz } = cellOf(player.location.x, player.location.z);
@@ -185,7 +187,7 @@ export function landmarkInfo(player) {
 /** Count markers per kind among loaded entities and the records, to spot duplicates. */
 export function landmarkAudit(player) {
   const seen = {};
-  for (const m of player.dimension.getEntities({ type: MARKER })) { const k = m.getDynamicProperty("wilds:lm_key"); seen[k] = (seen[k] ?? 0) + 1; }
+  for (const m of player.dimension.getEntities().filter((x) => TYPES.includes(x.typeId))) { const k = m.getDynamicProperty("wilds:lm_key"); seen[k] = (seen[k] ?? 0) + 1; }
   const dups = Object.entries(seen).filter(([, n]) => n > 1);
   const cells = world.getDynamicPropertyIds().filter((id) => id.startsWith("wilds:lm:")).length;
   player.sendMessage(`§bRecorded cells: ${cells}. Loaded markers: ${Object.keys(seen).length}. Duplicates: ${dups.length ? dups.map(([k, n]) => `${k} x${n}`).join(", ") : "none"}.`);

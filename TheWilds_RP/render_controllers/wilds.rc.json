@@ -269,6 +269,50 @@
       "textures": [
         "Array.t[q.variant]"
       ]
+    },
+    "controller.render.wilds.oni_cairn": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.wilds.meadow_colossus": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.wilds.serpentwreath": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.wilds.serpentwreath_layer1": {
+      "geometry": "Geometry.layer1",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.layer1"
+      ]
     }
   }
 }

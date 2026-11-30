@@ -1,0 +1,147 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "wilds:meadow_colossus",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "component_groups": {
+      "wilds:walking": {
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.8,
+          "xz_dist": 16,
+          "interval": 200
+        },
+        "minecraft:skin_id": {
+          "value": 0
+        }
+      },
+      "wilds:curled": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:skin_id": {
+          "value": 1
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "all",
+              "deals_damage": "no"
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "wilds:walking"
+          ]
+        }
+      },
+      "wilds:curl": {
+        "remove": {
+          "component_groups": [
+            "wilds:walking"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:curled"
+          ]
+        }
+      },
+      "wilds:uncurl": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "wilds:curled"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wilds:walking"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "wilds",
+          "wilds_landmark",
+          "meadow_colossus",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 400,
+        "max": 400
+      },
+      "minecraft:scale": {
+        "value": 0.5
+      },
+      "minecraft:collision_box": {
+        "width": 5,
+        "height": 11
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_water": true
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:loot": {
+        "table": "loot_tables/empty.json"
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 16,
+        "probability": 0.02
+      },
+      "minecraft:physics": {},
+      "minecraft:movement": {
+        "value": 0.1
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true
+      },
+      "minecraft:jump.static": {},
+      "minecraft:variable_max_auto_step": {
+        "base_value": 2.0,
+        "controlled_value": 2.0,
+        "jump_prevented_value": 1.1
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:skin_id": {
+        "value": 0
+      }
+    }
+  }
+}

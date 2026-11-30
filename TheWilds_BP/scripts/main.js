@@ -29,6 +29,7 @@ import { dropsFor, DROPS } from "./mimic/drops.js";
 import { EGGS } from "./eggs_data.js";
 import { setMode, reward, lynxInfo, lynxStats, testRescueFeed, lynxInjured } from "./lynx.js";
 import { armourStats, fullSet } from "./armour.js";
+import { beingStats } from "./landmarks/beings.js";
 import { guidePages } from "./bestiary.js";
 import { animStats, testStomp, testCharge } from "./tusk/anim.js";
 import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock } from "./kindlesprite.js";
@@ -71,6 +72,7 @@ const stand = (x, y, z) => ({ dimension: world.getDimension("overworld"), locati
 let moveRun, cageHeld;
 const FORMS_LIST = Object.keys(DROPS);
 const TESTS = {
+  beings: (p) => { for (const t of ["wilds:oni_cairn", "wilds:meadow_colossus", "wilds:serpentwreath"]) for (const e of p.dimension.getEntities({ type: t, location: p.location, maxDistance: 96 })) p.sendMessage(`${t} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} hp ${e.getComponent("minecraft:health")?.currentValue} skin ${e.getComponent("minecraft:skin_id")?.value ?? "-"}`); p.sendMessage(JSON.stringify(beingStats)); },
   guide: (p) => p.sendMessage(`field guide pages: ${guidePages().join(", ")}`),
   lynx_injure_spawn: (p) => { const l = p.dimension.spawnEntity("wilds:frost_lynx", p.location); system.runTimeout(() => { l.triggerEvent("wilds:test_injured"); system.runTimeout(() => { l.setDynamicProperty("wilds:injured_at", Date.now()); l.getComponent("minecraft:health").setCurrentValue(4); p.sendMessage(`injured ${lynxInjured(l)}: ${lynxInfo(l)}`); }, 2); }, 2); },
   lynx_rescue: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");

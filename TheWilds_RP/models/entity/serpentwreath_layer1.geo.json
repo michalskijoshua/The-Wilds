@@ -1,0 +1,720 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.wilds_serpentwreath_layer1",
+        "texture_width": 512,
+        "texture_height": 512,
+        "visible_bounds_width": 16,
+        "visible_bounds_height": 8,
+        "visible_bounds_offset": [
+          0,
+          3,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "serpentwreath",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "neck_01",
+          "pivot": [
+            -0.92063,
+            131.96825,
+            88.38095
+          ],
+          "cubes": [],
+          "parent": "serpentwreath"
+        },
+        {
+          "name": "neck_02",
+          "pivot": [
+            -1.84127,
+            126.44444,
+            80.09524
+          ],
+          "cubes": [],
+          "parent": "neck_01"
+        },
+        {
+          "name": "neck_03",
+          "pivot": [
+            -2.7619,
+            117.2381,
+            75.49206
+          ],
+          "cubes": [],
+          "parent": "neck_02"
+        },
+        {
+          "name": "neck_04",
+          "pivot": [
+            -5.52381,
+            107.11111,
+            76.4127
+          ],
+          "cubes": [],
+          "parent": "neck_03"
+        },
+        {
+          "name": "neck_05",
+          "pivot": [
+            -9.20635,
+            96.98413,
+            71.80952
+          ],
+          "cubes": [],
+          "parent": "neck_04"
+        },
+        {
+          "name": "neck_06",
+          "pivot": [
+            -12.88889,
+            90.53968,
+            63.52381
+          ],
+          "cubes": [],
+          "parent": "neck_05"
+        },
+        {
+          "name": "spine_07",
+          "pivot": [
+            -14.73016,
+            88.69841,
+            49.71429
+          ],
+          "cubes": [],
+          "parent": "neck_06"
+        },
+        {
+          "name": "spine_08",
+          "pivot": [
+            -14.73016,
+            93.30159,
+            33.14286
+          ],
+          "cubes": [],
+          "parent": "spine_07"
+        },
+        {
+          "name": "spine_09",
+          "pivot": [
+            -12.88889,
+            104.34921,
+            18.4127
+          ],
+          "cubes": [],
+          "parent": "spine_08"
+        },
+        {
+          "name": "spine_10",
+          "pivot": [
+            -10.12698,
+            119.07937,
+            2.7619
+          ],
+          "cubes": [],
+          "parent": "spine_09"
+        },
+        {
+          "name": "spine_11",
+          "pivot": [
+            -5.52381,
+            130.12698,
+            -13.80952
+          ],
+          "cubes": [],
+          "parent": "spine_10"
+        },
+        {
+          "name": "spine_12",
+          "pivot": [
+            -0.92063,
+            137.49206,
+            -31.30159
+          ],
+          "cubes": [],
+          "parent": "spine_11"
+        },
+        {
+          "name": "spine_13",
+          "pivot": [
+            4.60317,
+            141.1746,
+            -49.71429
+          ],
+          "cubes": [],
+          "parent": "spine_12"
+        },
+        {
+          "name": "spine_14",
+          "pivot": [
+            11.04762,
+            139.33333,
+            -69.96825
+          ],
+          "cubes": [],
+          "parent": "spine_13"
+        },
+        {
+          "name": "spine_15",
+          "pivot": [
+            14.73016,
+            131.04762,
+            -90.22222
+          ],
+          "cubes": [],
+          "parent": "spine_14"
+        },
+        {
+          "name": "spine_16",
+          "pivot": [
+            15.65079,
+            117.2381,
+            -105.87302
+          ],
+          "cubes": [],
+          "parent": "spine_15"
+        },
+        {
+          "name": "spine_17",
+          "pivot": [
+            12.88889,
+            99.74603,
+            -118.7619
+          ],
+          "cubes": [],
+          "parent": "spine_16"
+        },
+        {
+          "name": "spine_18",
+          "pivot": [
+            8.28571,
+            83.1746,
+            -127.04762
+          ],
+          "cubes": [],
+          "parent": "spine_17"
+        },
+        {
+          "name": "spine_19",
+          "pivot": [
+            2.7619,
+            68.44444,
+            -129.80952
+          ],
+          "cubes": [],
+          "parent": "spine_18"
+        },
+        {
+          "name": "spine_20",
+          "pivot": [
+            -4.60317,
+            56.47619,
+            -124.28571
+          ],
+          "cubes": [],
+          "parent": "spine_19"
+        },
+        {
+          "name": "spine_21",
+          "pivot": [
+            -11.04762,
+            48.19048,
+            -111.39683
+          ],
+          "cubes": [],
+          "parent": "spine_20"
+        },
+        {
+          "name": "spine_22",
+          "pivot": [
+            -15.65079,
+            48.19048,
+            -94.8254
+          ],
+          "cubes": [],
+          "parent": "spine_21"
+        },
+        {
+          "name": "spine_23",
+          "pivot": [
+            -17.49206,
+            56.47619,
+            -78.25397
+          ],
+          "cubes": [],
+          "parent": "spine_22"
+        },
+        {
+          "name": "spine_24",
+          "pivot": [
+            -16.57143,
+            70.28571,
+            -61.68254
+          ],
+          "cubes": [],
+          "parent": "spine_23"
+        },
+        {
+          "name": "spine_25",
+          "pivot": [
+            -13.80952,
+            75.80952,
+            -45.11111
+          ],
+          "cubes": [],
+          "parent": "spine_24"
+        },
+        {
+          "name": "spine_26",
+          "pivot": [
+            -9.20635,
+            70.28571,
+            -28.53968
+          ],
+          "cubes": [],
+          "parent": "spine_25"
+        },
+        {
+          "name": "tail_27",
+          "pivot": [
+            -4.60317,
+            58.31746,
+            -15.65079
+          ],
+          "cubes": [],
+          "parent": "spine_26"
+        },
+        {
+          "name": "tail_28",
+          "pivot": [
+            -0.92063,
+            41.74603,
+            -8.28571
+          ],
+          "cubes": [],
+          "parent": "tail_27"
+        },
+        {
+          "name": "tail_29",
+          "pivot": [
+            3.68254,
+            27.93651,
+            -12.88889
+          ],
+          "cubes": [],
+          "parent": "tail_28"
+        },
+        {
+          "name": "tail_30",
+          "pivot": [
+            6.44444,
+            16.88889,
+            -24.85714
+          ],
+          "cubes": [],
+          "parent": "tail_29"
+        },
+        {
+          "name": "tail_31",
+          "pivot": [
+            7.36508,
+            12.28571,
+            -42.34921
+          ],
+          "cubes": [],
+          "parent": "tail_30"
+        },
+        {
+          "name": "tail_32",
+          "pivot": [
+            6.44444,
+            12.28571,
+            -58
+          ],
+          "cubes": [],
+          "parent": "tail_31"
+        },
+        {
+          "name": "tail_33",
+          "pivot": [
+            3.68254,
+            15.96825,
+            -73.65079
+          ],
+          "cubes": [],
+          "parent": "tail_32"
+        },
+        {
+          "name": "tail_34",
+          "pivot": [
+            0,
+            21.49206,
+            -87.46032
+          ],
+          "cubes": [],
+          "parent": "tail_33"
+        },
+        {
+          "name": "sheen_32_1",
+          "pivot": [
+            3.171813,
+            20.077732,
+            -72.085517
+          ],
+          "cubes": [],
+          "parent": "tail_32"
+        },
+        {
+          "name": "sheen_31_1",
+          "pivot": [
+            1.564864,
+            26.515238,
+            -58.621406
+          ],
+          "cubes": [],
+          "parent": "tail_31"
+        },
+        {
+          "name": "sheen_31_2",
+          "pivot": [
+            -0.654404,
+            33.63958,
+            -52.698237
+          ],
+          "cubes": [],
+          "parent": "tail_31"
+        },
+        {
+          "name": "sheen_30_1",
+          "pivot": [
+            0.561247,
+            25.659565,
+            -31.751941
+          ],
+          "cubes": [],
+          "parent": "tail_30"
+        },
+        {
+          "name": "sheen_29_1",
+          "pivot": [
+            2.453117,
+            26.207898,
+            -12.857743
+          ],
+          "cubes": [],
+          "parent": "tail_29"
+        },
+        {
+          "name": "sheen_28_1",
+          "pivot": [
+            0.446187,
+            34.063498,
+            0.875581
+          ],
+          "cubes": [],
+          "parent": "tail_28"
+        },
+        {
+          "name": "sheen_28_2",
+          "pivot": [
+            -2.155615,
+            39.991389,
+            7.627679
+          ],
+          "cubes": [],
+          "parent": "tail_28"
+        },
+        {
+          "name": "sheen_27_1",
+          "pivot": [
+            -1.896598,
+            49.027498,
+            0.518681
+          ],
+          "cubes": [],
+          "parent": "tail_27"
+        },
+        {
+          "name": "sheen_27_2",
+          "pivot": [
+            -3.524461,
+            57.084199,
+            1.138943
+          ],
+          "cubes": [],
+          "parent": "tail_27"
+        },
+        {
+          "name": "sheen_25_1",
+          "pivot": [
+            -8.771134,
+            84.239124,
+            -34.116326
+          ],
+          "cubes": [],
+          "parent": "spine_25"
+        },
+        {
+          "name": "sheen_24_1",
+          "pivot": [
+            -12.276091,
+            83.823126,
+            -51.361256
+          ],
+          "cubes": [],
+          "parent": "spine_24"
+        },
+        {
+          "name": "sheen_24_2",
+          "pivot": [
+            -11.85605,
+            87.449006,
+            -57.920642
+          ],
+          "cubes": [],
+          "parent": "spine_24"
+        },
+        {
+          "name": "sheen_23_1",
+          "pivot": [
+            -15.27001,
+            77.207237,
+            -66.57019
+          ],
+          "cubes": [],
+          "parent": "spine_23"
+        },
+        {
+          "name": "sheen_23_2",
+          "pivot": [
+            -14.736354,
+            78.249266,
+            -73.241086
+          ],
+          "cubes": [],
+          "parent": "spine_23"
+        },
+        {
+          "name": "sheen_22_1",
+          "pivot": [
+            -16.471958,
+            67.305824,
+            -86.766246
+          ],
+          "cubes": [],
+          "parent": "spine_22"
+        },
+        {
+          "name": "sheen_20_1",
+          "pivot": [
+            -11.418583,
+            53.041618,
+            -113.429144
+          ],
+          "cubes": [],
+          "parent": "spine_20"
+        },
+        {
+          "name": "sheen_17_1",
+          "pivot": [
+            7.129914,
+            95.854115,
+            -126.980884
+          ],
+          "cubes": [],
+          "parent": "spine_17"
+        },
+        {
+          "name": "sheen_16_1",
+          "pivot": [
+            9.494875,
+            118.470611,
+            -125.02554
+          ],
+          "cubes": [],
+          "parent": "spine_16"
+        },
+        {
+          "name": "sheen_16_2",
+          "pivot": [
+            8.593495,
+            128.552097,
+            -126.095081
+          ],
+          "cubes": [],
+          "parent": "spine_16"
+        },
+        {
+          "name": "sheen_15_1",
+          "pivot": [
+            12.063666,
+            130.220217,
+            -111.074837
+          ],
+          "cubes": [],
+          "parent": "spine_15"
+        },
+        {
+          "name": "sheen_15_2",
+          "pivot": [
+            10.330073,
+            139.881103,
+            -108.95328
+          ],
+          "cubes": [],
+          "parent": "spine_15"
+        },
+        {
+          "name": "sheen_14_1",
+          "pivot": [
+            11.462642,
+            142.886543,
+            -89.365672
+          ],
+          "cubes": [],
+          "parent": "spine_14"
+        },
+        {
+          "name": "sheen_14_2",
+          "pivot": [
+            9.070306,
+            149.99786,
+            -84.099079
+          ],
+          "cubes": [],
+          "parent": "spine_14"
+        },
+        {
+          "name": "sheen_13_1",
+          "pivot": [
+            5.469814,
+            153.664309,
+            -61.687612
+          ],
+          "cubes": [],
+          "parent": "spine_13"
+        },
+        {
+          "name": "sheen_13_2",
+          "pivot": [
+            2.457695,
+            158.624492,
+            -54.98141
+          ],
+          "cubes": [],
+          "parent": "spine_13"
+        },
+        {
+          "name": "sheen_12_1",
+          "pivot": [
+            1.794369,
+            148.002897,
+            -40.47832
+          ],
+          "cubes": [],
+          "parent": "spine_12"
+        },
+        {
+          "name": "sheen_11_1",
+          "pivot": [
+            -1.792951,
+            142.262738,
+            -25.611486
+          ],
+          "cubes": [],
+          "parent": "spine_11"
+        },
+        {
+          "name": "sheen_11_2",
+          "pivot": [
+            -3.029557,
+            143.597816,
+            -18.877371
+          ],
+          "cubes": [],
+          "parent": "spine_11"
+        },
+        {
+          "name": "sheen_09_1",
+          "pivot": [
+            -10.004701,
+            117.521913,
+            11.194336
+          ],
+          "cubes": [],
+          "parent": "spine_09"
+        },
+        {
+          "name": "sheen_07_1",
+          "pivot": [
+            -12.747341,
+            100.620052,
+            38.738904
+          ],
+          "cubes": [],
+          "parent": "spine_07"
+        },
+        {
+          "name": "sheen_05_1",
+          "pivot": [
+            -10.837488,
+            94.534396,
+            64.982399
+          ],
+          "cubes": [],
+          "parent": "neck_05"
+        },
+        {
+          "name": "head",
+          "pivot": [
+            -0.92063,
+            131.96825,
+            88.38095
+          ],
+          "cubes": [],
+          "parent": "neck_01"
+        },
+        {
+          "name": "jaw",
+          "pivot": [
+            0.12889,
+            135.11683,
+            100.53333
+          ],
+          "cubes": [],
+          "parent": "head"
+        },
+        {
+          "name": "left_whiskers",
+          "pivot": [
+            3.68254,
+            138.4127,
+            92.98413
+          ],
+          "cubes": [],
+          "parent": "head"
+        },
+        {
+          "name": "right_whiskers",
+          "pivot": [
+            -3.68254,
+            138.4127,
+            92.98413
+          ],
+          "cubes": [],
+          "parent": "head"
+        }
+      ]
+    }
+  ]
+}

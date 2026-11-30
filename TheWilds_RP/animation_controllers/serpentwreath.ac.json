@@ -1,0 +1,65 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds.serpentwreath.move": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "flying"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "move": "q.is_moving && q.skin_id != 1"
+            }
+          ]
+        },
+        "move": {
+          "animations": [
+            "flying"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "idle": "!(q.is_moving) || q.skin_id == 1"
+            }
+          ]
+        },
+        "dead": {
+          "animations": [
+            "dying_on_ground_impact"
+          ]
+        }
+      }
+    },
+    "controller.animation.wilds.serpentwreath.hurt": {
+      "initial_state": "ok",
+      "states": {
+        "ok": {
+          "transitions": [
+            {
+              "hurt": "q.hurt_time > 0 && q.is_alive"
+            }
+          ]
+        },
+        "hurt": {
+          "animations": [
+            "taking_damage_in_air"
+          ],
+          "transitions": [
+            {
+              "ok": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

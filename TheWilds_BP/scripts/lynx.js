@@ -19,7 +19,7 @@ import { squareTaken } from "./core/spawner.js";
 
 const LYNX = "wilds:frost_lynx";
 export const MEAT = ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"];
-export const TRICKS = ["trick_spin", "trick_offer_paw", "listen_and_peek"];
+export const TRICKS = ["trick_spin", "trick_offer_paw", "listen_and_peek", "hide"];   // "hide": slip into hiding, stay hidden, pop out (0.0.31)
 registerCompanion("wilds:frost_lynx", { name: "Frost Lynx", food: ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"],
   foodName: "raw meat", heal: 4, recoverAt: 10, downEvent: "wilds:down", upEvent: "wilds:up", modeEvent: (m) => `wilds:mode_${m}` });
 export const lynxStats = { tamed: 0, tricks: 0, bites: 0, anims: 0 };
@@ -118,10 +118,18 @@ async function menu(p, l) {
   if (r.canceled || r.selection === undefined || !near(p, l, 12) || ownerId(l) !== p.id) return;   // still valid when it closes
   setMode(l, ["follow", "stay", "wander"][r.selection]);
 }
+// The hiding trick (Director 30 Nov 2026: hiding is a trick): slip_into_hiding (1.33 s, holds), hidden_idle for about
+// 3 s, then emerge_from_hiding. Purely a show: it isn't invisible or safe while hidden, and it doesn't move.
+function hideTrick(l) {
+  anim(l, "slip_into_hiding");
+  system.runTimeout(() => { if (l.isValid && !isDown(l)) anim(l, "hidden_idle"); }, 27);
+  system.runTimeout(() => { if (l.isValid && !isDown(l)) anim(l, "emerge_from_hiding"); }, 27 + 70);
+}
 export function reward(p, l) {
   const h = l.getComponent("minecraft:health"); if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 4));
   const t = TRICKS[Math.floor(Math.random() * TRICKS.length)];
-  anim(l, t); lynxStats.tricks++;
+  if (t === "hide") hideTrick(l); else anim(l, t);
+  lynxStats.tricks++;
   sfx(l.dimension, "wilds.frost_lynx.eat", l.location);
   system.runTimeout(() => { if (l.isValid) sfx(l.dimension, "wilds.frost_lynx.trick", l.location); }, 16);
   return t;
