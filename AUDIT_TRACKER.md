@@ -89,3 +89,15 @@ Tested on BDS 1.26.66.1 with console stand-in players; `core/txn.js` also has a 
 | TW-70 | Guilds+ capability trust | Fixed | `wilds:guilds_hello` only counts from another pack's script (source Server, no entity/block), only known capability names. A player's /scriptevent is ignored. Permissions still checked per player. |
 | TW-71 | Recall authorization | Fixed and tested (stranger) | Owner re-checked at start and right before the teleport. Guilds+ `wilds:recall`/`wilds:companions`: pack source only; the player must be online and own it; the destination must be within 6 blocks of that player. Tested: a stranger's recall -> "not yours". |
 | TW-90 | Howdah construction transaction | Fixed (unit-tested payment) | Owner, tame state and "no howdah / not being built" checked at payment; beast locked; exact 20 emeralds from split stacks; a build flag blocks a second build in the same tick; if the howdah hasn't appeared 5 ticks later the exact emeralds come back. |
+
+## Patch B: persistence and spawning (The Wilds 0.0.27)
+
+Director 30 Nov 2026: clean installs on new worlds only, so no save migration; code for older worlds was removed.
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-62 | Registry storage | Fixed and tested | New `core/store.js`: one property per record plus an index in chunks of 400 ids. Companions (`wilds:comp:*`) and Roosts (`wilds:roost:*`) use it; writing one record never rewrites the others. Unit test: 1000 records, 3 index chunks, nothing over the 32 767-char limit, update/delete/orphan pruning. Server: tamed lynx recorded and listed. No migration (clean installs). |
+| TW-63 | Single incapacitation | Fixed and tested | The first lethal hit marks the companion "going down" in memory at once; every later hit before the knock-out lands is cancelled. Server: 3 lethal hits in one tick -> knocked out once (downs 1), alive at 1 HP; again while down -> still 1. |
+| TW-68 | Square reconciliation | Fixed | The record takes a creature's exact spot when it unloads; before a miss counts, it is searched by its square tag within 96 blocks of that spot and adopted if found. Lost still needs 3 watched misses. |
+| TW-69 | Landmark reservations | Fixed and tested | Landmark id stored after spawning; a reservation with no id after 60 s goes back to pending; 3 watched misses (also searched by key tag) -> felled, returns after its return time. Server: faked crashed reservation -> pending. |
+| TW-72 | Legacy light migration | Closed (removed) | The 0.0.12 light-block clean-up was deleted with the other old-world code (no old worlds). |

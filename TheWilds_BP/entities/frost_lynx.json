@@ -576,13 +576,6 @@
             "wilds:tameable"
           ]
         }
-      },
-      "wilds:ensure_tameable": {
-        "add": {
-          "component_groups": [
-            "wilds:tameable"
-          ]
-        }
       }
     }
   }

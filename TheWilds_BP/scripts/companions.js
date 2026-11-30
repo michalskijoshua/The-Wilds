@@ -14,15 +14,14 @@
 // recall waits in the record and happens the next time it loads. Never a replacement, never a heal, owner only.
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { guard, jget, jset, dbg, VERSION } from "./core/util.js";
+import { guard, dbg, VERSION } from "./core/util.js";
+import { recordStore } from "./core/store.js";
 import { entityById } from "./core/util.js";
 
-const REG = "wilds:companions";
+const STORE = recordStore("comp");   // TW-62: one record per companion (core/store.js)
 export const SPECIES = new Map();          // typeId -> { name, food:Set, heal, recoverAt, downEvent, upEvent, modeEvent(m), downClip }
 export function registerCompanion(typeId, cfg) { SPECIES.set(typeId, { heal: 4, recoverAt: 10, ...cfg, food: new Set(cfg.food) }); }
 export const compStats = { downs: 0, saved: 0, rescues: 0, recalls: 0, queued: 0, writes: 0 };
-const reg = () => jget(REG, {});
-const save = (r) => { jset(REG, r); compStats.writes++; };
 const isTame = (e) => { try { return !!e.getComponent("minecraft:is_tamed"); } catch { return false; } };
 export const ownerOf = (e) => { try { return e.getDynamicProperty("wilds:owner"); } catch { return undefined; } };
 export const isDown = (e) => { try { return !!e.getDynamicProperty("wilds:down"); } catch { return false; } };
@@ -93,25 +92,31 @@ export function rescue(e, why) {
   compStats.rescues++; dbg(`${e.typeId} rescued from ${why} ${where}`);
   return `moved ${where}`;
 }
+// TW-63 (0.0.27): the first lethal hit marks the companion "going down" at once (an in-memory set, allowed inside a
+// before-event); every further hit in the same tick or before the knock-out lands is cancelled too, so it is knocked
+// out exactly once, never dies, drops nothing and gives no XP. A hazard rescue is still tried once per cause.
+const goingDown = new Map();   // entity id -> tick
 world.beforeEvents.entityHurt.subscribe((ev) => {
   const e = ev.hurtEntity; if (!SPECIES.has(e?.typeId) || !isTame(e)) return;
-  const cause = ev.damageSource?.cause, down = isDown(e);
+  const cause = ev.damageSource?.cause, down = isDown(e), pending = goingDown.has(e.id);
   let hp; try { hp = e.getComponent("minecraft:health").currentValue; } catch { return; }
-  if (!down && hp - ev.damage > 0) return;                                     // ordinary damage: let it land
-  ev.cancel = true;                                                              // lethal, or already knocked out: no damage
+  if (!down && !pending && hp - ev.damage > 0) return;                         // ordinary damage: let it land
+  ev.cancel = true;                                                              // lethal, going down or knocked out: no damage
   compStats.saved++;
-  system.run(guard("companion.down", () => {
-    if (!e.isValid) return;
-    if (!down) knockOut(e);
-    if (HAZARD.has(cause)) rescue(e, cause);
-  }));
+  if (!down && !pending) {
+    goingDown.set(e.id, system.currentTick);
+    system.run(guard("companion.down", () => {
+      try { if (e.isValid && !isDown(e)) knockOut(e); } finally { goingDown.delete(e.id); }
+      if (e.isValid && HAZARD.has(cause)) rescue(e, cause);
+    }));
+  } else if (HAZARD.has(cause)) system.run(guard("companion.rescue", () => { if (e.isValid) rescue(e, cause); }));
 });
 
 // ---- registry
 /** Writes this companion's record if something that matters changed. */
 export function note(e) {
   if (!SPECIES.has(e.typeId) || !isTame(e)) return;
-  const r = reg(), u = uidOf(e), old = r[u] ?? {}, l = e.location;
+  const u = uidOf(e), old = STORE.get(u) ?? {}, l = e.location;
   const hp = Math.round(e.getComponent("minecraft:health")?.currentValue ?? 0);
   const rec = { sp: e.typeId, variant: e.getComponent("minecraft:mark_variant")?.value ?? 0, name: e.nameTag || undefined, owner: ownerOf(e),
     ownerName: e.getDynamicProperty("wilds:owner_name"), hp, down: isDown(e), mode: e.getDynamicProperty("wilds:mode") ?? "follow",
@@ -119,19 +124,19 @@ export function note(e) {
     last: { dim: e.dimension.id, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }, id: e.id, recall: old.recall };
   const moved = !old.last || old.last.dim !== rec.last.dim || Math.hypot(old.last.x - rec.last.x, old.last.z - rec.last.z) > 8;
   if (!moved && old.hp === rec.hp && old.down === rec.down && old.mode === rec.mode && old.name === rec.name && old.owner === rec.owner && old.id === rec.id && JSON.stringify(old.home) === JSON.stringify(rec.home)) return;
-  r[u] = { ...rec, seen: Date.now() }; save(r);
+  STORE.set(u, { ...rec, seen: Date.now() }); compStats.writes++;
 }
-export const companionsOf = (ownerId) => Object.entries(reg()).filter(([, c]) => c.owner === ownerId && !c.gone);
+export const companionsOf = (ownerId) => STORE.entries().filter(([, c]) => c.owner === ownerId && !c.gone);
 // the moment a companion unloads (it walked out of range, or was carried off), its record gets that spot
 world.beforeEvents.entityRemove.subscribe((ev) => {
   const e = ev.removedEntity; if (!SPECIES.has(e?.typeId)) return;
   let u, l, d; try { u = e.getDynamicProperty("wilds:uid"); l = e.location; d = e.dimension.id; } catch { return; }
   if (!u) return;
-  system.run(() => { const r = reg(); if (r[u]) { r[u].last = { dim: d, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }; r[u].seen = Date.now(); save(r); } });
+  system.run(() => { const c = STORE.get(u); if (c) STORE.set(u, { ...c, last: { dim: d, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }, seen: Date.now() }); });
 });
 world.afterEvents.entityDie.subscribe(guard("companion.die", (e) => {                 // only possible by commands now
   let u; try { u = e.deadEntity.getDynamicProperty("wilds:uid"); } catch { return; }
-  if (!u) return; const r = reg(); if (r[u]) { r[u].gone = Date.now(); save(r); }
+  if (!u) return; const c = STORE.get(u); if (c) STORE.set(u, { ...c, gone: Date.now() });
 }));
 
 // ---- recall (TW-61/TW-64/TW-71, 0.0.26)
@@ -144,9 +149,9 @@ const recalling = new Map();   // uid -> tick started
 const lastRecall = new Map();  // uid -> tick finished
 let areasInUse = 0;
 const MAX_AREAS = 2;
-const setRecall = (u, q) => { const r = reg(); if (!r[u]) return; if (q) r[u].recall = q; else delete r[u].recall; save(r); };
+const setRecall = (u, q) => { const c = STORE.get(u); if (!c) return; if (q) c.recall = q; else delete c.recall; STORE.set(u, c); };
 async function bringTo(u, dest, caller) {
-  const c0 = reg()[u]; if (!c0) return "unknown companion";
+  const c0 = STORE.get(u); if (!c0) return "unknown companion";
   if (caller && c0.owner !== caller.id) return "not yours";
   if (recalling.has(u)) return "already on its way";
   if (system.currentTick - (lastRecall.get(u) ?? -999) < 60) return "wait a moment before calling again";
@@ -161,13 +166,13 @@ async function bringTo(u, dest, caller) {
       try { if (!m.hasTickingArea(area) && m.hasCapacity(opts)) { areasInUse++; made = true; await m.createTickingArea(area, opts); } } catch (err) { dbg(`recall area: ${err}`); }
       for (let i = 0; i < 40 && !e?.isValid; i++) {
         await new Promise((res) => system.runTimeout(res, 10));
-        const c = reg()[u]; if (!c) return "unknown companion";
+        const c = STORE.get(u); if (!c) return "unknown companion";
         e = (c.id ? entityById(c.id) : undefined) ?? dim.getEntities({ type: c.sp, location: c.last, maxDistance: 24 }).find((x) => x.getDynamicProperty("wilds:uid") === u);
       }
     }
     if (!e?.isValid) { setRecall(u, { x: dest.x, y: dest.y, z: dest.z, dimId: dest.dimId ?? dest.dim.id }); compStats.queued++; return "it couldn't be reached; it will come the next time its area loads"; }
     // final check right before acting (TW-71): still that owner's, caller still here
-    const c = reg()[u]; if (!c) return "unknown companion";
+    const c = STORE.get(u); if (!c) return "unknown companion";
     if (caller && (c.owner !== caller.id || caller.isValid === false)) return "not yours";
     if (ownerOf(e) !== c.owner) return "not yours";
     const s = safeNear(dest.dim, dest, 6); if (!s) return "no safe ground there";
@@ -183,22 +188,20 @@ async function bringTo(u, dest, caller) {
 export const recallCompanion = (u, dest, caller) => bringTo(u, dest, caller);
 // leftovers from a crash mid-recall: remove our own recall areas once at start (only names this addon makes)
 world.afterEvents.worldLoad.subscribe(guard("recall.cleanup", () => system.runTimeout(() => {
-  for (const u of Object.keys(reg())) { try { if (world.tickingAreaManager.hasTickingArea(`wilds_recall_${u}`)) world.tickingAreaManager.removeTickingArea(`wilds_recall_${u}`); } catch { /* */ } }
+  for (const u of STORE.ids()) { try { if (world.tickingAreaManager.hasTickingArea(`wilds_recall_${u}`)) world.tickingAreaManager.removeTickingArea(`wilds_recall_${u}`); } catch { /* */ } }
 }, 20)));
 
-// every 5 s: keep records fresh, carry out waiting recalls, settle older companions (0.0.21 split the guard behaviour)
+// every 5 s: keep records fresh, carry out waiting recalls
 system.runInterval(guard("companions", () => {
-  const r = reg();
   for (const type of SPECIES.keys()) for (const d of ["overworld", "nether", "the_end"]) {
     let list; try { list = world.getDimension(d).getEntities({ type }); } catch { continue; }
     for (const e of list) {
       try {
         if (!isTame(e)) continue;
-        if (!e.getDynamicProperty("wilds:c21")) { e.setDynamicProperty("wilds:c21", true); if (!isDown(e)) e.triggerEvent("wilds:guard_on"); }
         note(e);
         if (!isDown(e) && e.isOnGround && !e.isInWater && safeAt(e.dimension, Math.floor(e.location.x), Math.floor(e.location.y), Math.floor(e.location.z)))   // last safe spot (void rescue)
           e.setDynamicProperty("wilds:safe", JSON.stringify({ dim: e.dimension.id, x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) }));
-        const u = e.getDynamicProperty("wilds:uid"), q = u && r[u]?.recall;
+        const u = e.getDynamicProperty("wilds:uid"), q = u && STORE.get(u)?.recall;
         if (q) bringTo(u, { ...q, dim: world.getDimension(q.dimId) }).catch(() => {});
       } catch (err) { dbg(`companion ${e.id}: ${err}`); }                         // TW-54: one bad companion never stops the rest
     }
@@ -265,7 +268,7 @@ system.afterEvents.scriptEventReceive.subscribe(guard("companion.api", (e) => {
     const [pid, u, dimId, x, y, z] = (e.message ?? "").trim().split(/\s+/);
     const reply = (result) => system.sendScriptEvent("guilds:wilds_recall", JSON.stringify({ player: pid, uid: u, result }));
     const p = world.getAllPlayers().find((q) => q.id === pid);
-    const r = reg()[u];
+    const r = STORE.get(u);
     if (!p || !r || r.owner !== pid) return reply("not yours");
     if (p.dimension.id !== dimId || Math.hypot(p.location.x - +x, p.location.y - +y, p.location.z - +z) > 6) return reply("destination must be next to the owner");
     bringTo(u, { x: +x, y: +y, z: +z, dim: p.dimension, dimId }, p).then(reply).catch(() => reply("failed"));

@@ -55,13 +55,9 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("lynx.tame", (e) => {
   if (pid) { l.setDynamicProperty("wilds:owner", pid); if (p) l.setDynamicProperty("wilds:owner_name", p.name); l.setDynamicProperty("wilds:mode", "follow"); p?.sendMessage("§aThe Frost Lynx trusts you now! Tap it with an empty hand to tell it to Follow, Stay or Wander."); }
   else { l.setDynamicProperty("wilds:owner_unresolved", true); dbg("lynx tamed but the tamer is unknown: left unowned"); }
   anim(l, "taming_nuzzle"); lynxStats.tamed++;
-  l.setDynamicProperty("wilds:c21", true); note(l);         // into the companion registry
+  note(l);                                                 // into the companion registry
   squareTaken(l);
 }), { entityTypes: [LYNX], eventTypes: ["wilds:on_tame"] });
-// wild lynxes from before 0.0.26 had the taming component in their wild group: give it back to them
-const ensureTameable = (l) => { try { if (l?.typeId === LYNX && l.isValid && !isTamed(l) && !tameOf(l)) l.triggerEvent("wilds:ensure_tameable"); } catch { /* */ } };
-world.afterEvents.entityLoad.subscribe(guard("lynx.load", (e) => ensureTameable(e.entity)));
-
 export function setMode(l, mode) {
   l.setDynamicProperty("wilds:mode", mode);
   if (isDown(l)) return;                                     // knocked out: it takes the mode when it gets up

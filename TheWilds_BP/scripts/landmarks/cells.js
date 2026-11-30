@@ -111,6 +111,7 @@ function place(p, cx, cz, rec, kind, i) {
     m.setProperty("wilds:kind", i);
     m.setDynamicProperty("wilds:lm_key", key);
     m.nameTag = `${kind.name} (placeholder)`;
+    entry.id = m.id; entry.seen = Date.now(); entry.miss = 0; jset(recKey(cx, cz), rec);   // TW-69: confirmed with its id
     dbg(`placed ${kind.name} in cell ${cx},${cz} at ${spot.x} ${spot.y} ${spot.z}`);
   } catch (err) {
     entry.state = "pending"; jset(recKey(cx, cz), rec); dbg(`spawn failed, will retry: ${err}`);
@@ -134,6 +135,32 @@ export function visit(p) {
     });
   }
 }
+
+// TW-69 (0.0.27): reservations are checked like the square spawner's (core/spawner.js):
+//   placed with no id for 60 s (a crash between record and spawn) -> pending again;
+//   placed with an id: confirmed while loaded; when its spot is loaded and a player is within 48 blocks but it is
+//   nowhere (also searched by its key tag within 96 blocks), that is a miss; 3 misses in a row (30 s apart) -> felled
+//   (it returns after its normal return time). Unloaded is never "gone".
+function reconcileCell(p) {
+  const { cx, cz } = cellOf(p.location.x, p.location.z), rec = jget(recKey(cx, cz), null); if (!rec) return;
+  let changed = false; const now = Date.now();
+  for (const k of KINDS) {
+    const e = rec.kinds[k.key]; if (e?.state !== "placed") continue;
+    if (!e.id) { if (now - (e.t ?? 0) > 60000) { e.state = "pending"; changed = true; } continue; }
+    const m = world.getEntity(e.id);
+    if (m?.isValid) { if (e.miss) { e.miss = 0; changed = true; } continue; }
+    const at = { x: e.x, y: e.y, z: e.z }; let loaded = false; try { loaded = !!p.dimension.getBlock(at); } catch { /* */ }
+    const watched = world.getAllPlayers().some((q) => q.dimension.id === p.dimension.id && dist2d(q.location, at) <= 48);
+    if (!loaded || !watched) continue;
+    const key = `${cx},${cz}:${k.key}`, found = p.dimension.getEntities({ type: MARKER, location: at, maxDistance: 96 }).find((x) => x.getDynamicProperty("wilds:lm_key") === key);
+    if (found) { e.id = found.id; e.miss = 0; changed = true; continue; }
+    e.miss = (e.miss ?? 0) + 1; changed = true;
+    if (e.miss >= 3) { e.state = "felled"; e.ft = now; e.lost = true; delete e.id; dbg(`${k.key} in cell ${cx},${cz} lost (3 checks): returns later`); }
+  }
+  if (changed) jset(recKey(cx, cz), rec);
+}
+system.runInterval(guard("lm.reconcile", () => { for (const p of world.getAllPlayers()) reconcileCell(p); }), 600);
+export const landmarkReconcile = (p) => reconcileCell(p);
 
 world.afterEvents.entityDie.subscribe(guard("lm.die", (e) => {
   const key = e.deadEntity.getDynamicProperty("wilds:lm_key"); if (!key) return;

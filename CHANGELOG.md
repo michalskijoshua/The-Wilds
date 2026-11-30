@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.27 (30 Nov 2026): QA Patch B, persistence and spawning
+
+Per-ticket status: `AUDIT_TRACKER.md` (TW-62, 63, 68, 69, 72). Clean installs only from here on.
+- Companion and Roost registries: one save record each (`core/store.js`), no size ceiling.
+- Several lethal hits in one tick knock a companion out exactly once.
+- Square creatures and landmarks: exact last spot on unload, searched by tag before counting a miss; crashed
+  landmark reservations are released after 60 s.
+- Removed old-world code: pre-0.0.19 square records and Tuskbeast tags, the 0.0.12 Aetherseed light clean-up,
+  the pre-0.0.21 companion settling, the pre-0.0.26 lynx fix-up.
+- Unit tests: `tools/tests/run.sh` (22 checks). Test hooks: `comp_double`, `lm_fake_reserve`, `lm_check`.
+
 ## 0.0.26 (30 Nov 2026): QA Patch A, item conservation and multiplayer authority
 
 Per-ticket status and tests: `AUDIT_TRACKER.md` (TW-58, 59, 60, 61, 64, 65, 70, 71, 90).
