@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wilds:fur_snow_white",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wilds_fur_snow_white",
+      "minecraft:display_name": {
+        "value": "item.wilds:fur_snow_white.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

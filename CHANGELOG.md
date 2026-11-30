@@ -12,6 +12,9 @@
   - Stormmantle keeps the placeholder marker (no model yet).
 - Frost Lynx: **hiding is a trick** (slip into hiding, stay hidden ~3 s, pop out), alongside spin, paw and listen.
 - Field Guide: "Wonders" page.
+- Codex's coat furs: Silver, Snow White and Copperwood Frost Lynx Fur (each coat drops its own, set per coat
+  group's loot table). Oni Cairn's glow texture drawn as an emissive layer.
+- Codex handoffs consolidated into one Drive doc: "THE WILDS v0.0.31 | Codex Asset Queue (consolidated)".
 - Tested on BDS: all three load without content-log warnings; Oni took no damage and paced; Colossus curled on
   being hit; Serpentwreath circled. Test hook: `beings`.
 
@@ -84,7 +87,7 @@ Per-ticket status and tests: `AUDIT_TRACKER.md` (TW-58, 59, 60, 61, 64, 65, 70, 
   (monsters within 16 are drawn toward it, soul wisps, every 1.5 s).
 - A bonded sprite never dies: lethal damage sends it back into its lantern. One record per bond (`wilds:ks:<id>`) is
   the truth; a duplicate bonded sprite that loads is removed. Lantern blocks can't be blown up.
-- Interim lantern art (plain box lantern, 10 textures, icons) until Codex delivers: `CODEX_HANDOFF_KINDLESPRITE.md`.
+- Interim lantern art (plain box lantern, 10 textures, icons) until Codex delivers (Drive: "THE WILDS v0.0.31 | Codex Asset Queue (consolidated)").
 - `tools/kindlesprite_build.py` regenerates every Kindlesprite file (client and behaviour).
 - **Tested on BDS 1.26.66.1**: no content-log errors; variants by biome correct in 6 biomes (18 summons); a wild
   sprite 4 blocks from a placed lantern flew in within ~3 s and the lantern became a lit Hearth lantern; the bond

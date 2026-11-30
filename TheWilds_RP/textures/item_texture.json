@@ -166,6 +166,12 @@
     },
     "wilds_field_guide": {
       "textures": "textures/items/wilds/field_guide"
+    },
+    "wilds_fur_snow_white": {
+      "textures": "textures/items/wilds/fur_snow_white"
+    },
+    "wilds_fur_copperwood": {
+      "textures": "textures/items/wilds/fur_copperwood"
     }
   }
 }

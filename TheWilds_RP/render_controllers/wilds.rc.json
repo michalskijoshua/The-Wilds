@@ -313,6 +313,17 @@
       "textures": [
         "Texture.layer1"
       ]
+    },
+    "controller.render.wilds.oni_cairn_emissive": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.emissive"
+      ]
     }
   }
 }

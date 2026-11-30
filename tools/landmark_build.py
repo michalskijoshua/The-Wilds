@@ -45,6 +45,9 @@ for key, b in BEINGS.items():
     clips = sorted(c.rsplit(".", 1)[1] for c in clean)
     A = lambda c: f"animation.wilds_{key}.{c}"
     for c in (b["idle"], b["move"], b["hurt"], b["death"]): assert c in clips, (key, c, clips)
+    glow = f"{ROOT}/assets/landmarks/{key}_emissive.png"                 # optional glow texture on the same UV layout
+    if os.path.exists(glow):
+        import shutil; shutil.copy(glow, f"{RP}/textures/entity/landmarks/{key}_emissive.png")
     rcs = [f"controller.render.wilds.{key}"] + [f"controller.render.wilds.{key}_layer{i}" for i in range(1, len(geos))]
     desc = {"identifier": f"wilds:{key}",
             "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"},
@@ -53,11 +56,15 @@ for key, b in BEINGS.items():
             "animations": {"face_forward": A("face_forward"), "move": f"controller.animation.wilds.{key}.move", "hurt_ac": f"controller.animation.wilds.{key}.hurt", **{c: A(c) for c in clips if c != "face_forward"}},
             "scripts": {"animate": ["face_forward", "move", "hurt_ac"]},
             "render_controllers": rcs, "spawn_egg": {"base_color": b["egg"][0], "overlay_color": b["egg"][1]}}
+    if os.path.exists(glow):
+        desc["textures"]["emissive"] = f"textures/entity/landmarks/{key}_emissive"; desc["render_controllers"].append(f"controller.render.wilds.{key}_emissive")
     write(RP, f"entity/{key}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": desc}})
     rc_path = f"{RP}/render_controllers/wilds.rc.json"; rc = json.load(open(rc_path))
     rc["render_controllers"][f"controller.render.wilds.{key}"] = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}
     for i in range(1, len(geos)):
         rc["render_controllers"][f"controller.render.wilds.{key}_layer{i}"] = {"geometry": f"Geometry.layer{i}", "materials": [{"*": "Material.glow"}], "textures": [f"Texture.layer{i}"]}
+    if os.path.exists(glow):
+        rc["render_controllers"][f"controller.render.wilds.{key}_emissive"] = {"geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.emissive"]}
     write(RP, "render_controllers/wilds.rc.json", rc)
     moving = "q.is_moving" if b["flying"] else "q.ground_speed > 0.2"
     # skin_id 1 = curled boulder (Colossus): boulder_idle; the script plays curl/uncurl.

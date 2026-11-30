@@ -213,11 +213,17 @@
       "wilds:coat_snow": {
         "minecraft:variant": {
           "value": 1
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/wilds_frost_lynx_snow_white.json"
         }
       },
       "wilds:coat_copper": {
         "minecraft:variant": {
           "value": 2
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/wilds_frost_lynx_copperwood.json"
         }
       },
       "wilds:tameable": {

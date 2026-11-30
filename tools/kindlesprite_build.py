@@ -1,5 +1,5 @@
 """Kindlesprite (0.0.25): converts the five Codex models and writes the client files, plus the interim bonded-lantern
-block and icon art (replaced when Codex delivers the lantern models, see CODEX_HANDOFF_KINDLESPRITE.md).
+block and icon art (replaced when Codex delivers the lantern models, see the Drive doc "THE WILDS v0.0.31 | Codex Asset Queue (consolidated)").
 Usage: python3 tools/kindlesprite_build.py        (reads assets/kindlesprite/kindlesprite_<variant>.bbmodel)
 Variant order (minecraft:variant / q.variant): 0 hearth, 1 autumn, 2 frost, 3 verdant, 4 umbral.
 Each model has a base texture and a "details" texture (flames, motes, light streaks) drawn as an emissive layer.

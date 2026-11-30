@@ -8,7 +8,8 @@
         "glow": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/landmarks/oni_cairn"
+        "default": "textures/entity/landmarks/oni_cairn",
+        "emissive": "textures/entity/landmarks/oni_cairn_emissive"
       },
       "geometry": {
         "default": "geometry.wilds_oni_cairn"
@@ -40,7 +41,8 @@
         ]
       },
       "render_controllers": [
-        "controller.render.wilds.oni_cairn"
+        "controller.render.wilds.oni_cairn",
+        "controller.render.wilds.oni_cairn_emissive"
       ],
       "spawn_egg": {
         "base_color": "#4a3f4f",
