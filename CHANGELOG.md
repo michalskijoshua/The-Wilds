@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.28 (30 Nov 2026): QA Patch C, batch 1
+
+`AUDIT_TRACKER.md`: TW-66, 79, 80, 81, 82, 83, 87.
+- Roosts: 8 blocks apart horizontally (no stacking).
+- Baby Mimics: feeding uses exactly one cobblestone, and only then speeds growth.
+- Pickaxes recognised by the `minecraft:is_pickaxe` tag (custom pickaxes that use it work).
+- Name tags update the Whistle list straight away. A recalled companion follows you and forgets its old Wander home.
+- `doMobSpawning false` stops every scripted natural spawn; Peaceful stops Withered zombie summons.
+
 ## 0.0.27 (30 Nov 2026): QA Patch B, persistence and spawning
 
 Per-ticket status: `AUDIT_TRACKER.md` (TW-62, 63, 68, 69, 72). Clean installs only from here on.

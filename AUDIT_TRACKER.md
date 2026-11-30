@@ -101,3 +101,15 @@ Director 30 Nov 2026: clean installs on new worlds only, so no save migration; c
 | TW-68 | Square reconciliation | Fixed | The record takes a creature's exact spot when it unloads; before a miss counts, it is searched by its square tag within 96 blocks of that spot and adopted if found. Lost still needs 3 watched misses. |
 | TW-69 | Landmark reservations | Fixed and tested | Landmark id stored after spawning; a reservation with no id after 60 s goes back to pending; 3 watched misses (also searched by key tag) -> felled, returns after its return time. Server: faked crashed reservation -> pending. |
 | TW-72 | Legacy light migration | Closed (removed) | The 0.0.12 light-block clean-up was deleted with the other old-world code (no old worlds). |
+
+## Patch C, batch 1 (The Wilds 0.0.28)
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-66 | Roost spacing | Fixed and tested | Director left it to Claude: 8 blocks **horizontally** (no stacked Roosts; their pulses would overlap). Server: Roost 5 blocks straight above refused, 9 blocks across accepted. |
+| TW-79 | Mimic baby feeding | Fixed (needs player test) | Confirmed: feeding a baby sped it up with nothing consumed (its ageable had no feed list). Now the native ageable takes exactly 1 cobblestone, and the shared clock moves on only when the slot really shrank by one (or in Creative). |
+| TW-80 | Pickaxe compatibility | Fixed and tested | Pickaxe = item tagged `minecraft:is_pickaxe`, or a vanilla pickaxe id. A name ending in `_pickaxe` alone no longer counts. Drop table unchanged (tested). |
+| TW-81 | Mimic habitat | Verified, no change | The natural-spawn surface list holds no polished blocks (anchored list: stone, cobblestone, andesite, diorite, granite, tuff, deepslate, gravel, sand...). Transformation list in `affinity.js` is separate and unchanged. |
+| TW-82 | Native naming, no release | Fixed | Every creature has `minecraft:nameable` and no handler intercepts a name tag; the companion registry now picks up a new name immediately. No release/untame/transfer exists anywhere. |
+| TW-83 | Recall resets stale home | Fixed | After a recall the Wander home is cleared and the mode becomes Follow; a knocked-out companion stays down (no heal, no movement) and follows once it gets up. |
+| TW-87 | Difficulty and spawning settings | Fixed and tested | Scripted natural spawns (Tuskbeast/Aetherseed squares, village Withered seeds, Bloomlings, Mimics, landmarks) stop when `doMobSpawning` is false; native spawn rules (Lynx, Kindlesprite) follow it natively. Withered zombie summons stop in Peaceful (plant/torch effects continue). Server: Peaceful -> "peaceful", Normal -> summoned. |

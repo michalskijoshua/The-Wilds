@@ -155,7 +155,10 @@
           "grow_up": {
             "event": "wilds:grow_up",
             "target": "self"
-          }
+          },
+          "feed_items": [
+            "minecraft:cobblestone"
+          ]
         },
         "minecraft:behavior.follow_parent": {
           "priority": 5,

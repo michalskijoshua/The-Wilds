@@ -6,7 +6,7 @@
 //   Withered: no light, purple specks; follows players holding a torch (main or off hand); snuffs placed torches
 //         nearby (they pop off); summons zombies now and then (at most 2, long gaps) that vanish when it dies.
 //         It never attacks anyone itself.
-import { world, system, guard, jget, jset, dbg, dist, sfx, each } from "../core/util.js";
+import { world, system, guard, jget, jset, dbg, dist, sfx, each, naturalSpawning, peaceful } from "../core/util.js";
 import { squareSpawner, biomeAt, groundAt } from "../core/spawner.js";
 import { near, lock, unlock, pay } from "../core/txn.js";
 import { glideToward } from "../core/move.js";
@@ -57,7 +57,7 @@ export function villageCheck(p, force = false) {
   }
   return "no spot";
 }
-system.runInterval(guard("seed.village", () => { for (const p of world.getAllPlayers()) villageCheck(p); }), VILLAGE.every);
+system.runInterval(guard("seed.village", () => { if (naturalSpawning()) for (const p of world.getAllPlayers()) villageCheck(p); }), VILLAGE.every);
 
 // ---- bone meal
 export function boneMeal(seed) {
@@ -119,6 +119,7 @@ export const WITHERED = { followRange: 16, snuffRange: 4, zombieMax: 2, zombieGa
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 
 export function summonZombie(s) {
+  if (peaceful()) return "peaceful";                                    // TW-87: no hostile summons in Peaceful
   // still counted: zombies that are here, and zombies not seen for less than 10 minutes (they may just be unloaded)
   const now = Date.now(), zs = zombiesOf(s).filter((z) => world.getEntity(z.id)?.isValid || now - z.t < UNSEEN_COUNTS_MS);
   if (zs.length >= WITHERED.zombieMax) { s.setDynamicProperty("wilds:zombies", JSON.stringify(zs)); return "enough"; }

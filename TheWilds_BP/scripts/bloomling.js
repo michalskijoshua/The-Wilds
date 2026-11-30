@@ -7,7 +7,7 @@
 // Drops what a rabbit drops. Can be caged; can't be tamed. Wild ones fade away like rabbits; released, bred or
 // spawn-egg ones stay (wilds:keep).
 import { world, system } from "@minecraft/server";
-import { guard, dbg, sfx } from "./core/util.js";
+import { guard, dbg, sfx, naturalSpawning } from "./core/util.js";
 import { biomeAt, groundAt } from "./core/spawner.js";
 import { registerLife, born, isBaby } from "./core/lifecycle.js";
 
@@ -108,7 +108,7 @@ export function bloomVisit(p, force = false) {
   }
   return "no spot";
 }
-system.runInterval(guard("bloomlings", () => { for (const p of world.getAllPlayers()) bloomVisit(p); }), SPAWN.every);
+system.runInterval(guard("bloomlings", () => { if (naturalSpawning()) for (const p of world.getAllPlayers()) bloomVisit(p); }), SPAWN.every);
 
 // every new Bloomling gets its look settled once: babies from a parent, spawn-egg ones keep theirs and stay
 world.afterEvents.entitySpawn.subscribe(guard("bloom.new", (e) => {

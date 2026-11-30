@@ -15,7 +15,7 @@
 //     spot where it was last seen is loaded, a player is within 48 blocks of that spot, and the creature is nowhere.
 //     Lost = gone (a new one may come after the return time). Death, cage and taming are recorded straight away.
 //   - Records are only written when something changes (TW-49), and only squares near players are checked.
-import { world, system, guard, jget, jset, dbg } from "./util.js";
+import { world, system, guard, jget, jset, dbg, naturalSpawning } from "./util.js";
 
 export const biomeAt = (dim, loc) => { try { return dim.getBiome(loc)?.id?.replace("minecraft:", ""); } catch { return undefined; } };
 export function groundAt(dim, x, z) {
@@ -133,7 +133,7 @@ export function squareTaken(entity) {
 world.afterEvents.entityDie.subscribe(guard("sq.die", (e) => squareTaken(e.deadEntity)), { entityTypes: ["wilds:tuskbeast", "wilds:aetherseed", "wilds:frost_lynx"] });   // TW-52: only our square creatures
 system.runInterval(guard("squares", () => {
   const players = world.getAllPlayers();
-  for (const s of spawners.values()) for (const p of players) { try { s.visit(p); } catch (err) { console.warn(`[wilds] ${s.key} visit: ${err}`); } }
+  if (naturalSpawning()) for (const s of spawners.values()) for (const p of players) { try { s.visit(p); } catch (err) { console.warn(`[wilds] ${s.key} visit: ${err}`); } }
 }), 100);
 system.runInterval(guard("squares.check", () => {
   const players = world.getAllPlayers();

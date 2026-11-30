@@ -7,7 +7,7 @@
 // a second player or a Realm restart can never place it twice. A felled landmark returns after 3 real days (Director
 // 24 Nov 2026). Tuskbeasts are no longer landmarks: they are solitary, one per square (tusk/wild.js).
 // Placeholders: the landmark is a coloured marker block with a floating name. No creature models in Phase 0.
-import { world, system, guard, jget, jset, dbg, dist2d } from "../core/util.js";
+import { world, system, guard, jget, jset, dbg, dist2d, naturalSpawning } from "../core/util.js";
 
 export const CELL = 1500;
 export const RETURN_FELLED = true, RETURN_MS = 3 * 24 * 3600 * 1000;   // default: felled wonders return after 3 real days
@@ -118,7 +118,7 @@ function place(p, cx, cz, rec, kind, i) {
   } finally { busy.delete(key); }
 }
 
-system.runInterval(guard("landmarks", () => { for (const p of world.getAllPlayers()) visit(p); }), 100);
+system.runInterval(guard("landmarks", () => { if (naturalSpawning()) for (const p of world.getAllPlayers()) visit(p); }), 100);
 
 /** One check for one visitor (a player, or a stand-in {dimension, location} in server tests). */
 export function visit(p) {

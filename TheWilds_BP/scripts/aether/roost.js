@@ -31,7 +31,7 @@ world.afterEvents.playerPlaceBlock.subscribe(guard("roost.place", (e) => { if (e
 /** A Roost block was placed: record it, or take it back (to the player) if it is too close to another. */
 export function placeRoost(b, player) {
   const r = reg(), k = keyOf(b.dimension.id, b.location);
-  const close = Object.values(r).find((o) => o.dim === b.dimension.id && Math.hypot(o.x - b.location.x, o.y - b.location.y, o.z - b.location.z) < ROOST_RULES.spacing);
+  const close = Object.values(r).find((o) => o.dim === b.dimension.id && Math.hypot(o.x - b.location.x, o.z - b.location.z) < ROOST_RULES.spacing);   // TW-66: horizontal, no stacking
   if (close) {
     b.setType("minecraft:air");
     if (player) give(player, new ItemStack(ROOST, 1)); else b.dimension.spawnItem(new ItemStack(ROOST, 1), b.location);   // TW-65: never lost

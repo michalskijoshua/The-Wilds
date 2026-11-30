@@ -177,6 +177,12 @@ async function bringTo(u, dest, caller) {
     if (ownerOf(e) !== c.owner) return "not yours";
     const s = safeNear(dest.dim, dest, 6); if (!s) return "no safe ground there";
     e.teleport(s, { dimension: dest.dim });
+    // TW-83 (0.0.28): a recalled companion forgets its old Wander home and follows its owner. A knocked-out one stays
+    // down where it lands (no heal, no movement) and will follow once it gets up.
+    try {
+      e.setDynamicProperty("wilds:home", undefined); e.setDynamicProperty("wilds:mode", "follow");
+      if (!isDown(e)) e.triggerEvent(SPECIES.get(e.typeId).modeEvent("follow"));
+    } catch { /* */ }
     setRecall(u, undefined);
     note(e); compStats.recalls++;
     return "recalled";
@@ -226,6 +232,14 @@ system.runInterval(guard("companion.home", () => {
     }
   }
 }), 5);
+
+// TW-82 (0.0.28): owned creatures take ordinary vanilla name tags (minecraft:nameable; nothing intercepts a name tag).
+// The registry picks up the new name at once instead of at the next 5 s refresh.
+world.afterEvents.playerInteractWithEntity.subscribe(guard("companion.named", (e) => {
+  if (e.itemStack?.typeId !== "minecraft:name_tag" && e.beforeItemStack?.typeId !== "minecraft:name_tag") return;
+  const t = e.target; if (!SPECIES.has(t?.typeId)) return;
+  system.runTimeout(() => { try { if (t.isValid) note(t); } catch { /* */ } }, 2);
+}));
 
 // ---- Companion Whistle (works with or without Guilds+)
 const WHISTLE = "wilds:companion_whistle";
