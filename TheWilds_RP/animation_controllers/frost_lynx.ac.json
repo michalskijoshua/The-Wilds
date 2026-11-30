@@ -6,7 +6,12 @@
       "states": {
         "idle": {
           "animations": [
-            "curious_idle"
+            {
+              "curious_idle": "q.skin_id != 3"
+            },
+            {
+              "sit_idle": "q.skin_id == 3"
+            }
           ],
           "blend_transition": 0.2,
           "transitions": [
@@ -33,7 +38,10 @@
               "follow_trot": "q.is_tamed"
             },
             {
-              "roam_walk": "!q.is_tamed"
+              "stalk_prey": "!q.is_tamed && q.has_target && q.skin_id != 3"
+            },
+            {
+              "roam_walk": "!q.is_tamed && (!q.has_target || q.skin_id == 3)"
             }
           ],
           "blend_transition": 0.2,

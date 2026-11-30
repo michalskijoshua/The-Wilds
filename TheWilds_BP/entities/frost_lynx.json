@@ -102,44 +102,6 @@
           ],
           "can_get_scared": true
         },
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 4,
-          "must_see": true,
-          "reselect_targets": true,
-          "within_radius": 16,
-          "entity_types": [
-            {
-              "filters": {
-                "all_of": [
-                  {
-                    "any_of": [
-                      {
-                        "test": "is_family",
-                        "subject": "other",
-                        "value": "rabbit"
-                      },
-                      {
-                        "test": "is_family",
-                        "subject": "other",
-                        "value": "chicken"
-                      },
-                      {
-                        "test": "is_family",
-                        "subject": "other",
-                        "value": "wilds_bloomling"
-                      }
-                    ]
-                  },
-                  {
-                    "test": "is_daytime",
-                    "value": false
-                  }
-                ]
-              },
-              "max_dist": 16
-            }
-          ]
-        },
         "minecraft:behavior.random_stroll": {
           "priority": 7,
           "speed_multiplier": 0.8
@@ -273,6 +235,54 @@
             "target": "self"
           }
         }
+      },
+      "wilds:hunter": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 4,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 16,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "any_of": [
+                      {
+                        "test": "is_family",
+                        "subject": "other",
+                        "value": "rabbit"
+                      },
+                      {
+                        "test": "is_family",
+                        "subject": "other",
+                        "value": "chicken"
+                      },
+                      {
+                        "test": "is_family",
+                        "subject": "other",
+                        "value": "wilds_bloomling"
+                      }
+                    ]
+                  },
+                  {
+                    "test": "is_daytime",
+                    "value": false
+                  }
+                ]
+              },
+              "max_dist": 16
+            }
+          ]
+        }
+      },
+      "wilds:injured": {
+        "minecraft:movement": {
+          "value": 0.12
+        },
+        "minecraft:skin_id": {
+          "value": 3
+        }
       }
     },
     "components": {
@@ -355,6 +365,26 @@
                 "wilds:tameable"
               ]
             }
+          },
+          {
+            "randomize": [
+              {
+                "weight": 8,
+                "add": {
+                  "component_groups": [
+                    "wilds:injured"
+                  ]
+                }
+              },
+              {
+                "weight": 92,
+                "add": {
+                  "component_groups": [
+                    "wilds:hunter"
+                  ]
+                }
+              }
+            ]
           },
           {
             "filters": {
@@ -441,7 +471,9 @@
       "wilds:on_tame": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "wilds:wild",
+            "wilds:hunter",
+            "wilds:injured"
           ]
         },
         "add": {
@@ -574,6 +606,18 @@
         "remove": {
           "component_groups": [
             "wilds:tameable"
+          ]
+        }
+      },
+      "wilds:test_injured": {
+        "remove": {
+          "component_groups": [
+            "wilds:hunter"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:injured"
           ]
         }
       }

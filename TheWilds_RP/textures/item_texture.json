@@ -163,6 +163,9 @@
     },
     "wilds_kindle_lantern_umbral_empty": {
       "textures": "textures/items/wilds/kindle_lantern_umbral_empty"
+    },
+    "wilds_field_guide": {
+      "textures": "textures/items/wilds/field_guide"
     }
   }
 }

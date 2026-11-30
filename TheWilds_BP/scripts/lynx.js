@@ -58,6 +58,48 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("lynx.tame", (e) => {
   note(l);                                                 // into the companion registry
   squareTaken(l);
 }), { entityTypes: [LYNX], eventTypes: ["wilds:on_tame"] });
+// ---- Phase II: injured wild Lynx rescue (0.0.30, master section 2; numbers are first-pass tuning)
+// About 1 in 12 naturally spawned wild lynxes is injured (decided once, at spawn, by the entity file: group
+// wilds:injured, skin_id 3). It starts at RESCUE.startHp, rests and limps (slow), can't hunt, and doesn't heal on its
+// own. Raw meat heals it RESCUE.heal per piece (paid like any exchange: exact, refunded on failure). When it reaches
+// RESCUE.bondAt it bonds with the player whose meat got it there, through the game's own taming (so ownership is the
+// game's record, TW-59). Hurting a healthy wild lynx never makes it "injured": the state only comes from spawning.
+// It is not the tamed knocked-out state. Ordinary taming of healthy lynxes is unchanged.
+export const RESCUE = { startHp: 4, heal: 4, bondAt: 12 };
+const isInjured = (l) => { try { return !isTamed(l) && l.getComponent("minecraft:skin_id")?.value === 3; } catch { return false; } };
+world.afterEvents.entitySpawn.subscribe(guard("lynx.injured", (e) => {
+  const l = e.entity; if (l?.typeId !== LYNX) return;
+  system.runTimeout(() => {
+    if (!l.isValid || !isInjured(l) || l.getDynamicProperty("wilds:injured_at")) return;
+    l.setDynamicProperty("wilds:injured_at", Date.now());
+    try { l.getComponent("minecraft:health").setCurrentValue(RESCUE.startHp); } catch { /* */ }
+    dbg(`an injured Frost Lynx appeared at ${Math.floor(l.location.x)} ${Math.floor(l.location.z)}`);
+  }, 2);
+}));
+function rescueFeed(p, l, slot, item) {
+  if (!l.isValid || !isInjured(l) || !near(p, l, 6) || !lock(l)) return;
+  try {
+    const refund = pay(p, slot, item, 1); if (!refund) return;
+    const h = l.getComponent("minecraft:health"); if (!h) { refund(); return; }
+    h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + RESCUE.heal));
+    anim(l, "eat_treat"); sfx(l.dimension, "wilds.frost_lynx.eat", l.location);
+    try { l.dimension.spawnParticle("minecraft:heart_particle", { x: l.location.x, y: l.location.y + 1, z: l.location.z }); } catch { /* */ }
+    if (h.currentValue >= RESCUE.bondAt) {
+      let ok = false; try { ok = l.getComponent("minecraft:tameable")?.tame(p) !== false; } catch { ok = false; }
+      if (ok) { lynxStats.rescued = (lynxStats.rescued ?? 0) + 1; p.sendMessage("§aThe Frost Lynx is back on its feet, and it has chosen you. It will follow you now."); }
+      else p.sendMessage("§eIt feels better, but it isn't ready to trust anyone yet.");
+    } else p.sendMessage(`§7It eats gratefully. (${Math.round(h.currentValue)}/${RESCUE.bondAt} to recover)`);
+  } finally { unlock(l); }
+}
+/** Test hook: one rescue feeding as if `p` fed raw beef. */
+export function testRescueFeed(p, l) {
+  if (!isInjured(l)) return "not injured";
+  const h = l.getComponent("minecraft:health"); h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + RESCUE.heal));
+  if (h.currentValue >= RESCUE.bondAt) { l.triggerEvent("wilds:on_tame"); return `recovered at ${h.currentValue}`; }
+  return `healed to ${h.currentValue}`;
+}
+export const lynxInjured = (l) => isInjured(l);
+
 export function setMode(l, mode) {
   l.setDynamicProperty("wilds:mode", mode);
   if (isDown(l)) return;                                     // knocked out: it takes the mode when it gets up
@@ -87,6 +129,11 @@ export function reward(p, l) {
 world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
   const l = e.target, p = e.player; if (l?.typeId !== LYNX) return;
   const item = e.itemStack?.typeId;
+  if (!isTamed(l) && item && MEAT.includes(item) && isInjured(l)) {   // Phase II rescue: healing, not ordinary taming
+    e.cancel = true; const slot = p.selectedSlotIndex;
+    system.run(guard("lynx.rescue", () => rescueFeed(p, l, slot, item)));
+    return;
+  }
   if (!isTamed(l)) {                                       // vanilla taming does the rest; we remember who fed it (TW-04)
     if (item && MEAT.includes(item)) {
       const f = feeders.get(l.id) ?? new Map(); f.set(p.id, system.currentTick); feeders.set(l.id, f);
@@ -140,3 +187,17 @@ system.runInterval(guard("lynx.sounds", () => {
 }), 20);
 
 system.runInterval(guard("lynx.tidy", () => { for (const id of lastHiss.keys()) if (!entityById(id)?.isValid) lastHiss.delete(id); }), 1200);   // TW-50
+
+// ---- TW-91 (0.0.30): now and then an idle lynx stops to listen and peek (a short clip; bounded, 15 s checks)
+system.runInterval(guard("lynx.listen", () => {
+  for (const d of ["overworld", "nether", "the_end"]) {
+    let ls; try { ls = world.getDimension(d).getEntities({ type: LYNX }); } catch { continue; }
+    for (const l of ls) {
+      try {
+        const v = l.getVelocity(), skin = l.getComponent("minecraft:skin_id")?.value ?? 0;
+        if (Math.hypot(v.x, v.z) > 0.02 || skin !== 0 || Math.random() > 0.15) continue;   // only standing, not sitting/down/injured
+        anim(l, "listen_and_peek");
+      } catch { /* */ }
+    }
+  }
+}), 300);

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.30 (30 Nov 2026): QA Patch C, batch 3
+
+`AUDIT_TRACKER.md`: TW-78, 88, 91, 92 and the Phase II Lynx rescue.
+- Tuskbeast: grazes, shakes at half health, trumpets, kneels while its menu is open, charges and rams players who
+  hit a wild one, and the driver stomps with the jump button.
+- Frost Lynx: injured wild lynxes to rescue with raw meat (they bond with their rescuer); stalks prey; listens and peeks.
+- Wilds Field Guide (book + feather): a page for every creature and the handy items.
+- `tools/lynx_build.py` now builds all three coats and the new states from the Codex models (assets/frost_lynx).
+
 ## 0.0.29 (30 Nov 2026): QA Patch C, batch 2
 
 `AUDIT_TRACKER.md`: TW-67, 84, 85, 86.

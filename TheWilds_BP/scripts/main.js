@@ -27,8 +27,10 @@ import { lock, unlock } from "./core/txn.js";
 import { immunityStats } from "./tusk/durability.js";
 import { dropsFor, DROPS } from "./mimic/drops.js";
 import { EGGS } from "./eggs_data.js";
-import { setMode, reward, lynxInfo, lynxStats } from "./lynx.js";
+import { setMode, reward, lynxInfo, lynxStats, testRescueFeed, lynxInjured } from "./lynx.js";
 import { armourStats, fullSet } from "./armour.js";
+import { guidePages } from "./bestiary.js";
+import { animStats, testStomp, testCharge } from "./tusk/anim.js";
 import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock } from "./kindlesprite.js";
 import { bloomVisit, looksAt, spawnBloomling, bloomStats, LOOKS as BLOOM_LOOKS } from "./bloomling.js";
 import { seedSpawner, spawnSeed, boneMeal, seedReport, summonZombie, snuff, villageCheck } from "./aether/life.js";
@@ -69,6 +71,15 @@ const stand = (x, y, z) => ({ dimension: world.getDimension("overworld"), locati
 let moveRun, cageHeld;
 const FORMS_LIST = Object.keys(DROPS);
 const TESTS = {
+  guide: (p) => p.sendMessage(`field guide pages: ${guidePages().join(", ")}`),
+  lynx_injure_spawn: (p) => { const l = p.dimension.spawnEntity("wilds:frost_lynx", p.location); system.runTimeout(() => { l.triggerEvent("wilds:test_injured"); system.runTimeout(() => { l.setDynamicProperty("wilds:injured_at", Date.now()); l.getComponent("minecraft:health").setCurrentValue(4); p.sendMessage(`injured ${lynxInjured(l)}: ${lynxInfo(l)}`); }, 2); }, 2); },
+  lynx_rescue: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    const r = testRescueFeed(p, l); system.runTimeout(() => p.sendMessage(`${r} | injured ${lynxInjured(l)} tamed ${!!l.getComponent("minecraft:is_tamed")} hunter-gone ${!l.getComponent("minecraft:behavior.nearest_attackable_target")} | ${lynxInfo(l)}`), 3); },
+  lynx_hit_healthy: (p) => { const l = p.dimension.spawnEntity("wilds:frost_lynx", p.location); system.runTimeout(() => { l.applyDamage(12, { cause: "entityAttack" }); system.runTimeout(() => p.sendMessage(`healthy lynx hurt to ${l.getComponent("minecraft:health").currentValue}: injured ${lynxInjured(l)}`), 3); }, 3); },
+  tusk_stomp: (p) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!b) return p.sendMessage("no beast"); testStomp(b); system.runTimeout(() => p.sendMessage(`stomp ${JSON.stringify(animStats)}`), 40); },
+  tusk_charge: (p) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 24, closest: 1 })[0], t = p.dimension.getEntities({ type: "minecraft:armor_stand", location: p.location, maxDistance: 24, closest: 1 })[0] ?? p.dimension.getEntities({ families: ["mob"], location: p.location, maxDistance: 24 }).find((x) => x.typeId !== "wilds:tuskbeast");
+    if (!b || !t) return p.sendMessage("need a beast and a target"); const hp = t.getComponent("minecraft:health")?.currentValue; testCharge(b, t); system.runTimeout(() => p.sendMessage(`charge at ${t.typeId}: hp ${hp} -> ${t.isValid ? t.getComponent("minecraft:health")?.currentValue : "gone"} ${JSON.stringify(animStats)}`), 120); },
+  tusk_anim: (p) => p.sendMessage(JSON.stringify(animStats)),
   roost_look: (p) => { const b = p.dimension.getBlock(p.location); p.sendMessage(`${b?.typeId} occupant ${b?.permutation.getState("wilds:occupant")}`); },
   comp_double: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 32, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
     const before = JSON.stringify(compStats); for (let i = 0; i < 3; i++) l.applyDamage(100, { cause: "entityAttack" });

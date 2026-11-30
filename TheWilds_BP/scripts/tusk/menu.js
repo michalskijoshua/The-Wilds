@@ -9,6 +9,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { ownerOf, ownerNameOf, mayRide, invites, toggleInvite, uninvite } from "./owners.js";
 import { boardCrew, dismountCrew, hasHowdah, isTame } from "./seats.js";
 import { lock, unlock, payAny } from "../core/txn.js";
+import { kneelOpen, kneelClose } from "./anim.js";
 
 // Howdah cost (Director 24 Nov 2026: emeralds only; it costs the same in Creative)
 export const HOWDAH_COST = [
@@ -72,7 +73,8 @@ async function openMenu(p, beast) {
   if (howdah && crewAboard) { f.button(`§9Send guards down§r\n§8${own ? "Every guard climbs down" : "Your own guards climb down"}`); acts.push(() => dismountCrew(beast, p)); }
   if (own) { f.button("§bRiders§r\n§8Invite or remove players"); acts.push(() => ridersMenu(p).catch(() => {})); }
   f.button("Close"); acts.push(() => {});
-  const r = await f.show(p);
+  kneelOpen(beast, p);                                               // TW-88: kneels while the menu is open
+  let r; try { r = await f.show(p); } finally { kneelClose(beast, p); }
   if (r.canceled || r.selection === undefined) return;
   // TW-15: the world may have changed while the menu was open; check again before acting
   if (!p.isValid || !beast.isValid || p.dimension.id !== beast.dimension.id) return;
