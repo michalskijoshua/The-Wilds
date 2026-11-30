@@ -36,6 +36,12 @@
     },
     "wilds_kindle_lantern_umbral_empty": {
       "textures": "textures/blocks/wilds/kindle_lantern_umbral_empty"
+    },
+    "wilds_aetherseed_roost_original": {
+      "textures": "textures/blocks/wilds/aetherseed_roost_original"
+    },
+    "wilds_aetherseed_roost_bloom": {
+      "textures": "textures/blocks/wilds/aetherseed_roost_bloom"
     }
   }
 }

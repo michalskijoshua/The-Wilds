@@ -116,10 +116,14 @@ world.afterEvents.entitySpawn.subscribe(guard("bloom.new", (e) => {
   system.runTimeout(guard("bloom.new2", () => {
     if (!b.isValid || b.getDynamicProperty("wilds:look") !== undefined) return;
     if (isBaby(b)) {
-      // TW-37: the baby takes the look of one of its REAL parents (the pair fed a flower just now, right here)
-      const parents = born(b);
-      const from = parents[Math.floor(Math.random() * parents.length)];
-      const i = from?.getComponent("minecraft:mark_variant")?.value ?? 0;
+      // TW-67 (0.0.29): native inheritance first. The breedable's mutation_factor (0) makes the game pass a parent's
+      // look (mark_variant) to the baby itself. The fed-pair tracking (TW-37) is only a check: if the native look is
+      // one of the tracked parents' looks, or no parents were tracked, the native look stands; otherwise (the engine
+      // didn't pass it) the baby takes a tracked parent's look.
+      const nativeLook = b.getComponent("minecraft:mark_variant")?.value ?? 0;
+      const parents = born(b), looks = parents.map((x) => x.getComponent("minecraft:mark_variant")?.value ?? 0);
+      const i = !looks.length || looks.includes(nativeLook) ? nativeLook : looks[Math.floor(Math.random() * looks.length)];
+      bloomStats[!looks.length || looks.includes(nativeLook) ? "nativeLook" : "trackedLook"] = (bloomStats[!looks.length || looks.includes(nativeLook) ? "nativeLook" : "trackedLook"] ?? 0) + 1;
       b.triggerEvent(`wilds:look_${i}`); b.setDynamicProperty("wilds:look", i); bloomStats.babies++;
       dbg(`a ${LOOKS[i]} Bloomling was born (parents: ${parents.map((x) => LOOKS[x.getComponent("minecraft:mark_variant")?.value ?? 0]).join(" + ") || "not found"})`);
     } else {

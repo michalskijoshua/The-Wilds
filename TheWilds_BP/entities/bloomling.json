@@ -71,6 +71,11 @@
               "event": "minecraft:entity_born",
               "target": "baby"
             }
+          },
+          "mutation_factor": {
+            "variant": 0,
+            "extra_variant": 0,
+            "color": 0
           }
         },
         "minecraft:behavior.breed": {

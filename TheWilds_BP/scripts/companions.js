@@ -244,18 +244,34 @@ world.afterEvents.playerInteractWithEntity.subscribe(guard("companion.named", (e
 // ---- Companion Whistle (works with or without Guilds+)
 const WHISTLE = "wilds:companion_whistle";
 const DIM_NAME = { "minecraft:overworld": "Overworld", "minecraft:nether": "Nether", "minecraft:the_end": "The End" };
-const line = (c) => `${c.name ?? SPECIES.get(c.sp)?.name ?? c.sp}${c.down ? " §c(knocked out)" : ""}§r\n§8${c.hp} health, ${c.mode}, ${DIM_NAME[c.last.dim] ?? c.last.dim} ${c.last.x} ${c.last.y} ${c.last.z}`;
+const ago = (t) => { const m = Math.round((Date.now() - (t ?? Date.now())) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+const here = (c) => !!(c.id && entityById(c.id)?.isValid);
+const line = (c) => `${c.name ?? SPECIES.get(c.sp)?.name ?? c.sp}${c.gone ? " §4(gone)" : c.down ? " §c(knocked out)" : ""}§r\n§8` +
+  (c.gone ? `lost ${ago(c.gone)}` : `${c.hp} health, ${c.mode}, ${DIM_NAME[c.last.dim] ?? c.last.dim} ${c.last.x} ${c.last.y} ${c.last.z}, ${here(c) ? "nearby" : `seen ${ago(c.seen)}`}`);
+// TW-84 (0.0.29): the Whistle is the whole standalone companion manager: every owned companion with name, species,
+// health, mode, last place and whether it is loaded. Tap one: Recall, or (only for a companion confirmed dead) Dismiss
+// its record. Unloaded is never gone: nothing is deleted or replaced because a lookup failed. Owner only.
 async function whistleMenu(p) {
-  const list = companionsOf(p.id);
+  const list = STORE.entries().filter(([, c]) => c.owner === p.id);
   if (!list.length) return p.sendMessage("§7You have no companions yet. Tame a Frost Lynx with raw meat.");
-  const f = new ActionFormData().title("Companions").body("Tap one to call it to you. It keeps its health: a knocked-out one stays knocked out.");
+  const f = new ActionFormData().title("Companions").body("Tap one to call it or see more. A knocked-out one keeps its health when called.");
   for (const [, c] of list) f.button(line(c));
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined || !p.isValid) return;
-  const [u] = list[res.selection];
-  p.sendMessage("§7Calling...");
-  const msg = await bringTo(u, { x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension, dimId: p.dimension.id }, p);
-  p.sendMessage(msg === "recalled" ? "§aIt's here!" : `§e${msg}`);
+  const [u] = list[res.selection], c = STORE.get(u);
+  if (!c || c.owner !== p.id) return p.sendMessage("§eThat companion is no longer yours.");
+  const g = new ActionFormData().title(c.name ?? SPECIES.get(c.sp)?.name ?? "Companion").body(line(c).replace("\n", "\n\n"));
+  const acts = [];
+  if (!c.gone) { g.button("§2Call it to me§r\n§8Safe ground next to you"); acts.push(async () => {
+    p.sendMessage("§7Calling...");
+    const msg = await bringTo(u, { x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension, dimId: p.dimension.id }, p);
+    p.sendMessage(msg === "recalled" ? "§aIt's here!" : `§e${msg}`);
+  }); }
+  else { g.button("§cDismiss this record§r\n§8It is gone for good"); acts.push(async () => { const now = STORE.get(u); if (now?.gone && now.owner === p.id) { STORE.del(u); p.sendMessage("§7Record dismissed."); } }); }
+  g.button("Back"); acts.push(async () => whistleMenu(p));
+  const r2 = await g.show(p);
+  if (r2.canceled || r2.selection === undefined || !p.isValid) return;
+  await acts[r2.selection]();
 }
 world.afterEvents.itemUse.subscribe(guard("whistle", (e) => {
   if (e.itemStack?.typeId !== WHISTLE) return;

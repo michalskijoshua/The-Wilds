@@ -50,7 +50,10 @@ export function cageItem(e) {
   item.setDynamicProperty("wilds:caught", playTicks());
   const st = snapshot(e);                                  // TW-39/40: name, baby, growth left, breeding rest left
   item.setDynamicProperty("wilds:state", JSON.stringify(st));
-  item.setLore([...(st.name ? [`§f${st.name}`] : []), `§7Health ${hp}/${max}`, ...(st.baby ? ["§7Baby"] : [])]);
+  // TW-85 (0.0.29): the cage's own name says species and look; the lore adds its name, health, age and a warning
+  // for Original/Bloom Aetherseeds (no live countdown, no inventory scanning).
+  item.setLore([...(st.name ? [`§f"${st.name}"`] : []), `§7Health ${hp}/${max}`, st.baby ? "§7Baby" : "§7Adult",
+    ...(def.wilt && look !== "withered" ? ["§cWithers after 30 minutes in a cage"] : [])]);
   return item;
 }
 /** The creature leaves the world (after its cage item exists). */

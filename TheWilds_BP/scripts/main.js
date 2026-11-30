@@ -69,6 +69,7 @@ const stand = (x, y, z) => ({ dimension: world.getDimension("overworld"), locati
 let moveRun, cageHeld;
 const FORMS_LIST = Object.keys(DROPS);
 const TESTS = {
+  roost_look: (p) => { const b = p.dimension.getBlock(p.location); p.sendMessage(`${b?.typeId} occupant ${b?.permutation.getState("wilds:occupant")}`); },
   comp_double: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 32, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
     const before = JSON.stringify(compStats); for (let i = 0; i < 3; i++) l.applyDamage(100, { cause: "entityAttack" });
     system.runTimeout(() => p.sendMessage(`3 lethal hits in one tick: alive ${l.isValid}, hp ${l.isValid ? l.getComponent("minecraft:health").currentValue : "-"}, down ${l.isValid && isDown(l)} | before ${before} after ${JSON.stringify(compStats)}`), 4); },

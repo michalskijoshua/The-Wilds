@@ -113,3 +113,12 @@ Director 30 Nov 2026: clean installs on new worlds only, so no save migration; c
 | TW-82 | Native naming, no release | Fixed | Every creature has `minecraft:nameable` and no handler intercepts a name tag; the companion registry now picks up a new name immediately. No release/untame/transfer exists anywhere. |
 | TW-83 | Recall resets stale home | Fixed | After a recall the Wander home is cleared and the mode becomes Follow; a knocked-out companion stays down (no heal, no movement) and follows once it gets up. |
 | TW-87 | Difficulty and spawning settings | Fixed and tested | Scripted natural spawns (Tuskbeast/Aetherseed squares, village Withered seeds, Bloomlings, Mimics, landmarks) stop when `doMobSpawning` is false; native spawn rules (Lynx, Kindlesprite) follow it natively. Withered zombie summons stop in Peaceful (plant/torch effects continue). Server: Peaceful -> "peaceful", Normal -> summoned. |
+
+## Patch C, batch 2 (The Wilds 0.0.29)
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-67 | Bloomling parent inheritance | Implemented (breeding needs a player) | Native first: `mutation_factor` 0 on the breedable passes a parent's look (mark_variant) to the baby. The fed-pair tracking is now only a check: the native look stands if it matches a tracked parent (or none were tracked); otherwise a tracked parent's look is used. Counters `nativeLook` / `trackedLook` in bloomStats show which path happened in play. |
+| TW-84 | Whistle registry management | Implemented (menus need a player) | Lists every owned companion: name, species, health, mode, last dimension/place, "nearby" or "seen N min ago", knocked out / gone. Tap: Call it to me, or (only for a companion confirmed dead) Dismiss its record. Owner re-checked at every step; unloaded is never treated as gone. |
+| TW-85 | Cage identity and wilting info | Implemented | Lore: quoted custom name, health, Baby/Adult, and "Withers after 30 minutes in a cage" on Original/Bloom Aetherseed cages. No live countdown, no inventory scan. |
+| TW-86 | Roost selection and visual state | Fixed and tested | Codex's three appearances (Empty / Original / Bloom) integrated as block state `wilds:occupant` 0/1/2 on the same block and item. The menu lists nearby Original/Bloom seeds by name, form and distance; the chosen one is re-checked on submit. The look follows the record (assign, free, cage, death, bone-meal form change, reload). Server: empty 0 -> Bloom homed 2 -> freed 0. |

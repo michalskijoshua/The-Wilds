@@ -45,7 +45,7 @@ export function placeRoost(b, player) {
 export function freeRoost(k, remove = false) {
   const o = STORE.get(k); if (!o) return;
   if (o.seed) { const s = world.getEntity(o.seed); try { if (s?.isValid) s.setDynamicProperty("wilds:roost", undefined); } catch { /* */ } roostStats.freed++; }
-  if (remove) STORE.del(k); else STORE.set(k, { ...o, seed: null });
+  if (remove) STORE.del(k); else { STORE.set(k, { ...o, seed: null }); setLook(k, 0); }
 }
 world.afterEvents.playerBreakBlock.subscribe(guard("roost.break", (e) => {
   if (e.brokenBlockPermutation?.type?.id !== ROOST) return;
@@ -55,23 +55,41 @@ world.afterEvents.playerBreakBlock.subscribe(guard("roost.break", (e) => {
 export function unhome(seed) {
   let k; try { k = seed.getDynamicProperty("wilds:roost"); } catch { return; }
   if (!k) return;
-  const o = STORE.get(k); if (o?.seed === seed.id) { STORE.set(k, { ...o, seed: null }); roostStats.freed++; }
+  const o = STORE.get(k); if (o?.seed === seed.id) { STORE.set(k, { ...o, seed: null }); setLook(k, 0); roostStats.freed++; }
   try { seed.setDynamicProperty("wilds:roost", undefined); } catch { /* */ }
 }
 world.afterEvents.entityDie.subscribe(guard("roost.die", (e) => unhome(e.deadEntity)), { entityTypes: [SEED] });
 
-/** Homes the nearest eligible seed to the Roost at key k. Returns a message. */
-export function assignNearest(k) {
+// ---- the Roost's look follows its occupant (TW-86, 0.0.29): state wilds:occupant 0 empty, 1 Original, 2 Bloom
+const FORM_NAME = ["Original", "Bloom", "Withered"];
+export function setLook(k, occupant) {
+  const o = STORE.get(k); if (!o) return;
+  let b; try { b = world.getDimension(o.dim).getBlock(o); } catch { return; }
+  if (b?.typeId !== ROOST) return;                                        // unloaded: put right when next seen
+  try { if (b.permutation.getState("wilds:occupant") !== occupant) b.setPermutation(b.permutation.withState("wilds:occupant", occupant)); } catch { /* */ }
+}
+/** Seeds that may move into the Roost at k: Original or Bloom, no home, within 8 blocks; nearest first. */
+export function candidates(k) {
+  const o = STORE.get(k); if (!o) return [];
+  return world.getDimension(o.dim).getEntities({ type: SEED, location: homeOf(o), maxDistance: ROOST_RULES.assignRange })
+    .filter((x) => formOf(x) !== 2 && !x.getDynamicProperty("wilds:roost"))
+    .sort((a, b) => Math.hypot(a.location.x - o.x, a.location.z - o.z) - Math.hypot(b.location.x - o.x, b.location.z - o.z));
+}
+/** Homes this seed at the Roost at key k, re-checking everything now. Returns a message. */
+export function assign(k, seedId) {
   const o = STORE.get(k); if (!o) return "§eThis Roost isn't recorded. Break it and place it again.";
   // TW-60: a stored occupant is "home" even when it is unloaded; only death, a cage, Withering or "Let it go" ends it
   if (o.seed) return world.getEntity(o.seed)?.isValid ? "§7This Roost already has an Aetherseed." : "§7This Roost's Aetherseed is away (too far to see). Let it go first to give the home to another.";
-  const dim = world.getDimension(o.dim);
-  const s = dim.getEntities({ type: SEED, location: homeOf(o), maxDistance: ROOST_RULES.assignRange })
-    .filter((x) => formOf(x) !== 2 && !x.getDynamicProperty("wilds:roost"))
-    .sort((a, b) => Math.hypot(a.location.x - o.x, a.location.z - o.z) - Math.hypot(b.location.x - o.x, b.location.z - o.z))[0];
-  if (!s) return "§eNo Original or Bloom Aetherseed without a home within 8 blocks. (A Withered one needs bone meal first.)";
+  const s = candidates(k).find((x) => x.id === seedId);
+  if (!s) return "§eThat Aetherseed can't move in any more (it left, found another home, or withered).";
   STORE.set(k, { ...o, seed: s.id }); s.setDynamicProperty("wilds:roost", k); roostStats.homed++;
-  return "§aThe Aetherseed has a home now. It will stay close to this Roost.";
+  setLook(k, formOf(s) + 1);
+  return `§aThe ${FORM_NAME[formOf(s)]} Aetherseed has a home now. It will stay close to this Roost.`;
+}
+export function assignNearest(k) {
+  const c = candidates(k)[0];
+  if (!c) { const o = STORE.get(k); if (o?.seed) return assign(k, ""); return "§eNo Original or Bloom Aetherseed without a home within 8 blocks. (A Withered one needs bone meal first.)"; }
+  return assign(k, c.id);
 }
 
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
@@ -87,7 +105,14 @@ async function menu(p, k) {
     .body(!homed ? "Empty. Bring an Original or Bloom Aetherseed close, then give it a home." : here ? "An Aetherseed lives here. It helps the plants around it." : "An Aetherseed lives here, but it is too far away to see right now.");
   const acts = [];
   if (homed) { f.button("§6Let it go§r\n§8It wanders freely again"); acts.push(() => { freeRoost(k); p.sendMessage("§7The Aetherseed is free to wander."); }); }
-  else { f.button("§2Give a home to the nearest Aetherseed§r\n§8Original or Bloom, within 8 blocks"); acts.push(() => p.sendMessage(assignNearest(k))); }
+  else {                                                                  // TW-86: pick one by name, form and distance
+    const list = candidates(k);
+    if (!list.length) f.body("Empty. Bring an Original or Bloom Aetherseed within 8 blocks, then give it a home.\n§8(A Withered one needs bone meal first.)");
+    for (const c of list.slice(0, 6)) {
+      const d = Math.round(Math.hypot(c.location.x - o.x, c.location.z - o.z));
+      f.button(`§2${c.nameTag || `${FORM_NAME[formOf(c)]} Aetherseed`}§r\n§8${FORM_NAME[formOf(c)]}, ${d} blocks away`); acts.push(() => p.sendMessage(assign(k, c.id)));
+    }
+  }
   f.button("Close"); acts.push(() => {});
   const r = await f.show(p);
   if (r.canceled || r.selection === undefined) return;
@@ -106,6 +131,7 @@ system.runInterval(guard("roost.home", () => {
     if (!s?.isValid) continue;                                                    // unloaded: leave the bond alone
     try {
       if (s.getDynamicProperty("wilds:roost") !== k || formOf(s) === 2) { freeRoost(k); if (formOf(s) === 2) s.setDynamicProperty("wilds:roost", undefined); continue; }
+      setLook(k, formOf(s) + 1);                                                 // Original <-> Bloom by bone meal: the look follows
       const h = homeOf(o), d = Math.hypot(s.location.x - h.x, s.location.y - h.y, s.location.z - h.z);
       if (d > ROOST_RULES.home) { glideToward(s, h, 0.35, ROOST_RULES.home - 0.5); roostStats.returns++; }
     } catch (err) { dbg(`roost ${k}: ${err}`); }

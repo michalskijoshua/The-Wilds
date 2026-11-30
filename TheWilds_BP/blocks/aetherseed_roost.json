@@ -5,6 +5,13 @@
       "identifier": "wilds:aetherseed_roost",
       "menu_category": {
         "category": "items"
+      },
+      "states": {
+        "wilds:occupant": [
+          0,
+          1,
+          2
+        ]
       }
     },
     "components": {
@@ -47,6 +54,44 @@
           16
         ]
       }
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('wilds:occupant') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.wilds_aetherseed_roost",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wilds_aetherseed_roost",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wilds:occupant') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.wilds_aetherseed_roost_occupied",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wilds_aetherseed_roost_original",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wilds:occupant') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.wilds_aetherseed_roost_occupied",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wilds_aetherseed_roost_bloom",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
   }
 }

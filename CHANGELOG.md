@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.29 (30 Nov 2026): QA Patch C, batch 2
+
+`AUDIT_TRACKER.md`: TW-67, 84, 85, 86.
+- Aetherseed Roost: Codex's Empty / Original / Bloom looks; choose which nearby Aetherseed moves in.
+- Companion Whistle: full manager (status, last place, call, dismiss a dead one's record).
+- Cages show name, health, age and the Aetherseed withering warning.
+- Bloomling babies inherit a parent's look natively.
+
 ## 0.0.28 (30 Nov 2026): QA Patch C, batch 1
 
 `AUDIT_TRACKER.md`: TW-66, 79, 80, 81, 82, 83, 87.
