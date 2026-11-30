@@ -134,29 +134,57 @@ world.afterEvents.entityDie.subscribe(guard("companion.die", (e) => {           
   if (!u) return; const r = reg(); if (r[u]) { r[u].gone = Date.now(); save(r); }
 }));
 
-// ---- recall
+// ---- recall (TW-61/TW-64/TW-71, 0.0.26)
+//   One recall per companion at a time (lock), and not again within 3 s of the last one finishing.
+//   The registry is never held across a wait: every write re-reads it and changes only this companion's recall field.
+//   At most 2 temporary ticking areas at once (others wait in the record and happen when the creature loads);
+//   the area is removed whatever happens (success, timeout, error).
+//   The caller must be the owner, checked when the recall starts AND again right before the teleport.
+const recalling = new Map();   // uid -> tick started
+const lastRecall = new Map();  // uid -> tick finished
+let areasInUse = 0;
+const MAX_AREAS = 2;
+const setRecall = (u, q) => { const r = reg(); if (!r[u]) return; if (q) r[u].recall = q; else delete r[u].recall; save(r); };
 async function bringTo(u, dest, caller) {
-  const r = reg(), c = r[u]; if (!c) return "unknown companion";
-  if (caller && c.owner !== caller.id) return "not yours";
-  let e = c.id ? entityById(c.id) : undefined;
-  if (!e?.isValid) {                                                             // unloaded: load its last spot for a moment
-    const area = `wilds_recall_${u}`, dim = world.getDimension(c.last.dim), m = world.tickingAreaManager;
-    const opts = { dimension: dim, from: { x: c.last.x - 8, y: c.last.y - 8, z: c.last.z - 8 }, to: { x: c.last.x + 8, y: c.last.y + 8, z: c.last.z + 8 } };
-    try { if (!m.hasTickingArea(area) && m.hasCapacity(opts)) await m.createTickingArea(area, opts); } catch (err) { dbg(`recall area: ${err}`); }
-    for (let i = 0; i < 40 && !e?.isValid; i++) {
-      await new Promise((res) => system.runTimeout(res, 10));
-      e = (c.id ? entityById(c.id) : undefined) ?? dim.getEntities({ type: c.sp, location: c.last, maxDistance: 24 }).find((x) => x.getDynamicProperty("wilds:uid") === u);
+  const c0 = reg()[u]; if (!c0) return "unknown companion";
+  if (caller && c0.owner !== caller.id) return "not yours";
+  if (recalling.has(u)) return "already on its way";
+  if (system.currentTick - (lastRecall.get(u) ?? -999) < 60) return "wait a moment before calling again";
+  recalling.set(u, system.currentTick);
+  const area = `wilds_recall_${u}`; let made = false;
+  try {
+    let e = c0.id ? entityById(c0.id) : undefined;
+    if (!e?.isValid) {                                                           // unloaded: load its last spot for a moment
+      if (areasInUse >= MAX_AREAS) { setRecall(u, { x: dest.x, y: dest.y, z: dest.z, dimId: dest.dimId ?? dest.dim.id }); compStats.queued++; return "it's far away; it will come as soon as its area loads"; }
+      const dim = world.getDimension(c0.last.dim), m = world.tickingAreaManager;
+      const opts = { dimension: dim, from: { x: c0.last.x - 8, y: c0.last.y - 8, z: c0.last.z - 8 }, to: { x: c0.last.x + 8, y: c0.last.y + 8, z: c0.last.z + 8 } };
+      try { if (!m.hasTickingArea(area) && m.hasCapacity(opts)) { areasInUse++; made = true; await m.createTickingArea(area, opts); } } catch (err) { dbg(`recall area: ${err}`); }
+      for (let i = 0; i < 40 && !e?.isValid; i++) {
+        await new Promise((res) => system.runTimeout(res, 10));
+        const c = reg()[u]; if (!c) return "unknown companion";
+        e = (c.id ? entityById(c.id) : undefined) ?? dim.getEntities({ type: c.sp, location: c.last, maxDistance: 24 }).find((x) => x.getDynamicProperty("wilds:uid") === u);
+      }
     }
-    try { m.removeTickingArea(area); } catch { /* */ }
+    if (!e?.isValid) { setRecall(u, { x: dest.x, y: dest.y, z: dest.z, dimId: dest.dimId ?? dest.dim.id }); compStats.queued++; return "it couldn't be reached; it will come the next time its area loads"; }
+    // final check right before acting (TW-71): still that owner's, caller still here
+    const c = reg()[u]; if (!c) return "unknown companion";
+    if (caller && (c.owner !== caller.id || caller.isValid === false)) return "not yours";
+    if (ownerOf(e) !== c.owner) return "not yours";
+    const s = safeNear(dest.dim, dest, 6); if (!s) return "no safe ground there";
+    e.teleport(s, { dimension: dest.dim });
+    setRecall(u, undefined);
+    note(e); compStats.recalls++;
+    return "recalled";
+  } finally {
+    if (made) { try { world.tickingAreaManager.removeTickingArea(area); } catch { /* */ } areasInUse--; }
+    recalling.delete(u); lastRecall.set(u, system.currentTick);
   }
-  if (!e?.isValid) { r[u].recall = { x: dest.x, y: dest.y, z: dest.z, dimId: dest.dimId ?? dest.dim.id }; save(r); compStats.queued++; return "it couldn't be reached; it will come the next time its area loads"; }
-  const s = safeNear(dest.dim, dest, 6); if (!s) return "no safe ground there";
-  e.teleport(s, { dimension: dest.dim });
-  const r2 = reg(); if (r2[u]) { delete r2[u].recall; save(r2); }
-  note(e); compStats.recalls++;
-  return "recalled";
 }
 export const recallCompanion = (u, dest, caller) => bringTo(u, dest, caller);
+// leftovers from a crash mid-recall: remove our own recall areas once at start (only names this addon makes)
+world.afterEvents.worldLoad.subscribe(guard("recall.cleanup", () => system.runTimeout(() => {
+  for (const u of Object.keys(reg())) { try { if (world.tickingAreaManager.hasTickingArea(`wilds_recall_${u}`)) world.tickingAreaManager.removeTickingArea(`wilds_recall_${u}`); } catch { /* */ } }
+}, 20)));
 
 // every 5 s: keep records fresh, carry out waiting recalls, settle older companions (0.0.21 split the guard behaviour)
 system.runInterval(guard("companions", () => {
@@ -221,14 +249,26 @@ world.afterEvents.itemUse.subscribe(guard("whistle", (e) => {
 // ---- Guilds+ link (optional, by script events; see GUILDS_PATCH_PROPOSAL.md part 5)
 //   wilds:companions <playerId>                       -> reply guilds:wilds_companions { player, list: [...] }
 //   wilds:recall <playerId> <uid> <dimId> <x> <y> <z>  -> reply guilds:wilds_recall { player, uid, result }
+// TW-70/TW-71 (0.0.26): only accepted from another pack's script (source "Server"), never from a player's or block's
+// /scriptevent. The player id in the message is not trusted on its own: the player must be online, own the companion,
+// and the destination must be within 6 blocks of that player in their dimension (so a recall can only ever bring a pet
+// to its own owner). Anything else is refused and changes nothing.
+const fromPack = (e) => String(e.sourceType) === "Server" && !e.sourceEntity && !e.sourceBlock;
 system.afterEvents.scriptEventReceive.subscribe(guard("companion.api", (e) => {
+  if (e.id !== "wilds:companions" && e.id !== "wilds:recall") return;
+  if (!fromPack(e)) { dbg(`refused ${e.id} from ${e.sourceType}`); return; }
   if (e.id === "wilds:companions") {
-    const pid = (e.message ?? "").trim();
+    const pid = (e.message ?? "").trim(), p = world.getAllPlayers().find((x) => x.id === pid);
+    if (!p) return system.sendScriptEvent("guilds:wilds_companions", JSON.stringify({ player: pid, list: [], result: "player not online" }));
     system.sendScriptEvent("guilds:wilds_companions", JSON.stringify({ player: pid, list: companionsOf(pid).map(([u, c]) => ({ uid: u, ...c })) }));
-  } else if (e.id === "wilds:recall") {
+  } else {
     const [pid, u, dimId, x, y, z] = (e.message ?? "").trim().split(/\s+/);
-    const r = reg()[u]; if (!r || r.owner !== pid) return system.sendScriptEvent("guilds:wilds_recall", JSON.stringify({ player: pid, uid: u, result: "not yours" }));
-    bringTo(u, { x: +x, y: +y, z: +z, dim: world.getDimension(dimId), dimId }).then((result) => system.sendScriptEvent("guilds:wilds_recall", JSON.stringify({ player: pid, uid: u, result }))).catch(() => {});
+    const reply = (result) => system.sendScriptEvent("guilds:wilds_recall", JSON.stringify({ player: pid, uid: u, result }));
+    const p = world.getAllPlayers().find((q) => q.id === pid);
+    const r = reg()[u];
+    if (!p || !r || r.owner !== pid) return reply("not yours");
+    if (p.dimension.id !== dimId || Math.hypot(p.location.x - +x, p.location.y - +y, p.location.z - +z) > 6) return reply("destination must be next to the owner");
+    bringTo(u, { x: +x, y: +y, z: +z, dim: p.dimension, dimId }, p).then(reply).catch(() => reply("failed"));
   }
 }), { namespaces: ["wilds"] });
 world.afterEvents.worldLoad.subscribe(guard("companion.hello", () => system.runTimeout(() => {

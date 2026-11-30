@@ -29,7 +29,7 @@ const anim = (e, clip) => {
   try { e.runCommand(`playanimation @s ${name} default 0.2`); lynxStats.anims++; return true; } catch { return false; }
 };
 const tameOf = (e) => e.getComponent("minecraft:tameable");
-const ownerId = (e) => { try { return e.getDynamicProperty("wilds:owner") ?? tameOf(e)?.tamedToPlayerId; } catch { return undefined; } };   // TW-04: our record first
+const ownerId = (e) => { try { return e.getDynamicProperty("wilds:owner"); } catch { return undefined; } };   // TW-59: the recorded tamer only
 const isTamed = (e) => !!e.getComponent("minecraft:is_tamed");
 
 // 0.0.24: wild lynxes come from the native spawn rule (spawn_rules/frost_lynx.json), not the one-per-square spawner.
@@ -37,19 +37,30 @@ const isTamed = (e) => !!e.getComponent("minecraft:is_tamed");
 export const COATS = ["Silver", "Snow White", "Copperwood"];
 export const coatOf = (e) => COATS[e.getComponent("minecraft:variant")?.value ?? 0] ?? "Silver";
 
-// tamed: remember the owner (also for players who are offline) and greet
+// tamed: remember the owner (also for players who are offline) and greet.
+// TW-59 (0.0.26): the owner is the player the game itself recorded as the tamer. The taming component lives in its own
+// group (wilds:tameable) that taming does not remove, so it can still be read here; then it is removed. Only if the
+// game has no tamer, a single feeder in the last 2 seconds counts. Never the nearest player: unknown stays unowned.
+const feeders = new Map();     // lynx id -> Map(player id -> tick)
 world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("lynx.tame", (e) => {
   const l = e.entity; if (!l?.isValid) return;
-  // TW-04: the tameable component is already gone when this fires (the wild group was removed), so the owner is the
-  // player who fed it last (recorded at the feeding), else the nearest player.
-  let p; try { p = tameOf(l)?.tamedToPlayer; } catch { /* */ }
-  if (!p) { const fid = l.getDynamicProperty("wilds:feeder"); p = world.getAllPlayers().find((x) => x.id === fid); }
-  if (!p) p = l.dimension.getPlayers({ location: l.location, maxDistance: 8, closest: 1 })[0];
-  if (p) { l.setDynamicProperty("wilds:owner", p.id); l.setDynamicProperty("wilds:owner_name", p.name); l.setDynamicProperty("wilds:mode", "follow"); p.sendMessage("§aThe Frost Lynx trusts you now! Tap it with an empty hand to tell it to Follow, Stay or Wander."); }
+  let pid; try { pid = tameOf(l)?.tamedToPlayerId; } catch { /* */ }
+  if (!pid) {
+    const recent = [...(feeders.get(l.id) ?? new Map())].filter(([, t]) => system.currentTick - t <= 40).map(([id]) => id);
+    if (recent.length === 1) pid = recent[0];
+  }
+  feeders.delete(l.id);
+  try { l.triggerEvent("wilds:tame_done"); } catch { /* */ }
+  const p = pid && world.getAllPlayers().find((x) => x.id === pid);
+  if (pid) { l.setDynamicProperty("wilds:owner", pid); if (p) l.setDynamicProperty("wilds:owner_name", p.name); l.setDynamicProperty("wilds:mode", "follow"); p?.sendMessage("§aThe Frost Lynx trusts you now! Tap it with an empty hand to tell it to Follow, Stay or Wander."); }
+  else { l.setDynamicProperty("wilds:owner_unresolved", true); dbg("lynx tamed but the tamer is unknown: left unowned"); }
   anim(l, "taming_nuzzle"); lynxStats.tamed++;
   l.setDynamicProperty("wilds:c21", true); note(l);         // into the companion registry
-  squareTaken(l);                                          // it left the wild: its square may get a new wild one later
+  squareTaken(l);
 }), { entityTypes: [LYNX], eventTypes: ["wilds:on_tame"] });
+// wild lynxes from before 0.0.26 had the taming component in their wild group: give it back to them
+const ensureTameable = (l) => { try { if (l?.typeId === LYNX && l.isValid && !isTamed(l) && !tameOf(l)) l.triggerEvent("wilds:ensure_tameable"); } catch { /* */ } };
+world.afterEvents.entityLoad.subscribe(guard("lynx.load", (e) => ensureTameable(e.entity)));
 
 export function setMode(l, mode) {
   l.setDynamicProperty("wilds:mode", mode);
@@ -81,7 +92,10 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
   const l = e.target, p = e.player; if (l?.typeId !== LYNX) return;
   const item = e.itemStack?.typeId;
   if (!isTamed(l)) {                                       // vanilla taming does the rest; we remember who fed it (TW-04)
-    if (item && MEAT.includes(item)) system.run(() => { if (l.isValid) { l.setDynamicProperty("wilds:feeder", p.id); anim(l, "sniff_offered_food"); sfx(l.dimension, "wilds.frost_lynx.eat", l.location); } });
+    if (item && MEAT.includes(item)) {
+      const f = feeders.get(l.id) ?? new Map(); f.set(p.id, system.currentTick); feeders.set(l.id, f);
+      system.run(() => { if (l.isValid) { anim(l, "sniff_offered_food"); sfx(l.dimension, "wilds.frost_lynx.eat", l.location); } });
+    }
     return;
   }
   if (ownerId(l) !== p.id) return;

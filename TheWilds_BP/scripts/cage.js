@@ -98,8 +98,8 @@ export function catchWith(p, slot, t) {
     const refund = pay(p, slot, EMPTY, 1); if (!refund) return "no empty cage in that slot";
     const item = cageItem(t);
     if (!item || !t.isValid) { refund(); return "creature gone, cage given back"; }
-    give(p, item, slot);
-    takeIn(t);
+    try { takeIn(t); } catch (err) { refund(); dbg(`cage: creature could not be taken in: ${err}`); return "failed, cage given back"; }
+    give(p, item, slot);                                     // only once the creature is really in (no duplicate)
     dbg(`${p.name} caged a ${item.typeId}`);
     return "caught";
   } finally { unlock(t); }

@@ -69,6 +69,10 @@ const stand = (x, y, z) => ({ dimension: world.getDimension("overworld"), locati
 let moveRun, cageHeld;
 const FORMS_LIST = Object.keys(DROPS);
 const TESTS = {
+  lynx_own: (p, [owner]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    l.triggerEvent("wilds:on_tame"); system.runTimeout(() => { l.setDynamicProperty("wilds:owner", owner ?? "T1"); l.setDynamicProperty("wilds:owner_unresolved", undefined); l.setDynamicProperty("wilds:mode", "follow"); p.sendMessage(`owned by ${owner ?? "T1"}: ${lynxInfo(l)}`); }, 2); },
+  lynx_tame_unknown: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    l.triggerEvent("wilds:on_tame"); system.runTimeout(() => p.sendMessage(`tamed with no tamer known: owner ${l.getDynamicProperty("wilds:owner") ?? "none"}, unresolved ${l.getDynamicProperty("wilds:owner_unresolved")}, tameable left ${!!l.getComponent("minecraft:tameable")}`), 4); },
   ks_info: (p) => { for (const e of p.dimension.getEntities({ type: "wilds:kindlesprite", location: p.location, maxDistance: 32 })) p.sendMessage(ksInfo(e));
     const b = p.dimension.getBlock(p.location); p.sendMessage(`block ${b?.typeId} ${JSON.stringify(b?.permutation.getAllStates())} bond ${bondAtBlock(p.dimension.id, p.location)}`); p.sendMessage(`lures ${JSON.stringify(ksLures())} ${JSON.stringify(ksStats)}`); },
   ks_lure: (p) => p.sendMessage(`lure ${testLure(p, p.location)}`),

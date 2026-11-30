@@ -10,6 +10,7 @@
 // Records: world property wilds:roosts = { "<dim>|x,y,z": { dim, x, y, z, seed: entity id | null } }; the seed carries
 // wilds:roost = that key. Both sides are checked against each other, so a seed can have one Roost and a Roost one seed.
 // An unloaded seed is not "lost": its bond stays until it is seen to be gone (its death, the cage or a broken Roost).
+import { give } from "../core/txn.js";
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { guard, jget, jset, dbg } from "../core/util.js";
@@ -32,7 +33,7 @@ export function placeRoost(b, player) {
   const close = Object.values(r).find((o) => o.dim === b.dimension.id && Math.hypot(o.x - b.location.x, o.y - b.location.y, o.z - b.location.z) < ROOST_RULES.spacing);
   if (close) {
     b.setType("minecraft:air");
-    try { player.getComponent("minecraft:inventory").container.addItem(new ItemStack(ROOST, 1)); } catch { b.dimension.spawnItem(new ItemStack(ROOST, 1), b.location); }
+    if (player) give(player, new ItemStack(ROOST, 1)); else b.dimension.spawnItem(new ItemStack(ROOST, 1), b.location);   // TW-65: never lost
     player?.sendMessage?.(`§eToo close to another Roost (at ${close.x} ${close.y} ${close.z}). Roosts need ${ROOST_RULES.spacing} blocks between them.`);
     roostStats.refused++; return "too close";
   }
@@ -62,7 +63,8 @@ world.afterEvents.entityDie.subscribe(guard("roost.die", (e) => unhome(e.deadEnt
 /** Homes the nearest eligible seed to the Roost at key k. Returns a message. */
 export function assignNearest(k) {
   const r = reg(), o = r[k]; if (!o) return "§eThis Roost isn't recorded. Break it and place it again.";
-  if (o.seed && world.getEntity(o.seed)?.isValid) return "§7This Roost already has an Aetherseed.";
+  // TW-60: a stored occupant is "home" even when it is unloaded; only death, a cage, Withering or "Let it go" ends it
+  if (o.seed) return world.getEntity(o.seed)?.isValid ? "§7This Roost already has an Aetherseed." : "§7This Roost's Aetherseed is away (too far to see). Let it go first to give the home to another.";
   const dim = world.getDimension(o.dim);
   const s = dim.getEntities({ type: SEED, location: homeOf(o), maxDistance: ROOST_RULES.assignRange })
     .filter((x) => formOf(x) !== 2 && !x.getDynamicProperty("wilds:roost"))
@@ -80,9 +82,9 @@ world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
   system.run(guard("roost.menu", () => menu(p, k).catch(() => {})));
 });
 async function menu(p, k) {
-  const o = reg()[k], homed = o?.seed && world.getEntity(o.seed)?.isValid;
+  const o = reg()[k], homed = !!o?.seed, here = homed && world.getEntity(o.seed)?.isValid;   // TW-60: unloaded still counts
   const f = new ActionFormData().title("Aetherseed Roost")
-    .body(homed ? "An Aetherseed lives here. It helps the plants around it." : "Empty. Bring an Original or Bloom Aetherseed close, then give it a home.");
+    .body(!homed ? "Empty. Bring an Original or Bloom Aetherseed close, then give it a home." : here ? "An Aetherseed lives here. It helps the plants around it." : "An Aetherseed lives here, but it is too far away to see right now.");
   const acts = [];
   if (homed) { f.button("§6Let it go§r\n§8It wanders freely again"); acts.push(() => { freeRoost(k); p.sendMessage("§7The Aetherseed is free to wander."); }); }
   else { f.button("§2Give a home to the nearest Aetherseed§r\n§8Original or Bloom, within 8 blocks"); acts.push(() => p.sendMessage(assignNearest(k))); }

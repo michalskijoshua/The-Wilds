@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.26 (30 Nov 2026): QA Patch A, item conservation and multiplayer authority
+
+Per-ticket status and tests: `AUDIT_TRACKER.md` (TW-58, 59, 60, 61, 64, 65, 70, 71, 90).
+- Exchanges refund exactly what they took, once; items for a player who left are delivered when they return.
+- Cage catches can no longer duplicate a creature; Roost refunds can't be lost; the howdah is charged once and
+  refunded if it fails to appear.
+- Frost Lynx owner = the game's own recorded tamer (never the nearest player).
+- Roosts keep an unloaded occupant; recalls are locked per companion, bounded, never overwrite other changes, and
+  clean up their ticking areas. Guilds+ events are only accepted from another pack and only bring a pet to its owner.
+- `tools/tests/run.sh`: unit tests for the exchange helper (mock `@minecraft/server`).
+- Test hooks: `lynx_own <owner>`, `lynx_tame_unknown`.
+
 ## 0.0.25 (30 Nov 2026): Kindlesprite and the Bonded Lantern
 
 - **Kindlesprite** (`wilds:kindlesprite`): the five Codex models, base + emissive "details" layer, their 9 clips.

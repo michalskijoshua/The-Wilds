@@ -8,20 +8,6 @@
     },
     "component_groups": {
       "wilds:wild": {
-        "minecraft:tameable": {
-          "probability": 0.33,
-          "tame_items": [
-            "minecraft:beef",
-            "minecraft:porkchop",
-            "minecraft:mutton",
-            "minecraft:chicken",
-            "minecraft:rabbit"
-          ],
-          "tame_event": {
-            "event": "wilds:on_tame",
-            "target": "self"
-          }
-        },
         "minecraft:behavior.panic": {
           "priority": 1,
           "speed_multiplier": 2.0
@@ -271,6 +257,22 @@
         "minecraft:variant": {
           "value": 2
         }
+      },
+      "wilds:tameable": {
+        "minecraft:tameable": {
+          "probability": 0.33,
+          "tame_items": [
+            "minecraft:beef",
+            "minecraft:porkchop",
+            "minecraft:mutton",
+            "minecraft:chicken",
+            "minecraft:rabbit"
+          ],
+          "tame_event": {
+            "event": "wilds:on_tame",
+            "target": "self"
+          }
+        }
       }
     },
     "components": {
@@ -349,7 +351,8 @@
           {
             "add": {
               "component_groups": [
-                "wilds:wild"
+                "wilds:wild",
+                "wilds:tameable"
               ]
             }
           },
@@ -564,6 +567,20 @@
         "add": {
           "component_groups": [
             "wilds:coat_copper"
+          ]
+        }
+      },
+      "wilds:tame_done": {
+        "remove": {
+          "component_groups": [
+            "wilds:tameable"
+          ]
+        }
+      },
+      "wilds:ensure_tameable": {
+        "add": {
+          "component_groups": [
+            "wilds:tameable"
           ]
         }
       }

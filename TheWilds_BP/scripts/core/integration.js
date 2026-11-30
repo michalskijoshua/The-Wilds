@@ -27,6 +27,12 @@ export function caps() {
 export const hasCap = (name) => !!caps()[name];
 system.afterEvents.scriptEventReceive.subscribe(guard("guilds.hello", (e) => {
   if (e.id !== "wilds:guilds_hello") return;
-  try { const m = JSON.parse(e.message || "{}"); guildsVersion = m.version; for (const c of m.caps ?? []) declared.add(String(c)); } catch (err) { report("guilds hello", err); }
+  // TW-70 (0.0.26): only another pack's script may announce (source "Server"); a player's or block's /scriptevent is
+  // ignored. Announcements only switch on optional, read-side features: every action that needs permission still
+  // checks the player's own ownership/invites itself, so a false announcement can't grant anything by itself.
+  if (String(e.sourceType) !== "Server" || e.sourceEntity || e.sourceBlock) return;
+  const known = new Set(["membership.v1", "alliances.v1", "wounded.v1", "companions.table.v1"]);
+  try { const m = JSON.parse(e.message || "{}"); if (typeof m.version === "string") guildsVersion = m.version.slice(0, 32);
+    for (const c of Array.isArray(m.caps) ? m.caps : []) if (known.has(String(c))) declared.add(String(c)); } catch (err) { report("guilds hello", err); }
 }), { namespaces: ["wilds"] });
 
