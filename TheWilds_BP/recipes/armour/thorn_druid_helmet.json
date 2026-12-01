@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:thorn_druid_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:thornweave"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:thornweave"
+      }
+    ],
+    "result": {
+      "item": "wilds:thorn_druid_helmet",
+      "count": 1
+    }
+  }
+}

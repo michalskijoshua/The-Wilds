@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "wilds:sunforged_paladin_chestplate",
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted"
+      },
+      "textures": {
+        "default": "textures/models/armour/sunforged_paladin",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.wilds.sunforged_paladin_chestplate"
+      },
+      "scripts": {
+        "parent_setup": "variable.chest_layer_visible = 0.0;",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ],
+      "animations": {
+        "c_running": "animation.wilds_armour.sunforged_paladin.chestplate.running",
+        "c_walking_forward": "animation.wilds_armour.sunforged_paladin.chestplate.walking_forward",
+        "c_walking_backward": "animation.wilds_armour.sunforged_paladin.chestplate.walking_backward",
+        "c_strafing_left": "animation.wilds_armour.sunforged_paladin.chestplate.strafing_left",
+        "c_strafing_right": "animation.wilds_armour.sunforged_paladin.chestplate.strafing_right",
+        "c_jump_and_land": "animation.wilds_armour.sunforged_paladin.chestplate.jump_and_land",
+        "c_cape_idle": "animation.wilds_armour.sunforged_paladin.chestplate.cape_idle",
+        "ctrl": "controller.animation.wilds_armour.sunforged_paladin_chestplate"
+      }
+    }
+  }
+}

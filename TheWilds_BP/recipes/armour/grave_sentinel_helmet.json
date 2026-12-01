@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:grave_sentinel_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:guardian_plate"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:guardian_plate"
+      }
+    ],
+    "result": {
+      "item": "wilds:grave_sentinel_helmet",
+      "count": 1
+    }
+  }
+}

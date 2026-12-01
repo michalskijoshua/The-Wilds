@@ -187,6 +187,237 @@
     },
     "wilds_tuskbeast_boots": {
       "textures": "textures/items/wilds/armour/tuskbeast_boots"
+    },
+    "wilds_carapex_scute_original": {
+      "textures": "textures/items/wilds/armour/carapex_scute_original"
+    },
+    "wilds_carapax_original_helmet": {
+      "textures": "textures/items/wilds/armour/carapax_original_helmet"
+    },
+    "wilds_carapax_original_chestplate": {
+      "textures": "textures/items/wilds/armour/carapax_original_chestplate"
+    },
+    "wilds_carapax_original_leggings": {
+      "textures": "textures/items/wilds/armour/carapax_original_leggings"
+    },
+    "wilds_carapax_original_boots": {
+      "textures": "textures/items/wilds/armour/carapax_original_boots"
+    },
+    "wilds_carapex_scute_cloverwing": {
+      "textures": "textures/items/wilds/armour/carapex_scute_cloverwing"
+    },
+    "wilds_carapax_cloverwing_helmet": {
+      "textures": "textures/items/wilds/armour/carapax_cloverwing_helmet"
+    },
+    "wilds_carapax_cloverwing_chestplate": {
+      "textures": "textures/items/wilds/armour/carapax_cloverwing_chestplate"
+    },
+    "wilds_carapax_cloverwing_leggings": {
+      "textures": "textures/items/wilds/armour/carapax_cloverwing_leggings"
+    },
+    "wilds_carapax_cloverwing_boots": {
+      "textures": "textures/items/wilds/armour/carapax_cloverwing_boots"
+    },
+    "wilds_carapex_scute_duneglass": {
+      "textures": "textures/items/wilds/armour/carapex_scute_duneglass"
+    },
+    "wilds_carapax_duneglass_helmet": {
+      "textures": "textures/items/wilds/armour/carapax_duneglass_helmet"
+    },
+    "wilds_carapax_duneglass_chestplate": {
+      "textures": "textures/items/wilds/armour/carapax_duneglass_chestplate"
+    },
+    "wilds_carapax_duneglass_leggings": {
+      "textures": "textures/items/wilds/armour/carapax_duneglass_leggings"
+    },
+    "wilds_carapax_duneglass_boots": {
+      "textures": "textures/items/wilds/armour/carapax_duneglass_boots"
+    },
+    "wilds_carapex_scute_sunband": {
+      "textures": "textures/items/wilds/armour/carapex_scute_sunband"
+    },
+    "wilds_carapax_sunband_helmet": {
+      "textures": "textures/items/wilds/armour/carapax_sunband_helmet"
+    },
+    "wilds_carapax_sunband_chestplate": {
+      "textures": "textures/items/wilds/armour/carapax_sunband_chestplate"
+    },
+    "wilds_carapax_sunband_leggings": {
+      "textures": "textures/items/wilds/armour/carapax_sunband_leggings"
+    },
+    "wilds_carapax_sunband_boots": {
+      "textures": "textures/items/wilds/armour/carapax_sunband_boots"
+    },
+    "wilds_carapex_scute_moonwing": {
+      "textures": "textures/items/wilds/armour/carapex_scute_moonwing"
+    },
+    "wilds_carapax_moonwing_helmet": {
+      "textures": "textures/items/wilds/armour/carapax_moonwing_helmet"
+    },
+    "wilds_carapax_moonwing_chestplate": {
+      "textures": "textures/items/wilds/armour/carapax_moonwing_chestplate"
+    },
+    "wilds_carapax_moonwing_leggings": {
+      "textures": "textures/items/wilds/armour/carapax_moonwing_leggings"
+    },
+    "wilds_carapax_moonwing_boots": {
+      "textures": "textures/items/wilds/armour/carapax_moonwing_boots"
+    },
+    "wilds_carapex_scute_emberback": {
+      "textures": "textures/items/wilds/armour/carapex_scute_emberback"
+    },
+    "wilds_carapax_emberback_helmet": {
+      "textures": "textures/items/wilds/armour/carapax_emberback_helmet"
+    },
+    "wilds_carapax_emberback_chestplate": {
+      "textures": "textures/items/wilds/armour/carapax_emberback_chestplate"
+    },
+    "wilds_carapax_emberback_leggings": {
+      "textures": "textures/items/wilds/armour/carapax_emberback_leggings"
+    },
+    "wilds_carapax_emberback_boots": {
+      "textures": "textures/items/wilds/armour/carapax_emberback_boots"
+    },
+    "wilds_carapex_scute_mossback": {
+      "textures": "textures/items/wilds/armour/carapex_scute_mossback"
+    },
+    "wilds_carapax_mossback_helmet": {
+      "textures": "textures/items/wilds/armour/carapax_mossback_helmet"
+    },
+    "wilds_carapax_mossback_chestplate": {
+      "textures": "textures/items/wilds/armour/carapax_mossback_chestplate"
+    },
+    "wilds_carapax_mossback_leggings": {
+      "textures": "textures/items/wilds/armour/carapax_mossback_leggings"
+    },
+    "wilds_carapax_mossback_boots": {
+      "textures": "textures/items/wilds/armour/carapax_mossback_boots"
+    },
+    "wilds_gloomwing_membrane": {
+      "textures": "textures/items/wilds/armour/gloomwing_membrane"
+    },
+    "wilds_gloom_moth_helmet": {
+      "textures": "textures/items/wilds/armour/gloom_moth_helmet"
+    },
+    "wilds_gloom_moth_chestplate": {
+      "textures": "textures/items/wilds/armour/gloom_moth_chestplate"
+    },
+    "wilds_gloom_moth_leggings": {
+      "textures": "textures/items/wilds/armour/gloom_moth_leggings"
+    },
+    "wilds_gloom_moth_boots": {
+      "textures": "textures/items/wilds/armour/gloom_moth_boots"
+    },
+    "wilds_frost_lynx_silver_helmet": {
+      "textures": "textures/items/wilds/armour/frost_lynx_silver_helmet"
+    },
+    "wilds_frost_lynx_silver_chestplate": {
+      "textures": "textures/items/wilds/armour/frost_lynx_silver_chestplate"
+    },
+    "wilds_frost_lynx_silver_leggings": {
+      "textures": "textures/items/wilds/armour/frost_lynx_silver_leggings"
+    },
+    "wilds_frost_lynx_silver_boots": {
+      "textures": "textures/items/wilds/armour/frost_lynx_silver_boots"
+    },
+    "wilds_frost_lynx_snow_white_helmet": {
+      "textures": "textures/items/wilds/armour/frost_lynx_snow_white_helmet"
+    },
+    "wilds_frost_lynx_snow_white_chestplate": {
+      "textures": "textures/items/wilds/armour/frost_lynx_snow_white_chestplate"
+    },
+    "wilds_frost_lynx_snow_white_leggings": {
+      "textures": "textures/items/wilds/armour/frost_lynx_snow_white_leggings"
+    },
+    "wilds_frost_lynx_snow_white_boots": {
+      "textures": "textures/items/wilds/armour/frost_lynx_snow_white_boots"
+    },
+    "wilds_frost_lynx_copperwood_helmet": {
+      "textures": "textures/items/wilds/armour/frost_lynx_copperwood_helmet"
+    },
+    "wilds_frost_lynx_copperwood_chestplate": {
+      "textures": "textures/items/wilds/armour/frost_lynx_copperwood_chestplate"
+    },
+    "wilds_frost_lynx_copperwood_leggings": {
+      "textures": "textures/items/wilds/armour/frost_lynx_copperwood_leggings"
+    },
+    "wilds_frost_lynx_copperwood_boots": {
+      "textures": "textures/items/wilds/armour/frost_lynx_copperwood_boots"
+    },
+    "wilds_pilgrim_weave": {
+      "textures": "textures/items/wilds/armour/pilgrim_weave"
+    },
+    "wilds_pilgrim_helmet": {
+      "textures": "textures/items/wilds/armour/pilgrim_helmet"
+    },
+    "wilds_pilgrim_chestplate": {
+      "textures": "textures/items/wilds/armour/pilgrim_chestplate"
+    },
+    "wilds_pilgrim_leggings": {
+      "textures": "textures/items/wilds/armour/pilgrim_leggings"
+    },
+    "wilds_pilgrim_boots": {
+      "textures": "textures/items/wilds/armour/pilgrim_boots"
+    },
+    "wilds_briar_plate": {
+      "textures": "textures/items/wilds/armour/briar_plate"
+    },
+    "wilds_briarward_helmet": {
+      "textures": "textures/items/wilds/armour/briarward_helmet"
+    },
+    "wilds_briarward_chestplate": {
+      "textures": "textures/items/wilds/armour/briarward_chestplate"
+    },
+    "wilds_briarward_leggings": {
+      "textures": "textures/items/wilds/armour/briarward_leggings"
+    },
+    "wilds_briarward_boots": {
+      "textures": "textures/items/wilds/armour/briarward_boots"
+    },
+    "wilds_guardian_plate": {
+      "textures": "textures/items/wilds/armour/guardian_plate"
+    },
+    "wilds_grave_sentinel_helmet": {
+      "textures": "textures/items/wilds/armour/grave_sentinel_helmet"
+    },
+    "wilds_grave_sentinel_chestplate": {
+      "textures": "textures/items/wilds/armour/grave_sentinel_chestplate"
+    },
+    "wilds_grave_sentinel_leggings": {
+      "textures": "textures/items/wilds/armour/grave_sentinel_leggings"
+    },
+    "wilds_grave_sentinel_boots": {
+      "textures": "textures/items/wilds/armour/grave_sentinel_boots"
+    },
+    "wilds_sunforged_plate": {
+      "textures": "textures/items/wilds/armour/sunforged_plate"
+    },
+    "wilds_sunforged_paladin_helmet": {
+      "textures": "textures/items/wilds/armour/sunforged_paladin_helmet"
+    },
+    "wilds_sunforged_paladin_chestplate": {
+      "textures": "textures/items/wilds/armour/sunforged_paladin_chestplate"
+    },
+    "wilds_sunforged_paladin_leggings": {
+      "textures": "textures/items/wilds/armour/sunforged_paladin_leggings"
+    },
+    "wilds_sunforged_paladin_boots": {
+      "textures": "textures/items/wilds/armour/sunforged_paladin_boots"
+    },
+    "wilds_thornweave": {
+      "textures": "textures/items/wilds/armour/thornweave"
+    },
+    "wilds_thorn_druid_helmet": {
+      "textures": "textures/items/wilds/armour/thorn_druid_helmet"
+    },
+    "wilds_thorn_druid_chestplate": {
+      "textures": "textures/items/wilds/armour/thorn_druid_chestplate"
+    },
+    "wilds_thorn_druid_leggings": {
+      "textures": "textures/items/wilds/armour/thorn_druid_leggings"
+    },
+    "wilds_thorn_druid_boots": {
+      "textures": "textures/items/wilds/armour/thorn_druid_boots"
     }
   }
 }

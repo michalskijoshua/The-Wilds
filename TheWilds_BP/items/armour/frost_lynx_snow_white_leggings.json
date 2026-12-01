@@ -1,0 +1,48 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wilds:frost_lynx_snow_white_leggings",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:item.leggings"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wilds_frost_lynx_snow_white_leggings",
+      "minecraft:display_name": {
+        "value": "item.wilds:frost_lynx_snow_white_leggings.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.legs",
+        "protection": 6
+      },
+      "minecraft:durability": {
+        "max_durability": 495
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_legs",
+        "value": 10
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "wilds:fur_snow_white"
+            ],
+            "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor",
+          "wilds:armour",
+          "wilds:armour_frost_lynx_snow_white",
+          "wilds:armour_family_frost_lynx"
+        ]
+      }
+    }
+  }
+}

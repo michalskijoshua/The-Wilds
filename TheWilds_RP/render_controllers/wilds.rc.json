@@ -302,6 +302,17 @@
       "textures": [
         "Texture.emissive"
       ]
+    },
+    "controller.render.wilds_armour_glow": {
+      "geometry": "Geometry.glow",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.glow"
+      ]
     }
   }
 }

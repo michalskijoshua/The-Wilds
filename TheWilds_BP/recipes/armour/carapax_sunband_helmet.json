@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:carapax_sunband_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:carapex_scute_sunband"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:carapex_scute_sunband"
+      }
+    ],
+    "result": {
+      "item": "wilds:carapax_sunband_helmet",
+      "count": 1
+    }
+  }
+}

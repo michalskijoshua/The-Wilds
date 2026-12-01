@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "wilds:grave_sentinel_helmet",
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/models/armour/grave_sentinel",
+        "enchanted": "textures/misc/enchanted_item_glint",
+        "glow": "textures/models/armour/grave_sentinel_glow"
+      },
+      "geometry": {
+        "default": "geometry.wilds.grave_sentinel_helmet",
+        "glow": "geometry.wilds.grave_sentinel_helmet_layer1"
+      },
+      "scripts": {
+        "parent_setup": "variable.helmet_layer_visible = 0.0;",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.armor",
+        "controller.render.wilds_armour_glow"
+      ],
+      "animations": {
+        "c_running": "animation.wilds_armour.grave_sentinel.helmet.running",
+        "c_walking_forward": "animation.wilds_armour.grave_sentinel.helmet.walking_forward",
+        "c_walking_backward": "animation.wilds_armour.grave_sentinel.helmet.walking_backward",
+        "c_strafing_left": "animation.wilds_armour.grave_sentinel.helmet.strafing_left",
+        "c_strafing_right": "animation.wilds_armour.grave_sentinel.helmet.strafing_right",
+        "c_jump_and_land": "animation.wilds_armour.grave_sentinel.helmet.jump_and_land",
+        "c_soulfire_idle": "animation.wilds_armour.grave_sentinel.helmet.soulfire_idle",
+        "ctrl": "controller.animation.wilds_armour.grave_sentinel_helmet"
+      }
+    }
+  }
+}
