@@ -3,3 +3,4 @@ bds*/
 *.mcaddon
 *.mcpack
 test_logs/
+__pycache__/

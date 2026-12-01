@@ -1,0 +1,124 @@
+{
+  "kindlesprite": [
+    {
+      "name": "enter_lantern",
+      "duration_seconds": 1.8,
+      "loop": false,
+      "cues_seconds": {
+        "spiral tightens": 1.22,
+        "lantern contact": 1.68
+      }
+    },
+    {
+      "name": "exit_lantern",
+      "duration_seconds": 1.32,
+      "loop": false,
+      "cues_seconds": {
+        "leaves lantern": 0.18,
+        "unfold accent": 0.54
+      }
+    },
+    {
+      "name": "follow_drift",
+      "duration_seconds": 2.4,
+      "loop": true,
+      "cues_seconds": {}
+    },
+    {
+      "name": "anchored_idle",
+      "duration_seconds": 5.6,
+      "loop": true,
+      "cues_seconds": {}
+    },
+    {
+      "name": "ability_hearth_ward",
+      "duration_seconds": 1.04,
+      "loop": false,
+      "cues_seconds": {
+        "ward impact": 0.38
+      }
+    },
+    {
+      "name": "ability_autumn_harvest",
+      "duration_seconds": 1.5,
+      "loop": false,
+      "cues_seconds": {
+        "first spark reaches crops": 0.68
+      }
+    },
+    {
+      "name": "ability_frost_chill",
+      "duration_seconds": 1.08,
+      "loop": false,
+      "cues_seconds": {
+        "chill leaves the lamps": 0.38
+      }
+    },
+    {
+      "name": "ability_verdant_mend",
+      "duration_seconds": 1.48,
+      "loop": false,
+      "cues_seconds": {
+        "mending glow peaks": 0.65
+      }
+    },
+    {
+      "name": "ability_umbral_lure",
+      "duration_seconds": 1.5,
+      "loop": false,
+      "cues_seconds": {
+        "lure contracts": 0.69
+      }
+    }
+  ],
+  "frost_lynx": [
+    {
+      "name": "injured_rest",
+      "duration_seconds": 3.2,
+      "loop": true,
+      "cues_seconds": {}
+    },
+    {
+      "name": "injured_limp",
+      "duration_seconds": 2.0,
+      "loop": true,
+      "cues_seconds": {
+        "right support paw plants": 0.625,
+        "left injured paw brushes ground": 1.625
+      }
+    },
+    {
+      "name": "injured_recover",
+      "duration_seconds": 1.68,
+      "loop": false,
+      "cues_seconds": {
+        "accepts healing food": 0.32,
+        "four paws support weight": 1.21
+      }
+    },
+    {
+      "name": "knocked_out_down",
+      "duration_seconds": 1.46,
+      "loop": false,
+      "cues_seconds": {
+        "forepaws catch body": 0.49,
+        "chest settles": 1.02
+      }
+    },
+    {
+      "name": "knocked_out_hold",
+      "duration_seconds": 3.6,
+      "loop": true,
+      "cues_seconds": {}
+    },
+    {
+      "name": "knocked_out_recover",
+      "duration_seconds": 1.92,
+      "loop": false,
+      "cues_seconds": {
+        "accepts healing food": 0.34,
+        "four paws support weight": 1.48
+      }
+    }
+  ]
+}

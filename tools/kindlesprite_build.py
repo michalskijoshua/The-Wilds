@@ -1,17 +1,21 @@
-"""Kindlesprite (0.0.25): converts the five Codex models and writes the client files, plus the interim bonded-lantern
-block and icon art (replaced when Codex delivers the lantern models, see the Drive doc "THE WILDS v0.0.31 | Codex Asset Queue (consolidated)").
-Usage: python3 tools/kindlesprite_build.py        (reads assets/kindlesprite/kindlesprite_<variant>.bbmodel)
+"""Kindlesprite: converts the five Codex models and writes the client and behaviour files.
+Usage: python3 tools/kindlesprite_build.py
+Reads assets/kindlesprite/kindlesprite_<variant>.bbmodel (models, base clips), kindlesprite_phase_ii.animation.json (Codex's
+Phase II clips, 1 Dec 2026) and lantern/ (bonded lantern models, atlases, icons).
 Variant order (minecraft:variant / q.variant): 0 hearth, 1 autumn, 2 frost, 3 verdant, 4 umbral.
 Each model has a base texture and a "details" texture (flames, motes, light streaks) drawn as an emissive layer.
+Mode (minecraft:mark_variant / q.mark_variant, set by scripts/kindlesprite.js through wilds:mode_* events):
+  0 free (wild, or released with its lantern neither held nor placed), 1 follow (its lantern is held), 2 anchored (its
+  lantern is placed), 3 exit (leaving its lantern: exit_lantern, held still), 4 enter (going into its lantern:
+  enter_lantern, held still, removed at lantern contact). Abilities play their clip from the script (Entity.playAnimation).
 """
-import json, os, sys
-from PIL import Image
+import json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from bbmodel_convert import convert_layers
+from wilds_common import ROOT, RP, BP, write_json, merge_lang, merge_atlas
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RP = f"{ROOT}/TheWilds_RP"
 VARIANTS = ["hearth", "autumn", "frost", "verdant", "umbral"]
+MODES = ["free", "follow", "anchored", "exit", "enter"]
 A = lambda n: f"animation.wilds_kindlesprite.{n}"
 
 
@@ -20,7 +24,7 @@ def out(rel):
 
 
 def write(rel, data, indent=2):
-    with open(out(rel), "w") as f: json.dump(data, f, indent=indent); f.write("\n")
+    write_json(out(rel), data, indent)
 
 
 anims = None
@@ -41,6 +45,15 @@ clips = ["idle_float", "float_bob", "drift_travel", "gather_light", "protective_
          "startled_retreat", "hurt", "death_lights_out"]
 for c in clips: assert A(c) in anims, c
 
+# Phase II clips, copied as delivered except one setting: enter_lantern holds its last frame (the sprite is shrunk
+# inside the lantern), so it can't pop back to its default pose before the script removes it.
+phase2 = json.load(open(f"{ROOT}/assets/kindlesprite/kindlesprite_phase_ii.animation.json"))
+phase2["animations"][A("enter_lantern")]["loop"] = "hold_on_last_frame"
+write("animations/kindlesprite_phase_ii.animation.json", phase2, indent=1)
+ABILITIES = ["ability_hearth_ward", "ability_autumn_harvest", "ability_frost_chill", "ability_verdant_mend", "ability_umbral_lure"]
+clips2 = ["enter_lantern", "exit_lantern", "follow_drift", "anchored_idle", *ABILITIES]
+for c in clips2: assert A(c) in phase2["animations"], c
+
 desc = {
     "identifier": "wilds:kindlesprite",
     "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"},
@@ -49,8 +62,9 @@ desc = {
     "geometry": {**{v: f"geometry.wilds_kindlesprite_{v}" for v in VARIANTS},
                  **{f"{v}_details": f"geometry.wilds_kindlesprite_{v}_layer1" for v in VARIANTS}},
     "animations": {"face_forward": A("face_forward"), "move": "controller.animation.wilds.kindlesprite.move",
-                   "hurt_ac": "controller.animation.wilds.kindlesprite.hurt", **{c: A(c) for c in clips}},
-    "scripts": {"animate": ["face_forward", "move", "hurt_ac"]},
+                   "hurt_ac": "controller.animation.wilds.kindlesprite.hurt", **{c: A(c) for c in clips + clips2}},
+    # a sprite leaving its lantern is invisible for its first frames (the clip starts shrunk inside the lantern anyway)
+    "scripts": {"scale": "(q.mark_variant == 3 && q.life_time < 0.15) ? 0.0 : 1.0", "animate": ["face_forward", "move", "hurt_ac"]},
     "render_controllers": ["controller.render.wilds.kindlesprite", "controller.render.wilds.kindlesprite_details"],
     "spawn_egg": {"base_color": "#5a3a22", "overlay_color": "#ffc54a"},
 }
@@ -66,85 +80,48 @@ rc["render_controllers"]["controller.render.wilds.kindlesprite_details"] = {
     "geometry": "Array.g[q.variant]", "materials": [{"*": "Material.glow"}], "textures": ["Array.t[q.variant]"]}
 write("render_controllers/wilds.rc.json", rc)
 
+M = lambda n: f"q.mark_variant == {MODES.index(n)}"
+TO_LANTERN = [{"dead": "!q.is_alive"}, {"exit": M("exit")}, {"enter": M("enter")}]
 write("animation_controllers/kindlesprite.ac.json", {"format_version": "1.10.0", "animation_controllers": {
-    "controller.animation.wilds.kindlesprite.move": {"initial_state": "idle", "states": {
+    "controller.animation.wilds.kindlesprite.move": {"initial_state": "start", "states": {
+        "start": {"transitions": [*TO_LANTERN, {"idle": "1.0"}]},                           # no blend: straight into exit
         "idle": {"animations": ["idle_float", "float_bob"], "blend_transition": 0.3,
-                 "transitions": [{"dead": "!q.is_alive"}, {"drift": "q.modified_move_speed > 0.1 || q.is_moving"}]},
+                 "transitions": [*TO_LANTERN, {"follow": M("follow")}, {"anchored": M("anchored")},
+                                 {"drift": "q.modified_move_speed > 0.1 || q.is_moving"}]},
         "drift": {"animations": ["drift_travel"], "blend_transition": 0.3,
-                  "transitions": [{"dead": "!q.is_alive"}, {"idle": "!q.is_moving"}]},
+                  "transitions": [*TO_LANTERN, {"follow": M("follow")}, {"anchored": M("anchored")}, {"idle": "!q.is_moving"}]},
+        "follow": {"animations": ["follow_drift"], "blend_transition": 0.3,
+                   "transitions": [*TO_LANTERN, {"idle": f"!({M('follow')})"}]},
+        "anchored": {"animations": ["anchored_idle"], "blend_transition": 0.3,
+                     "transitions": [*TO_LANTERN, {"idle": f"!({M('anchored')})"}]},
+        "exit": {"animations": ["exit_lantern"], "blend_transition": 0.2,
+                 "transitions": [{"dead": "!q.is_alive"}, {"enter": M("enter")}, {"idle": f"!({M('exit')}) && q.all_animations_finished"}]},
+        "enter": {"animations": ["enter_lantern"],
+                  "transitions": [{"idle": f"!({M('enter')})"}]},                        # only if the entry was called off
         "dead": {"animations": ["death_lights_out"]}}},
     "controller.animation.wilds.kindlesprite.hurt": {"initial_state": "ok", "states": {
         "ok": {"transitions": [{"hurt": "q.hurt_time > 0 && q.is_alive"}]},
         "hurt": {"animations": ["hurt"], "transitions": [{"ok": "q.all_animations_finished"}]}}}}})
 
-# ---- interim bonded lantern art (block + icons). Palettes from the PixelLab lantern prompts.
-PAL = {  # frame, frame highlight, glass, flame, core
-    "hearth": [(84, 50, 33), (165, 109, 57), (233, 138, 37), (255, 211, 77), (255, 242, 160)],
-    "autumn": [(113, 58, 41), (173, 95, 54), (201, 91, 35), (255, 150, 43), (255, 214, 102)],
-    "frost": [(41, 63, 80), (88, 124, 147), (53, 156, 207), (114, 230, 250), (220, 248, 255)],
-    "verdant": [(65, 75, 26), (120, 140, 43), (148, 184, 44), (199, 237, 54), (242, 255, 134)],
-    "umbral": [(46, 40, 57), (98, 87, 115), (75, 44, 105), (184, 76, 233), (243, 183, 255)],
-}
-
-
-def lantern_tex(v, lit):
-    fr, hi, gl, fl, co = PAL[v]
-    dark = tuple(int(c * 0.35) for c in gl)
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for x in range(16):                                         # side face: rows 0-8 body, 9-10 cap, 11-15 handle area
-        for y in range(16):
-            px = None
-            if y >= 7:                                          # body (u 0-6, v 7-15 -> 6 wide x 9 tall mapped below)
-                if x < 6:
-                    edge = x in (0, 5) or y in (7, 15)
-                    if edge: px = hi if (x == 0 or y == 7) else fr
-                    else:
-                        cx, cy = abs(x - 2.5), abs(y - 11)
-                        if lit: px = co if cx < 1 and cy < 1.5 else fl if cx < 1.6 and cy < 2.5 else gl
-                        else: px = dark if not (cx < 0.6 and cy < 0.6) else gl
-            elif y >= 4 and x < 4: px = hi if y == 4 else fr       # cap
-            elif y < 4 and x < 3: px = fr                          # handle
-            if px: im.putpixel((x, y), (*px, 255))
-    return im
-
-
-GEO = {"format_version": "1.21.0", "minecraft:geometry": [{"description": {
-    "identifier": "geometry.wilds_kindle_lantern", "texture_width": 16, "texture_height": 16},
-    "bones": [{"name": "lantern", "pivot": [0, 0, 0], "cubes": [
-        {"origin": [-3, 0, -3], "size": [6, 9, 6], "uv": {f: {"uv": [0, 7], "uv_size": [6, 9]} for f in ("north", "south", "east", "west")} |
-         {"up": {"uv": [0, 7], "uv_size": [6, 6]}, "down": {"uv": [0, 7], "uv_size": [6, 6]}}},
-        {"origin": [-2, 9, -2], "size": [4, 2, 4], "uv": {f: {"uv": [0, 4], "uv_size": [4, 2]} for f in ("north", "south", "east", "west")} |
-         {"up": {"uv": [0, 4], "uv_size": [4, 4]}, "down": {"uv": [0, 4], "uv_size": [4, 4]}}},
-        {"origin": [-1, 11, 0], "size": [3, 3, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [3, 3]}, "south": {"uv": [0, 0], "uv_size": [3, 3]}}},
-    ]}]}]}
-write("models/blocks/kindle_lantern.geo.json", GEO)
-hang = json.loads(json.dumps(GEO)); hang["minecraft:geometry"][0]["description"]["identifier"] = "geometry.wilds_kindle_lantern_hanging"
-for c in hang["minecraft:geometry"][0]["bones"][0]["cubes"]: c["origin"][1] += 2        # hangs 2 px lower from the ceiling
-write("models/blocks/kindle_lantern_hanging.geo.json", hang)
-
-tt_path = out("textures/terrain_texture.json"); tt = json.load(open(tt_path))
-it_path = out("textures/item_texture.json"); it = json.load(open(it_path))
+# ---- the bonded lantern: Codex's Phase II models, colour atlases and icons (assets/kindlesprite/lantern, delivered
+# 1 Dec 2026; source projects and emissive masks in assets/phase_ii). Copied as they are: ids and atlas keys unchanged.
+LANTERN = f"{ROOT}/assets/kindlesprite/lantern"
+for g in ("kindle_lantern", "kindle_lantern_hanging"):
+    shutil.copy(f"{LANTERN}/{g}.geo.json", out(f"models/blocks/{g}.geo.json"))
+terrain, items = {}, {}
 for v in VARIANTS:
-    for lit in (True, False):
-        n = f"kindle_lantern_{v}_{'lit' if lit else 'empty'}"
-        lantern_tex(v, lit).save(out(f"textures/blocks/wilds/{n}.png"))
-        tt["texture_data"][f"wilds_{n}"] = {"textures": f"textures/blocks/wilds/{n}"}
-        icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); t = lantern_tex(v, lit)
-        icon.paste(t.crop((0, 7, 6, 16)).resize((8, 12), Image.NEAREST), (4, 4))
-        icon.paste(t.crop((0, 4, 4, 6)).resize((6, 2), Image.NEAREST), (5, 2))
-        icon.paste(t.crop((0, 0, 3, 3)).resize((4, 2), Image.NEAREST), (6, 0))
-        icon.save(out(f"textures/items/wilds/{n}.png"))
-        it["texture_data"][f"wilds_{n}"] = {"textures": f"textures/items/wilds/{n}"}
-write("textures/terrain_texture.json", tt); write("textures/item_texture.json", it)
+    for state in ("lit", "empty"):
+        n = f"kindle_lantern_{v}_{state}"
+        shutil.copy(f"{LANTERN}/blocks/{n}.png", out(f"textures/blocks/wilds/{n}.png"))
+        shutil.copy(f"{LANTERN}/items/{n}.png", out(f"textures/items/wilds/{n}.png"))
+        terrain[f"wilds_{n}"] = {"textures": f"textures/blocks/wilds/{n}"}
+        items[f"wilds_{n}"] = {"textures": f"textures/items/wilds/{n}"}
+merge_atlas("terrain", terrain); merge_atlas("item", items)
 print("kindlesprite client files written:", ", ".join(VARIANTS))
 
 # ======================================================================= behaviour pack
-BP = f"{ROOT}/TheWilds_BP"
-
-
 def bwrite(rel, data):
-    p = os.path.join(BP, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w") as f: json.dump(data, f, indent=2); f.write("\n")
+    write_json(os.path.join(BP, rel), data)
 
 
 NAMES = {"hearth": "Hearth", "autumn": "Autumn", "frost": "Frost", "verdant": "Verdant", "umbral": "Umbral"}
@@ -163,16 +140,32 @@ for v, f in PICK:
 seq.append({"filters": {"none_of": [x for d in done for x in d["any_of"]]}, "add": {"component_groups": ["wilds:var_hearth"]}})
 
 groups = {f"wilds:var_{v}": {"minecraft:variant": {"value": i}} for i, v in enumerate(VARIANTS)}
+# Mode groups (see the top of this file). Every one carries the same four components: removing a group strips its
+# components outright, so the next mode must bring them all back. Exit and enter hold the sprite still and unhurt.
+SENSOR = {"triggers": [{"cause": c, "deals_damage": "no"} for c in ("fall", "fire", "fire_tick", "lava")]}
+for i, m in enumerate(MODES):
+    still = m in ("exit", "enter")
+    groups[f"wilds:mode_{m}"] = {"minecraft:mark_variant": {"value": i},
+                                 "minecraft:movement": {"value": 0 if still else 0.25},
+                                 "minecraft:flying_speed": {"value": 0 if still else 0.08},
+                                 "minecraft:damage_sensor": {"triggers": {"cause": "all", "deals_damage": "no"}} if still else SENSOR}
 groups["wilds:wild"] = {
     "minecraft:despawn": {"despawn_from_distance": {"min_distance": 48, "max_distance": 96}},
     "minecraft:type_family": {"family": ["wilds_kindlesprite", "wilds", "kindlesprite", "mob", "wild_kindlesprite"]}}
+# server tests only: a wild sprite that doesn't despawn with no player near (the test server has none)
+groups["wilds:test_keep"] = {"minecraft:type_family": groups["wilds:wild"]["minecraft:type_family"]}
 groups["wilds:bonded"] = {
     "minecraft:persistent": {},
     "minecraft:type_family": {"family": ["wilds_kindlesprite", "wilds", "kindlesprite", "mob", "bonded_kindlesprite"]}}
 events = {"minecraft:entity_spawned": {"sequence": seq},
+          "wilds:test_keep": {"remove": {"component_groups": ["wilds:wild"]}, "add": {"component_groups": ["wilds:test_keep"]}},
           "wilds:bond": {"remove": {"component_groups": ["wilds:wild"]}, "add": {"component_groups": ["wilds:bonded"]}},
           **{f"wilds:var_{v}": {"remove": {"component_groups": [f"wilds:var_{x}" for x in VARIANTS]},
-                                "add": {"component_groups": [f"wilds:var_{v}"]}} for v in VARIANTS}}
+                                "add": {"component_groups": [f"wilds:var_{v}"]}} for v in VARIANTS},
+          **{f"wilds:mode_{m}": {"remove": {"component_groups": [f"wilds:mode_{x}" for x in MODES]},
+                                 "add": {"component_groups": [f"wilds:mode_{m}"]}} for m in MODES},
+          # spawn event of a bonded sprite leaving its lantern: colour, bond and exit mode from its very first frame
+          **{f"wilds:emerge_{v}": {"add": {"component_groups": [f"wilds:var_{v}", "wilds:bonded", "wilds:mode_exit"]}} for v in VARIANTS}}
 bwrite("entities/kindlesprite.json", {"format_version": "1.21.90", "minecraft:entity": {
     "description": {"identifier": "wilds:kindlesprite", "is_spawnable": True, "is_summonable": True},
     "component_groups": groups, "events": events,
@@ -187,8 +180,7 @@ bwrite("entities/kindlesprite.json", {"format_version": "1.21.90", "minecraft:en
         "minecraft:movement": {"value": 0.25}, "minecraft:movement.hover": {},
         "minecraft:navigation.hover": {"can_path_over_water": True, "can_sink": False, "can_pass_doors": True,
                                        "can_path_from_air": True, "avoid_water": True, "avoid_damage_blocks": True},
-        "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}, {"cause": "fire", "deals_damage": "no"},
-                                                 {"cause": "fire_tick", "deals_damage": "no"}, {"cause": "lava", "deals_damage": "no"}]},
+        "minecraft:damage_sensor": SENSOR, "minecraft:mark_variant": {"value": 0},
         "minecraft:fire_immune": {},
         "minecraft:nameable": {}, "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True},
         "minecraft:jump.static": {},
@@ -213,7 +205,9 @@ bwrite("spawn_rules/kindlesprite.json", {"format_version": "1.8.0", "minecraft:s
                                               bt("pale_garden"), bt("roofed"), bt("birch"), bt("grove"), bt("cherry_grove"),
                                               {"all_of": [bt("frozen"), {"test": "has_biome_tag", "operator": "!=", "value": "ocean"}]}]}}]}})
 
-# the bonded lantern: one block, five colours; lit = the sprite is inside
+# the bonded lantern: one block, five colours; lit = the sprite is inside. Boxes fit Codex's models (7.75 px wide;
+# standing 0-11.33 px tall, hanging 3.25-16 px).
+BOX, BOX_HANG = {"origin": [-4, 0, -4], "size": [8, 11.5, 8]}, {"origin": [-4, 3, -4], "size": [8, 13, 8]}
 perms = []
 for i, v in enumerate(VARIANTS):
     for lit in (True, False):
@@ -222,8 +216,8 @@ for i, v in enumerate(VARIANTS):
                           "components": {"minecraft:material_instances": {"*": {"texture": f"wilds_kindle_lantern_{v}_{'lit' if lit else 'empty'}", "render_method": "alpha_test"}},
                                          "minecraft:light_emission": 15 if lit else 10,
                                          "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging" if hang else "geometry.wilds_kindle_lantern",
-                                         "minecraft:collision_box": {"origin": [-3, 2 if hang else 0, -3], "size": [6, 12 if hang else 11, 6]},
-                                         "minecraft:selection_box": {"origin": [-3, 2 if hang else 0, -3], "size": [6, 12 if hang else 11, 6]}}})
+                                         "minecraft:collision_box": BOX_HANG if hang else BOX,
+                                         "minecraft:selection_box": BOX_HANG if hang else BOX}})
 bwrite("blocks/kindle_lantern.json", {"format_version": "1.21.90", "minecraft:block": {
     "description": {"identifier": "wilds:kindle_lantern", "menu_category": {"category": "none"},
                     "states": {"wilds:variant": [0, 1, 2, 3, 4], "wilds:lit": [True, False], "wilds:hanging": [False, True]}},
@@ -235,8 +229,7 @@ bwrite("blocks/kindle_lantern.json", {"format_version": "1.21.90", "minecraft:bl
                    "minecraft:destructible_by_explosion": False,
                    "minecraft:loot": "loot_tables/empty.json",
                    "minecraft:map_color": "#e98a25",
-                   "minecraft:collision_box": {"origin": [-3, 0, -3], "size": [6, 11, 6]},
-                   "minecraft:selection_box": {"origin": [-3, 0, -3], "size": [6, 11, 6]}},
+                   "minecraft:collision_box": BOX, "minecraft:selection_box": BOX},
     "permutations": perms}})
 
 lang = {"entity.wilds:kindlesprite.name": "Kindlesprite", "item.spawn_egg.entity.wilds:kindlesprite.name": "Kindlesprite Spawn Egg",
@@ -251,9 +244,5 @@ for v in VARIANTS:
                            "minecraft:block_placer": {"block": "wilds:kindle_lantern"},
                            "minecraft:tags": {"tags": ["wilds:kindle_lantern"]}}}})
         lang[f"item.{iid}.name"] = f"{NAMES[v]} Kindlesprite Lantern" + ("" if lit else " (empty)")
-lp = f"{RP}/texts/en_US.lang"; lines = open(lp).read().splitlines(); keys = {l.split("=", 1)[0]: n for n, l in enumerate(lines) if "=" in l}
-for k, val in lang.items():
-    if k in keys: lines[keys[k]] = f"{k}={val}"
-    else: lines.append(f"{k}={val}")
-open(lp, "w").write("\n".join(lines) + "\n")
+merge_lang(lang)
 print("kindlesprite behaviour files written")

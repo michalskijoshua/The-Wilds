@@ -5,7 +5,7 @@
 // Three kinds, by biome: Savanna (savanna), Badlands (badlands, Bedrock "mesa"), Tundra (snowy plains and ice
 // spikes, Bedrock "ice_plains"). Any Tuskbeast that
 // appears (also from a spawn egg) takes the kind of the biome it stands in; elsewhere it stays Savanna.
-import { world, system, guard, jget, dbg } from "../core/util.js";
+import { world, system, guard } from "../core/util.js";
 import { squareSpawner, squareTaken, biomeAt } from "../core/spawner.js";
 
 export const SQUARE = 750, RETURN_MS = 3 * 24 * 3600 * 1000;

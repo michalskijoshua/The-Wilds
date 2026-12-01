@@ -43,26 +43,26 @@
       "minecraft:map_color": "#e98a25",
       "minecraft:collision_box": {
         "origin": [
-          -3,
+          -4,
           0,
-          -3
+          -4
         ],
         "size": [
-          6,
-          11,
-          6
+          8,
+          11.5,
+          8
         ]
       },
       "minecraft:selection_box": {
         "origin": [
-          -3,
+          -4,
           0,
-          -3
+          -4
         ],
         "size": [
-          6,
-          11,
-          6
+          8,
+          11.5,
+          8
         ]
       }
     },
@@ -80,26 +80,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -117,26 +117,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -154,26 +154,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -191,26 +191,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -228,26 +228,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -265,26 +265,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -302,26 +302,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -339,26 +339,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -376,26 +376,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -413,26 +413,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -450,26 +450,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -487,26 +487,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -524,26 +524,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -561,26 +561,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -598,26 +598,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -635,26 +635,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -672,26 +672,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -709,26 +709,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }
@@ -746,26 +746,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern",
           "minecraft:collision_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
+              -4,
               0,
-              -3
+              -4
             ],
             "size": [
-              6,
-              11,
-              6
+              8,
+              11.5,
+              8
             ]
           }
         }
@@ -783,26 +783,26 @@
           "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging",
           "minecraft:collision_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           },
           "minecraft:selection_box": {
             "origin": [
-              -3,
-              2,
-              -3
+              -4,
+              3,
+              -4
             ],
             "size": [
-              6,
-              12,
-              6
+              8,
+              13,
+              8
             ]
           }
         }

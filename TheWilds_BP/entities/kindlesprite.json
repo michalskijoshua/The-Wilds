@@ -32,6 +32,133 @@
           "value": 4
         }
       },
+      "wilds:mode_free": {
+        "minecraft:mark_variant": {
+          "value": 0
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:flying_speed": {
+          "value": 0.08
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "fire",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "fire_tick",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "lava",
+              "deals_damage": "no"
+            }
+          ]
+        }
+      },
+      "wilds:mode_follow": {
+        "minecraft:mark_variant": {
+          "value": 1
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:flying_speed": {
+          "value": 0.08
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "fire",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "fire_tick",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "lava",
+              "deals_damage": "no"
+            }
+          ]
+        }
+      },
+      "wilds:mode_anchored": {
+        "minecraft:mark_variant": {
+          "value": 2
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:flying_speed": {
+          "value": 0.08
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "fire",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "fire_tick",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "lava",
+              "deals_damage": "no"
+            }
+          ]
+        }
+      },
+      "wilds:mode_exit": {
+        "minecraft:mark_variant": {
+          "value": 3
+        },
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:flying_speed": {
+          "value": 0
+        },
+        "minecraft:damage_sensor": {
+          "triggers": {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        }
+      },
+      "wilds:mode_enter": {
+        "minecraft:mark_variant": {
+          "value": 4
+        },
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:flying_speed": {
+          "value": 0
+        },
+        "minecraft:damage_sensor": {
+          "triggers": {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        }
+      },
       "wilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
@@ -39,6 +166,17 @@
             "max_distance": 96
           }
         },
+        "minecraft:type_family": {
+          "family": [
+            "wilds_kindlesprite",
+            "wilds",
+            "kindlesprite",
+            "mob",
+            "wild_kindlesprite"
+          ]
+        }
+      },
+      "wilds:test_keep": {
         "minecraft:type_family": {
           "family": [
             "wilds_kindlesprite",
@@ -269,6 +407,18 @@
           }
         ]
       },
+      "wilds:test_keep": {
+        "remove": {
+          "component_groups": [
+            "wilds:wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:test_keep"
+          ]
+        }
+      },
       "wilds:bond": {
         "remove": {
           "component_groups": [
@@ -360,6 +510,131 @@
             "wilds:var_umbral"
           ]
         }
+      },
+      "wilds:mode_free": {
+        "remove": {
+          "component_groups": [
+            "wilds:mode_free",
+            "wilds:mode_follow",
+            "wilds:mode_anchored",
+            "wilds:mode_exit",
+            "wilds:mode_enter"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:mode_free"
+          ]
+        }
+      },
+      "wilds:mode_follow": {
+        "remove": {
+          "component_groups": [
+            "wilds:mode_free",
+            "wilds:mode_follow",
+            "wilds:mode_anchored",
+            "wilds:mode_exit",
+            "wilds:mode_enter"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:mode_follow"
+          ]
+        }
+      },
+      "wilds:mode_anchored": {
+        "remove": {
+          "component_groups": [
+            "wilds:mode_free",
+            "wilds:mode_follow",
+            "wilds:mode_anchored",
+            "wilds:mode_exit",
+            "wilds:mode_enter"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:mode_anchored"
+          ]
+        }
+      },
+      "wilds:mode_exit": {
+        "remove": {
+          "component_groups": [
+            "wilds:mode_free",
+            "wilds:mode_follow",
+            "wilds:mode_anchored",
+            "wilds:mode_exit",
+            "wilds:mode_enter"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:mode_exit"
+          ]
+        }
+      },
+      "wilds:mode_enter": {
+        "remove": {
+          "component_groups": [
+            "wilds:mode_free",
+            "wilds:mode_follow",
+            "wilds:mode_anchored",
+            "wilds:mode_exit",
+            "wilds:mode_enter"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:mode_enter"
+          ]
+        }
+      },
+      "wilds:emerge_hearth": {
+        "add": {
+          "component_groups": [
+            "wilds:var_hearth",
+            "wilds:bonded",
+            "wilds:mode_exit"
+          ]
+        }
+      },
+      "wilds:emerge_autumn": {
+        "add": {
+          "component_groups": [
+            "wilds:var_autumn",
+            "wilds:bonded",
+            "wilds:mode_exit"
+          ]
+        }
+      },
+      "wilds:emerge_frost": {
+        "add": {
+          "component_groups": [
+            "wilds:var_frost",
+            "wilds:bonded",
+            "wilds:mode_exit"
+          ]
+        }
+      },
+      "wilds:emerge_verdant": {
+        "add": {
+          "component_groups": [
+            "wilds:var_verdant",
+            "wilds:bonded",
+            "wilds:mode_exit"
+          ]
+        }
+      },
+      "wilds:emerge_umbral": {
+        "add": {
+          "component_groups": [
+            "wilds:var_umbral",
+            "wilds:bonded",
+            "wilds:mode_exit"
+          ]
+        }
       }
     },
     "components": {
@@ -424,6 +699,9 @@
             "deals_damage": "no"
           }
         ]
+      },
+      "minecraft:mark_variant": {
+        "value": 0
       },
       "minecraft:fire_immune": {},
       "minecraft:nameable": {},

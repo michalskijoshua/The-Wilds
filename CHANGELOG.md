@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.0.33 (1 Dec 2026): Codex's Phase II art wired in, Guilds+ 0.9.38 check, clean-up
+
+Drive: "THE WILDS v0.0.32 | Phase II Claude Implementation Handoff" and Codex's "Phase II Asset Pack v0.0.32" (kept in
+`assets/phase_ii`: README, mapping, timings, emissive masks, contact sheet).
+- **Bonded lantern:** Codex's standing and hanging models, 10 colour atlases and 10 icons replace the interim box
+  lantern (same block, item and atlas ids). Click/stand boxes fit the new 7.75 px body. The emissive masks are stored
+  for later (the lantern already gives light 15 lit / 10 empty, so no extra glow pass yet).
+- **Kindlesprite clips** (`kindlesprite_phase_ii.animation.json`): a mode on each sprite (`minecraft:mark_variant`,
+  events `wilds:mode_*`) picks the clip: **follow_drift** while its lantern is held, **anchored_idle** while its lantern
+  is placed, **exit_lantern** when it comes out (spawned already in exit mode, still and unhurt for 1.32 s),
+  **enter_lantern** when it goes in (bonding, calling it back, a lethal hit): it is held still and removed at lantern
+  contact (1.68 s); the clip holds its last frame so it can't pop back. It is placed so the clip ends at the lantern.
+  Each **ability** plays its own clip, and the effect lands on Codex's cue (ward 0.38 s, harvest 0.68 s, chill 0.38 s,
+  mend 0.65 s, lure 0.69 s).
+- **Frost Lynx clips** (`frost_lynx_phase_ii.animation.json`, all three coats): injured wild lynx **injured_rest** /
+  **injured_limp**, then **injured_recover** when rescued; knock-out **knocked_out_down**, **knocked_out_hold**,
+  **knocked_out_recover** when helped up (replacing death_collapse / lying_dead / stand_up for knock-outs).
+- **21 inventory icons** (Basalt, Tuskbeast, lanterns, Field Guide): Codex's 32 x 32 art, through the existing ids.
+- **Guilds+ fix:** the Field Guide recipe (book + feather) was the same as Guilds+'s Huntsman manual. It is now
+  **book + wheat seeds**. New `tools/guilds_compat.py` checks both packs for shared ids, hidden files, identical
+  recipes, clashing names and the Guilds+ hooks The Wilds uses; 0 problems with Guilds+ 0.9.38.
+- **Clean-up:** server test hooks moved from `main.js` to `scripts/dev/tests.js` (duplicate `lynx_info` merged);
+  build tools share `tools/wilds_common.py`, so running any tool twice changes nothing (the lang file kept being
+  reshuffled); unused imports removed; Python caches no longer committed; `tools/set_version.py` and
+  `tools/package.sh` (Linux twin of `package.ps1`); packs renamed "The Wilds (BP|RP) 0.0.33" (no more "P0").
+- Tested on BDS 1.26.65.1 with Guilds+ 0.9.38: see `AUDIT_TRACKER.md`, "Phase II art (0.0.33)".
+
 ## 0.0.32 (30 Nov 2026): Tuskbeast armour (Tier II)
 
 - `wilds:tuskbeast_hide`: wild Tuskbeasts drop 6-10 (Looting +0-2); tamed ones drop nothing (no reason to kill a mount).

@@ -8,7 +8,7 @@
 //   alliances, wounded, companions.table: only on Guilds+'s own say-so
 // Guilds+ can announce what it supports with /scriptevent wilds:guilds_hello {"version":"...","caps":["membership.v1",...]}
 // (GUILDS_PATCH_PROPOSAL.md part 5).
-import { world, system, EntityTypes, BlockTypes } from "@minecraft/server";
+import { system, EntityTypes, BlockTypes } from "@minecraft/server";
 import { guard, report } from "./util.js";
 
 const has = (fn) => { try { return !!fn(); } catch { return false; } };

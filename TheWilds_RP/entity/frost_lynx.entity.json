@@ -28,7 +28,13 @@
         "hit_reaction": "animation.wilds_frost_lynx.hit_reaction",
         "death_collapse": "animation.wilds_frost_lynx.death_collapse",
         "lying_dead": "animation.wilds_frost_lynx.lying_dead",
-        "stalk_prey": "animation.wilds_frost_lynx.stalk_prey"
+        "stalk_prey": "animation.wilds_frost_lynx.stalk_prey",
+        "injured_rest": "animation.wilds_frost_lynx.injured_rest",
+        "injured_limp": "animation.wilds_frost_lynx.injured_limp",
+        "injured_recover": "animation.wilds_frost_lynx.injured_recover",
+        "knocked_out_down": "animation.wilds_frost_lynx.knocked_out_down",
+        "knocked_out_hold": "animation.wilds_frost_lynx.knocked_out_hold",
+        "knocked_out_recover": "animation.wilds_frost_lynx.knocked_out_recover"
       },
       "scripts": {
         "animate": [

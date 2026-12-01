@@ -1,4 +1,4 @@
-// The Wilds Field Guide (TW-78, 0.0.30): a simple survival Bestiary. Craft it (book + feather), use it, pick a
+// The Wilds Field Guide (TW-78, 0.0.30): a simple survival Bestiary. Craft it (book + wheat seeds; book + feather is Guilds+'s Huntsman manual), use it, pick a
 // creature. Plain, child-friendly pages: where it lives, how to meet it, what it eats, how to keep, carry or breed it,
 // what it gives and what to watch out for. Everything works without Guilds+ and without a wiki.
 // Discovery/collection progress and rare-creature tracking stay concept work (Director: not specified yet).

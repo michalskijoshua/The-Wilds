@@ -2,8 +2,24 @@
   "format_version": "1.10.0",
   "animation_controllers": {
     "controller.animation.wilds.kindlesprite.move": {
-      "initial_state": "idle",
+      "initial_state": "start",
       "states": {
+        "start": {
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "exit": "q.mark_variant == 3"
+            },
+            {
+              "enter": "q.mark_variant == 4"
+            },
+            {
+              "idle": "1.0"
+            }
+          ]
+        },
         "idle": {
           "animations": [
             "idle_float",
@@ -13,6 +29,18 @@
           "transitions": [
             {
               "dead": "!q.is_alive"
+            },
+            {
+              "exit": "q.mark_variant == 3"
+            },
+            {
+              "enter": "q.mark_variant == 4"
+            },
+            {
+              "follow": "q.mark_variant == 1"
+            },
+            {
+              "anchored": "q.mark_variant == 2"
             },
             {
               "drift": "q.modified_move_speed > 0.1 || q.is_moving"
@@ -29,7 +57,86 @@
               "dead": "!q.is_alive"
             },
             {
+              "exit": "q.mark_variant == 3"
+            },
+            {
+              "enter": "q.mark_variant == 4"
+            },
+            {
+              "follow": "q.mark_variant == 1"
+            },
+            {
+              "anchored": "q.mark_variant == 2"
+            },
+            {
               "idle": "!q.is_moving"
+            }
+          ]
+        },
+        "follow": {
+          "animations": [
+            "follow_drift"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "exit": "q.mark_variant == 3"
+            },
+            {
+              "enter": "q.mark_variant == 4"
+            },
+            {
+              "idle": "!(q.mark_variant == 1)"
+            }
+          ]
+        },
+        "anchored": {
+          "animations": [
+            "anchored_idle"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "exit": "q.mark_variant == 3"
+            },
+            {
+              "enter": "q.mark_variant == 4"
+            },
+            {
+              "idle": "!(q.mark_variant == 2)"
+            }
+          ]
+        },
+        "exit": {
+          "animations": [
+            "exit_lantern"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "enter": "q.mark_variant == 4"
+            },
+            {
+              "idle": "!(q.mark_variant == 3) && q.all_animations_finished"
+            }
+          ]
+        },
+        "enter": {
+          "animations": [
+            "enter_lantern"
+          ],
+          "transitions": [
+            {
+              "idle": "!(q.mark_variant == 4)"
             }
           ]
         },

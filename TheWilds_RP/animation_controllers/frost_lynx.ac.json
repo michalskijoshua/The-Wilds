@@ -6,12 +6,7 @@
       "states": {
         "idle": {
           "animations": [
-            {
-              "curious_idle": "q.skin_id != 3"
-            },
-            {
-              "sit_idle": "q.skin_id == 3"
-            }
+            "curious_idle"
           ],
           "blend_transition": 0.2,
           "transitions": [
@@ -20,6 +15,9 @@
             },
             {
               "down": "q.skin_id == 2"
+            },
+            {
+              "injured": "q.skin_id == 3"
             },
             {
               "sit": "q.skin_id == 1"
@@ -38,10 +36,10 @@
               "follow_trot": "q.is_tamed"
             },
             {
-              "stalk_prey": "!q.is_tamed && q.has_target && q.skin_id != 3"
+              "stalk_prey": "!q.is_tamed && q.has_target"
             },
             {
-              "roam_walk": "!q.is_tamed && (!q.has_target || q.skin_id == 3)"
+              "roam_walk": "!q.is_tamed && !q.has_target"
             }
           ],
           "blend_transition": 0.2,
@@ -51,6 +49,9 @@
             },
             {
               "down": "q.skin_id == 2"
+            },
+            {
+              "injured": "q.skin_id == 3"
             },
             {
               "sit": "q.skin_id == 1"
@@ -76,6 +77,9 @@
               "down": "q.skin_id == 2"
             },
             {
+              "injured": "q.skin_id == 3"
+            },
+            {
               "walk": "!(q.ground_speed > 5.5) && q.ground_speed > 0.4"
             },
             {
@@ -93,7 +97,7 @@
               "dead": "!q.is_alive"
             },
             {
-              "stand": "q.skin_id != 1"
+              "stand": "!(q.skin_id == 1)"
             },
             {
               "sitting": "q.all_animations_finished"
@@ -113,7 +117,10 @@
               "down": "q.skin_id == 2"
             },
             {
-              "stand": "q.skin_id != 1"
+              "injured": "q.skin_id == 3"
+            },
+            {
+              "stand": "!(q.skin_id == 1)"
             }
           ]
         },
@@ -122,6 +129,15 @@
             "stand_up"
           ],
           "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "down": "q.skin_id == 2"
+            },
+            {
+              "injured": "q.skin_id == 3"
+            },
             {
               "idle": "q.all_animations_finished || q.ground_speed > 0.4"
             }
@@ -132,26 +148,86 @@
             "death_collapse"
           ]
         },
+        "injured": {
+          "animations": [
+            {
+              "injured_rest": "q.ground_speed <= 0.4"
+            },
+            {
+              "injured_limp": "!(q.ground_speed <= 0.4)"
+            }
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "recover": "!(q.skin_id == 3)"
+            }
+          ]
+        },
+        "recover": {
+          "animations": [
+            "injured_recover"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "injured": "q.skin_id == 3"
+            },
+            {
+              "idle": "q.all_animations_finished"
+            }
+          ]
+        },
         "down": {
           "animations": [
-            "death_collapse"
+            "knocked_out_down"
           ],
           "transitions": [
             {
-              "lying": "q.all_animations_finished"
+              "dead": "!q.is_alive"
             },
             {
-              "stand": "q.skin_id != 2"
+              "up": "!(q.skin_id == 2)"
+            },
+            {
+              "lying": "q.all_animations_finished"
             }
           ]
         },
         "lying": {
           "animations": [
-            "lying_dead"
+            "knocked_out_hold"
           ],
+          "blend_transition": 0.2,
           "transitions": [
             {
-              "stand": "q.skin_id != 2"
+              "dead": "!q.is_alive"
+            },
+            {
+              "up": "!(q.skin_id == 2)"
+            }
+          ]
+        },
+        "up": {
+          "animations": [
+            "knocked_out_recover"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "down": "q.skin_id == 2"
+            },
+            {
+              "idle": "q.all_animations_finished"
             }
           ]
         }

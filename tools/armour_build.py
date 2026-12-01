@@ -3,7 +3,7 @@
 For each set in SETS:  assets/armour/<set>/<set>_<slot>.geo.json + <texture>.png  ->
   BP items/armour/<set>_<slot>.json, items/<material>.json, recipes/armour/<set>_<slot>.json (+ material recipe)
   RP attachables/<set>_<slot>.json, models/attachables/<set>_<slot>.geo.json, textures/models/armour/<set>.png,
-     item icons (interim pixel icons unless assets/armour/<set>/icons/<name>.png exists), item_texture.json, en_US.lang
+     item icons (assets/armour/<set>/icons/<name>.png: Codex's, 1 Dec 2026; interim pixel icons if missing), item_texture.json, en_US.lang
 
 Geometry: Codex models use "<part>_anchor" bones whose pivots match the player skeleton. They are renamed to the
 player bone names (head, body, rightArm, leftArm, rightLeg, leftLeg) so the attachable follows the player.
@@ -12,8 +12,9 @@ Usage: python3 tools/armour_build.py
 import json, os, re, shutil
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BP, RP = f"{ROOT}/TheWilds_BP", f"{ROOT}/TheWilds_RP"
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
+from wilds_common import ROOT, RP, BP, write_json, merge_lang, merge_atlas
 FMT = "1.21.90"
 
 # Phase II master section 8: tier stats (helmet, chest, legs, boots)
@@ -79,9 +80,7 @@ def icon(mask, pal, path):
     im.save(path)
 
 
-def wj(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f: json.dump(data, f, indent=2); f.write("\n")
+wj = write_json
 
 
 def geometry(src, ident):
@@ -166,19 +165,9 @@ def build(key, s):
     return lang, atlas
 
 
-def merge_lang(path, entries):
-    lines = open(path).read().splitlines() if os.path.exists(path) else []
-    keys = {l.split("=", 1)[0]: n for n, l in enumerate(lines) if "=" in l}
-    for k, v in entries.items():
-        if k in keys: lines[keys[k]] = f"{k}={v}"
-        else: lines.append(f"{k}={v}")
-    open(path, "w").write("\n".join(lines) + "\n")
-
-
 if __name__ == "__main__":
     all_lang, all_atlas = {}, {}
     for k, s in SETS.items():
         l, a = build(k, s); all_lang.update(l); all_atlas.update(a)
-    merge_lang(f"{RP}/texts/en_US.lang", all_lang)
-    p = f"{RP}/textures/item_texture.json"; d = json.load(open(p)); d["texture_data"].update(all_atlas); wj(p, d)
+    merge_lang(all_lang); merge_atlas("item", all_atlas)
     print(f"built {len(SETS)} set(s): {', '.join(SETS)}; {len(all_lang)} names, {len(all_atlas)} icons")
