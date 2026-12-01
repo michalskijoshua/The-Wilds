@@ -17,15 +17,10 @@ export const KIND_BIOMES = {
 const BIOMES = Object.values(KIND_BIOMES).flat();
 export const kindOf = (biome) => Object.keys(KIND_BIOMES).find((k) => KIND_BIOMES[k].includes(biome));
 
-// 0.0.19 (TW-05): the shared square spawner. Records from before 0.0.19 (wilds:tb:<cx>,<cz>) are read once and carried over.
+// The shared square spawner (TW-05).
 export const tuskSpawner = squareSpawner({
   key: "tuskbeast", square: SQUARE, returnMs: RETURN_MS, fits: (b) => BIOMES.includes(b), minR: 32, maxR: 40,
   spawn: (dim, spot) => dim.spawnEntity("wilds:tuskbeast", spot),
-  legacy: (cx, cz) => {
-    const old = jget(`wilds:tb:${cx},${cz}`, null); if (!old) return undefined;
-    if (old.s === "wild") return { v: 2, s: "live", sp: "tuskbeast", sq: `${cx},${cz}`, id: null, legacy: true, legacyTag: "wilds:tb_square", dim: "minecraft:overworld", x: old.x, y: old.y, z: old.z, t: Date.now() };
-    return { v: 2, s: old.s, t: old.t };
-  },
 });
 export const wildVisit = (p) => tuskSpawner.visit(p);
 export const wildTaken = (beast) => squareTaken(beast);

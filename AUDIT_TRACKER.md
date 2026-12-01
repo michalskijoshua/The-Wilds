@@ -72,3 +72,63 @@ after a restart.
 | TW-55 | Guild membership permissions | Fixed | Checked: Guilds+ 0.9.18 has no guild-member tag. The tag now only counts once Guilds+ announces `membership.v1`. Invites work as before. |
 | TW-56 | Capability detection | Fixed and tested | `core/integration.js`: mercenaries, ownership, stop, crops detected one by one; membership, alliances, wounded and the Guild Table only when Guilds+ announces them (`wilds:guilds_hello`). Tested: `{"mercenaries":true,"ownership":true,"stop":true,"crops":true,"membership":false,...}`. |
 | TW-57 | Wounded mercenary eligibility | Fixed and tested | Checked: Guilds+ 0.9.18 has no wounded or knocked-out guard state. The Wilds' rule: a guard at a quarter of his health or less isn't boarded and doesn't count for the tower (also a `guilds_wounded` tag if Guilds+ adds one). Tested: archer at 3/20 -> only the crossbowman's bolts were fired. |
+
+## v0.0.23 QA register, Patch A: item conservation and multiplayer authority (The Wilds 0.0.26)
+
+Tested on BDS 1.26.66.1 with console stand-in players; `core/txn.js` also has a unit test with a mock inventory
+(`tools/tests/run.sh`, 15 checks). Anything a real player touches still needs an in-game check.
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-58 | Exact transaction refunds | Fixed and tested (unit) | Confirmed: a failed exchange refunded the whole old stack (64 -> 127). Now the consumed amount only, with the item's data, at most once; into the slot, else the inventory, else at the feet, else owed (`wilds:owed:<player>`, delivered once on next join). Unit-tested: 64->63->64, second refund no-op, name/lore kept, switched slot takes nothing, full inventory drops exactly 1, player gone -> owed -> delivered once. Cage catch now takes the creature in *before* handing over the full cage (no duplicate if that fails). |
+| TW-59 | Native Lynx ownership | Fixed and tested (unknown tamer); implemented (real tamer) | The taming component lives in its own group `wilds:tameable`, kept through the tame event, so the game's own `tamedToPlayerId` is read, then the group is removed. Fallback: exactly one feeder in the last 2 s. Never the nearest player: unknown = unowned (`wilds:owner_unresolved`). Pre-0.0.26 wild lynxes get the component back when they load. Tested: tame with no tamer -> unowned, component removed. A real two-player race needs an in-game test. |
+| TW-60 | Unloaded Roost occupancy | Fixed and tested | A stored occupant counts even when unloaded; the menu says it is away and offers "Let it go". Tested: home a seed, send it 6000 blocks away (unloaded), second assignment refused; after "Let it go" the new seed was accepted. |
+| TW-61 | Recall registry concurrency | Fixed and tested | The registry is never held across a wait; every write re-reads it and changes only that companion's recall field. Ticking area removed in `finally`; our own leftover areas removed at world load. Tested: unloaded lynx 8000 blocks away recalled, area gone afterwards. |
+| TW-64 | Recall locking and chunk budget | Fixed and tested | One recall per companion at a time, 3 s cooldown, at most 2 temporary areas at once (others wait in the record). Tested: a second recall during the first -> "already on its way". |
+| TW-65 | Full-inventory Roost refund | Fixed (unit-tested helper) | The too-close refund uses `give()`: partial fits drop only the leftover; a player who left is owed it. |
+| TW-70 | Guilds+ capability trust | Fixed | `wilds:guilds_hello` only counts from another pack's script (source Server, no entity/block), only known capability names. A player's /scriptevent is ignored. Permissions still checked per player. |
+| TW-71 | Recall authorization | Fixed and tested (stranger) | Owner re-checked at start and right before the teleport. Guilds+ `wilds:recall`/`wilds:companions`: pack source only; the player must be online and own it; the destination must be within 6 blocks of that player. Tested: a stranger's recall -> "not yours". |
+| TW-90 | Howdah construction transaction | Fixed (unit-tested payment) | Owner, tame state and "no howdah / not being built" checked at payment; beast locked; exact 20 emeralds from split stacks; a build flag blocks a second build in the same tick; if the howdah hasn't appeared 5 ticks later the exact emeralds come back. |
+
+## Patch B: persistence and spawning (The Wilds 0.0.27)
+
+Director 30 Nov 2026: clean installs on new worlds only, so no save migration; code for older worlds was removed.
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-62 | Registry storage | Fixed and tested | New `core/store.js`: one property per record plus an index in chunks of 400 ids. Companions (`wilds:comp:*`) and Roosts (`wilds:roost:*`) use it; writing one record never rewrites the others. Unit test: 1000 records, 3 index chunks, nothing over the 32 767-char limit, update/delete/orphan pruning. Server: tamed lynx recorded and listed. No migration (clean installs). |
+| TW-63 | Single incapacitation | Fixed and tested | The first lethal hit marks the companion "going down" in memory at once; every later hit before the knock-out lands is cancelled. Server: 3 lethal hits in one tick -> knocked out once (downs 1), alive at 1 HP; again while down -> still 1. |
+| TW-68 | Square reconciliation | Fixed | The record takes a creature's exact spot when it unloads; before a miss counts, it is searched by its square tag within 96 blocks of that spot and adopted if found. Lost still needs 3 watched misses. |
+| TW-69 | Landmark reservations | Fixed and tested | Landmark id stored after spawning; a reservation with no id after 60 s goes back to pending; 3 watched misses (also searched by key tag) -> felled, returns after its return time. Server: faked crashed reservation -> pending. |
+| TW-72 | Legacy light migration | Closed (removed) | The 0.0.12 light-block clean-up was deleted with the other old-world code (no old worlds). |
+
+## Patch C, batch 1 (The Wilds 0.0.28)
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-66 | Roost spacing | Fixed and tested | Director left it to Claude: 8 blocks **horizontally** (no stacked Roosts; their pulses would overlap). Server: Roost 5 blocks straight above refused, 9 blocks across accepted. |
+| TW-79 | Mimic baby feeding | Fixed (needs player test) | Confirmed: feeding a baby sped it up with nothing consumed (its ageable had no feed list). Now the native ageable takes exactly 1 cobblestone, and the shared clock moves on only when the slot really shrank by one (or in Creative). |
+| TW-80 | Pickaxe compatibility | Fixed and tested | Pickaxe = item tagged `minecraft:is_pickaxe`, or a vanilla pickaxe id. A name ending in `_pickaxe` alone no longer counts. Drop table unchanged (tested). |
+| TW-81 | Mimic habitat | Verified, no change | The natural-spawn surface list holds no polished blocks (anchored list: stone, cobblestone, andesite, diorite, granite, tuff, deepslate, gravel, sand...). Transformation list in `affinity.js` is separate and unchanged. |
+| TW-82 | Native naming, no release | Fixed | Every creature has `minecraft:nameable` and no handler intercepts a name tag; the companion registry now picks up a new name immediately. No release/untame/transfer exists anywhere. |
+| TW-83 | Recall resets stale home | Fixed | After a recall the Wander home is cleared and the mode becomes Follow; a knocked-out companion stays down (no heal, no movement) and follows once it gets up. |
+| TW-87 | Difficulty and spawning settings | Fixed and tested | Scripted natural spawns (Tuskbeast/Aetherseed squares, village Withered seeds, Bloomlings, Mimics, landmarks) stop when `doMobSpawning` is false; native spawn rules (Lynx, Kindlesprite) follow it natively. Withered zombie summons stop in Peaceful (plant/torch effects continue). Server: Peaceful -> "peaceful", Normal -> summoned. |
+
+## Patch C, batch 2 (The Wilds 0.0.29)
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-67 | Bloomling parent inheritance | Implemented (breeding needs a player) | Native first: `mutation_factor` 0 on the breedable passes a parent's look (mark_variant) to the baby. The fed-pair tracking is now only a check: the native look stands if it matches a tracked parent (or none were tracked); otherwise a tracked parent's look is used. Counters `nativeLook` / `trackedLook` in bloomStats show which path happened in play. |
+| TW-84 | Whistle registry management | Implemented (menus need a player) | Lists every owned companion: name, species, health, mode, last dimension/place, "nearby" or "seen N min ago", knocked out / gone. Tap: Call it to me, or (only for a companion confirmed dead) Dismiss its record. Owner re-checked at every step; unloaded is never treated as gone. |
+| TW-85 | Cage identity and wilting info | Implemented | Lore: quoted custom name, health, Baby/Adult, and "Withers after 30 minutes in a cage" on Original/Bloom Aetherseed cages. No live countdown, no inventory scan. |
+| TW-86 | Roost selection and visual state | Fixed and tested | Codex's three appearances (Empty / Original / Bloom) integrated as block state `wilds:occupant` 0/1/2 on the same block and item. The menu lists nearby Original/Bloom seeds by name, form and distance; the chosen one is re-checked on submit. The look follows the record (assign, free, cage, death, bone-meal form change, reload). Server: empty 0 -> Bloom homed 2 -> freed 0. |
+
+## Patch C, batch 3 (The Wilds 0.0.30)
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW-88 | Tuskbeast animation and behaviour | Fixed and tested (stomp, charge, grazing); implemented (kneel, shake, trumpet need a player/menu) | `tusk/anim.js`, existing clips on all six models. Grazing: eat_grass while idle (no block eaten). Shake: wild, once on crossing half health, reset above half. Trumpet: ambient with 90 s cooldown and at a charge. Kneel: on menu open, held while any menu is open (per-player refcount, 60 s safety, released on player leave), rise on close; movement 0 while kneeling; skipped if moving or just hurt. Wild retaliation: charges only the player who hurt it, wind-up 1.3 s, one ram hit (6) with knockback at 0.6 s into the clip. Driver stomp: **jump while driving** (native horse jump input: space / mobile jump / controller A, so dismount and attack are untouched); rear_stomp, impact at 1.5 s, monsters within 4 blocks in front: 8 damage + knockback once; never riders, players, guards or tamed animals; 5 s cooldown. Server: stomp hit 2 zombies; charge rammed once (cow 10 -> 3); grazing fired. Tuning numbers are proposals. |
+| TW-91 | Frost Lynx animation states | Implemented | Controller (via `tools/lynx_build.py`, which now also builds the 3 coats): stalk_prey while a wild lynx moves toward a target; injured wild state (skin_id 3) rests (sit_idle) and limps (slow roam_walk); listen_and_peek now and then when standing idle (script, 15 s checks). Hiding (slip/hidden/emerge) not wired: it needs a cover rule the design doesn't define yet. Rest/limp/get-up clips still wanted from Codex (Codex queue section 5). |
+| Phase II | Injured wild Lynx rescue | Fixed and tested | 1 in 12 natural spawns is injured (set once at spawn): 4 HP, 40% speed, can't hunt, no natural healing. Raw meat heals 4 per piece (exact payment); at 12 HP it bonds with that feeder through the native `tame(player)` (owner = game's record). Damage never creates the state. Server: injured 4 HP slow -> 8 -> 12 tamed, normal speed, hunting removed; a healthy lynx hurt to 4 HP is not injured. |
+| TW-78 | Bestiary | Implemented | Wilds Field Guide (book + feather): one page per creature (Frost Lynx, Kindlesprite, Tuskbeast, Pebble Mimic, Aetherseed, Bloomling) plus "Handy things": habitat, meeting, food, taming/bonding, breeding, carrying, harvesting, risks, in simple language. Discovery/collection progress left as concept work. Interim icon. |
+| TW-92 | Existing-world exploration | Verified | All scripted spawns run from player visits in loaded terrain; Lynx and Kindlesprite use native spawn rules, which work in explored chunks. No chunk-generation-only events. Landmark models (Oni, Colossus, Serpentwreath) still placeholders: separate integration task. |

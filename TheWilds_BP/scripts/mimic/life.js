@@ -7,7 +7,7 @@
 //   gravel, sand, clay, tuff...); below y 50 it can also appear on a cave floor near the player. It starts as stone and
 //   takes its first form from the blocks it touches, as always.
 import { world, system } from "@minecraft/server";
-import { guard, dbg } from "../core/util.js";
+import { guard, dbg, naturalSpawning } from "../core/util.js";
 import { registerLife, born, isBaby } from "../core/lifecycle.js";
 import { groundAt } from "../core/spawner.js";
 
@@ -47,4 +47,4 @@ export function mimicVisit(p, force = false) {
   }
   return "no spot";
 }
-system.runInterval(guard("mimic.spawn", () => { for (const p of world.getAllPlayers()) { try { mimicVisit(p); } catch (err) { console.warn(`[wilds] mimic spawn: ${err}`); } } }), MIMIC_SPAWN.every);
+system.runInterval(guard("mimic.spawn", () => { if (naturalSpawning()) for (const p of world.getAllPlayers()) { try { mimicVisit(p); } catch (err) { console.warn(`[wilds] mimic spawn: ${err}`); } } }), MIMIC_SPAWN.every);

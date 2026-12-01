@@ -7,7 +7,9 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/frost_lynx/frost_lynx"
+        "silver": "textures/entity/frost_lynx/frost_lynx",
+        "snow_white": "textures/entity/frost_lynx/frost_lynx_snow_white",
+        "copperwood": "textures/entity/frost_lynx/frost_lynx_copperwood"
       },
       "geometry": {
         "default": "geometry.wilds_frost_lynx"
@@ -25,7 +27,8 @@
         "stand_up": "animation.wilds_frost_lynx.stand_up",
         "hit_reaction": "animation.wilds_frost_lynx.hit_reaction",
         "death_collapse": "animation.wilds_frost_lynx.death_collapse",
-        "lying_dead": "animation.wilds_frost_lynx.lying_dead"
+        "lying_dead": "animation.wilds_frost_lynx.lying_dead",
+        "stalk_prey": "animation.wilds_frost_lynx.stalk_prey"
       },
       "scripts": {
         "animate": [
@@ -35,7 +38,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.wilds.frost_lynx"
       ],
       "spawn_egg": {
         "base_color": "#d9e4ea",

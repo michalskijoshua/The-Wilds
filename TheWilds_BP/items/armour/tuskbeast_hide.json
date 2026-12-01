@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wilds:tuskbeast_hide",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wilds_tuskbeast_hide",
+      "minecraft:display_name": {
+        "value": "item.wilds:tuskbeast_hide.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

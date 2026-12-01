@@ -50,7 +50,10 @@ export function cageItem(e) {
   item.setDynamicProperty("wilds:caught", playTicks());
   const st = snapshot(e);                                  // TW-39/40: name, baby, growth left, breeding rest left
   item.setDynamicProperty("wilds:state", JSON.stringify(st));
-  item.setLore([...(st.name ? [`§f${st.name}`] : []), `§7Health ${hp}/${max}`, ...(st.baby ? ["§7Baby"] : [])]);
+  // TW-85 (0.0.29): the cage's own name says species and look; the lore adds its name, health, age and a warning
+  // for Original/Bloom Aetherseeds (no live countdown, no inventory scanning).
+  item.setLore([...(st.name ? [`§f"${st.name}"`] : []), `§7Health ${hp}/${max}`, st.baby ? "§7Baby" : "§7Adult",
+    ...(def.wilt && look !== "withered" ? ["§cWithers after 30 minutes in a cage"] : [])]);
   return item;
 }
 /** The creature leaves the world (after its cage item exists). */
@@ -98,8 +101,8 @@ export function catchWith(p, slot, t) {
     const refund = pay(p, slot, EMPTY, 1); if (!refund) return "no empty cage in that slot";
     const item = cageItem(t);
     if (!item || !t.isValid) { refund(); return "creature gone, cage given back"; }
-    give(p, item, slot);
-    takeIn(t);
+    try { takeIn(t); } catch (err) { refund(); dbg(`cage: creature could not be taken in: ${err}`); return "failed, cage given back"; }
+    give(p, item, slot);                                     // only once the creature is really in (no duplicate)
     dbg(`${p.name} caged a ${item.typeId}`);
     return "caught";
   } finally { unlock(t); }

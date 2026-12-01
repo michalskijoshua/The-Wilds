@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds.kindlesprite.move": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle_float",
+            "float_bob"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "drift": "q.modified_move_speed > 0.1 || q.is_moving"
+            }
+          ]
+        },
+        "drift": {
+          "animations": [
+            "drift_travel"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "idle": "!q.is_moving"
+            }
+          ]
+        },
+        "dead": {
+          "animations": [
+            "death_lights_out"
+          ]
+        }
+      }
+    },
+    "controller.animation.wilds.kindlesprite.hurt": {
+      "initial_state": "ok",
+      "states": {
+        "ok": {
+          "transitions": [
+            {
+              "hurt": "q.hurt_time > 0 && q.is_alive"
+            }
+          ]
+        },
+        "hurt": {
+          "animations": [
+            "hurt"
+          ],
+          "transitions": [
+            {
+              "ok": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

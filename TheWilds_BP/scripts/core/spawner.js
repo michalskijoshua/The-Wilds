@@ -4,7 +4,7 @@
 // while, then a new one may come.
 //
 // One world record per square and kind: wilds:sq:<key>:<cx>,<cz>
-//   { v: 2, s, sp, sq, id, dim, x, y, z, t, seen, lx, ly, lz, miss, legacy }
+//   { v: 2, s, sp, sq, id, dim, x, y, z, t, seen, lx, ly, lz, miss }
 //   s: "pending" (may appear) | "live" | "gone" | "none" (this square never has one: the chance said no)
 //   id: the creature's entity id; x/y/z: where it appeared; t: when reserved (live) or when it left (gone);
 //   seen / lx ly lz: when and where it was last confirmed; miss: checks in a row it was missing.
@@ -15,7 +15,7 @@
 //     spot where it was last seen is loaded, a player is within 48 blocks of that spot, and the creature is nowhere.
 //     Lost = gone (a new one may come after the return time). Death, cage and taming are recorded straight away.
 //   - Records are only written when something changes (TW-49), and only squares near players are checked.
-import { world, system, guard, jget, jset, dbg } from "./util.js";
+import { world, system, guard, jget, jset, dbg, naturalSpawning } from "./util.js";
 
 export const biomeAt = (dim, loc) => { try { return dim.getBiome(loc)?.id?.replace("minecraft:", ""); } catch { return undefined; } };
 export function groundAt(dim, x, z) {
@@ -28,16 +28,14 @@ const CHECK_TICKS = 600, LOST_AFTER = 3, FAILED_MS = 60000, WATCH_R = 48;
 
 /**
  * cfg: { key, square, returnMs, chance (0..1, per square), fits(biome, dim, spot) -> bool,
- *        spawn(dim, spot, biome) -> entity, minR = 24, maxR = 36, legacy?(cx, cz) -> older record or undefined }
+ *        spawn(dim, spot, biome) -> entity, minR = 24, maxR = 36 }
  */
 export function squareSpawner(cfg) {
-  const { key, square, returnMs, chance = 1, fits, spawn, minR = 24, maxR = 36, legacy } = cfg;
+  const { key, square, returnMs, chance = 1, fits, spawn, minR = 24, maxR = 36 } = cfg;
   const rk = (cx, cz) => `wilds:sq:${key}:${cx},${cz}`;
   const squareOf = (x, z) => ({ cx: Math.floor(x / square), cz: Math.floor(z / square) });
   function read(cx, cz) {
-    let rec = jget(rk(cx, cz), null);
-    if (!rec && legacy) { const old = legacy(cx, cz); if (old) { rec = old; save(rk(cx, cz), rec); } }   // older worlds
-    return rec;
+    return jget(rk(cx, cz), null);
   }
 
   function spotNear(p, cx, cz) {
@@ -82,12 +80,6 @@ export function squareSpawner(cfg) {
         const cx = c.cx + dx, cz = c.cz + dz, rec = read(cx, cz);
         if (rec?.s !== "live") continue;
         const k = rk(cx, cz);
-        if (!rec.id && rec.legacy) {                                              // older record: find its creature by its tag
-          const e = p.dimension.getEntities({ location: { x: rec.lx ?? rec.x, y: rec.ly ?? rec.y ?? 64, z: rec.lz ?? rec.z }, maxDistance: 96 })
-            .find((x) => x.getDynamicProperty("wilds:sq") === `${key}|${cx},${cz}` || (rec.legacyTag && x.getDynamicProperty(rec.legacyTag) === `${cx},${cz}`));
-          if (e) { rec.id = e.id; rec.seen = now; e.setDynamicProperty("wilds:sq", `${key}|${cx},${cz}`); save(k, rec); spawnerStats.adopted++; }
-          continue;
-        }
         if (!rec.id) { if (now - (rec.t ?? 0) > FAILED_MS) { save(k, { v: 2, s: "pending" }); spawnerStats.failed++; } continue; }
         const e = world.getEntity(rec.id);
         if (e?.isValid) {
@@ -100,6 +92,10 @@ export function squareSpawner(cfg) {
         let loaded = false; try { loaded = !!dim.getBlock(last); } catch { /* */ }
         const watched = [p, ...world.getAllPlayers()].some((q) => q.dimension.id === dim.id && Math.hypot(q.location.x - last.x, q.location.z - last.z) <= WATCH_R);
         if (!loaded || !watched) continue;
+        // TW-68: before counting a miss, look for it by its tag around the last spot (it may have a new id after a
+        // reload, or have wandered a little); found -> adopt it and carry on
+        const found = dim.getEntities({ location: last, maxDistance: 96 }).find((x) => x.getDynamicProperty("wilds:sq") === `${key}|${cx},${cz}`);
+        if (found) { Object.assign(rec, { id: found.id, seen: now, lx: found.location.x, ly: found.location.y, lz: found.location.z, miss: 0 }); save(k, rec); spawnerStats.adopted++; continue; }
         rec.miss = (rec.miss ?? 0) + 1;
         if (rec.miss >= LOST_AFTER) { save(k, { v: 2, s: "gone", t: now, lost: true }); spawnerStats.lost++; dbg(`${key}: square ${cx},${cz}: its creature is lost`); }
         else save(k, rec);
@@ -112,20 +108,32 @@ export function squareSpawner(cfg) {
   return api;
 }
 
+// TW-68 (0.0.27): the moment a square creature unloads (walked out of range, chunk closed) its record gets that exact
+// spot, so a later check looks where it really is instead of where it was last seen 30 s ago.
+const lastSeen = (e) => { try { return { tag: e.getDynamicProperty("wilds:sq"), l: e.location, d: e.dimension.id, id: e.id }; } catch { return undefined; } };
+world.beforeEvents.entityRemove.subscribe((ev) => {
+  const e = ev.removedEntity; if (!["wilds:tuskbeast", "wilds:aetherseed"].includes(e?.typeId)) return;
+  const info = lastSeen(e); if (!info?.tag) return;
+  system.run(() => {
+    const [key, sq] = info.tag.split("|"), k = `wilds:sq:${key}:${sq}`, rec = jget(k, null);
+    if (rec?.s !== "live" || rec.id !== info.id) return;
+    Object.assign(rec, { lx: info.l.x, ly: info.l.y, lz: info.l.z, dim: info.d, seen: Date.now(), miss: 0 }); save(k, rec);
+  });
+});
+
 /** Its square is empty again (it died, was caged or tamed): a new one may come after that kind's return time. */
 export function squareTaken(entity) {
-  let tag, old; try { tag = entity.getDynamicProperty("wilds:sq"); old = entity.getDynamicProperty("wilds:tb_square"); } catch { return; }
-  if (!tag && old) tag = `tuskbeast|${old}`;                                     // Tuskbeasts from before 0.0.19
+  let tag; try { tag = entity.getDynamicProperty("wilds:sq"); } catch { return; }
   if (!tag) return;
   const [key, sq] = tag.split("|");
   save(`wilds:sq:${key}:${sq}`, { v: 2, s: "gone", t: Date.now() });
-  try { entity.setDynamicProperty("wilds:sq", undefined); entity.setDynamicProperty("wilds:tb_square", undefined); } catch { /* */ }
+  try { entity.setDynamicProperty("wilds:sq", undefined); } catch { /* */ }
   dbg(`${key}: square ${sq} is empty now`);
 }
 world.afterEvents.entityDie.subscribe(guard("sq.die", (e) => squareTaken(e.deadEntity)), { entityTypes: ["wilds:tuskbeast", "wilds:aetherseed", "wilds:frost_lynx"] });   // TW-52: only our square creatures
 system.runInterval(guard("squares", () => {
   const players = world.getAllPlayers();
-  for (const s of spawners.values()) for (const p of players) { try { s.visit(p); } catch (err) { console.warn(`[wilds] ${s.key} visit: ${err}`); } }
+  if (naturalSpawning()) for (const s of spawners.values()) for (const p of players) { try { s.visit(p); } catch (err) { console.warn(`[wilds] ${s.key} visit: ${err}`); } }
 }), 100);
 system.runInterval(guard("squares.check", () => {
   const players = world.getAllPlayers();

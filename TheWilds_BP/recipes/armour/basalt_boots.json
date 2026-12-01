@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:basalt_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M M",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:tempered_basalt_plate"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:tempered_basalt_plate"
+      }
+    ],
+    "result": {
+      "item": "wilds:basalt_boots",
+      "count": 1
+    }
+  }
+}

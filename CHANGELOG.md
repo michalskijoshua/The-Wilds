@@ -1,5 +1,145 @@
 # Changelog
 
+## 0.0.32 (30 Nov 2026): Tuskbeast armour (Tier II)
+
+- `wilds:tuskbeast_hide`: wild Tuskbeasts drop 6-10 (Looting +0-2); tamed ones drop nothing (no reason to kill a mount).
+- `wilds:tuskbeast_helmet|chestplate|leggings|boots`: standard armour shapes from hide (24 a set). Tier II: protection
+  3/7/6/3 (19), durability 275/400/375/325, enchantability 10, repair with hide (+25%).
+- Full set: immune to freezing damage only (powder snow, freezing). Ivory: not added (no use approved yet).
+- Codex's Tuskbeast armour models as attachables (`fit_*` bones mapped to the player skeleton, pivots matched).
+  Interim icons until PixelLab art. Field Guide updated.
+- Tested on BDS: loads with no errors; a killed wild Tuskbeast dropped Tuskbeast Hide.
+
+## 0.0.31 (30 Nov 2026): landmark creatures, hiding trick
+
+- **Oni Cairn, Meadow Colossus, Serpentwreath**: Codex's models and animations (assets/landmarks, built by
+  `tools/landmark_build.py`) replace the placeholder markers; the landmark planner places them as before.
+  - Oni Cairn (scale 0.6): paces slowly within 10 blocks of where it appeared; warning gesture to players within 10
+    blocks (every 20 s at most). Can't be hurt: its boss fight isn't designed yet (Phase II: OPEN).
+  - Meadow Colossus (scale 0.5, ~12 blocks tall): wanders slowly; sometimes a "meadow blessing" grows up to 6 flowers
+    on grass around it; when hurt it curls into a boulder (can't be hurt) for 30 s, then uncurls. Never attacks.
+  - Serpentwreath (scale 0.6): circles 24 blocks around where it appeared, high up, can't be hurt.
+  - Stormmantle keeps the placeholder marker (no model yet).
+- Frost Lynx: **hiding is a trick** (slip into hiding, stay hidden ~3 s, pop out), alongside spin, paw and listen.
+- Field Guide: "Wonders" page.
+- Codex's coat furs: Silver, Snow White and Copperwood Frost Lynx Fur (each coat drops its own, set per coat
+  group's loot table). Oni Cairn's glow texture drawn as an emissive layer.
+- Codex handoffs consolidated into one Drive doc: "THE WILDS v0.0.31 | Codex Asset Queue (consolidated)".
+- Tested on BDS: all three load without content-log warnings; Oni took no damage and paced; Colossus curled on
+  being hit; Serpentwreath circled. Test hook: `beings`.
+
+## 0.0.30 (30 Nov 2026): QA Patch C, batch 3
+
+`AUDIT_TRACKER.md`: TW-78, 88, 91, 92 and the Phase II Lynx rescue.
+- Tuskbeast: grazes, shakes at half health, trumpets, kneels while its menu is open, charges and rams players who
+  hit a wild one, and the driver stomps with the jump button.
+- Frost Lynx: injured wild lynxes to rescue with raw meat (they bond with their rescuer); stalks prey; listens and peeks.
+- Wilds Field Guide (book + feather): a page for every creature and the handy items.
+- `tools/lynx_build.py` now builds all three coats and the new states from the Codex models (assets/frost_lynx).
+
+## 0.0.29 (30 Nov 2026): QA Patch C, batch 2
+
+`AUDIT_TRACKER.md`: TW-67, 84, 85, 86.
+- Aetherseed Roost: Codex's Empty / Original / Bloom looks; choose which nearby Aetherseed moves in.
+- Companion Whistle: full manager (status, last place, call, dismiss a dead one's record).
+- Cages show name, health, age and the Aetherseed withering warning.
+- Bloomling babies inherit a parent's look natively.
+
+## 0.0.28 (30 Nov 2026): QA Patch C, batch 1
+
+`AUDIT_TRACKER.md`: TW-66, 79, 80, 81, 82, 83, 87.
+- Roosts: 8 blocks apart horizontally (no stacking).
+- Baby Mimics: feeding uses exactly one cobblestone, and only then speeds growth.
+- Pickaxes recognised by the `minecraft:is_pickaxe` tag (custom pickaxes that use it work).
+- Name tags update the Whistle list straight away. A recalled companion follows you and forgets its old Wander home.
+- `doMobSpawning false` stops every scripted natural spawn; Peaceful stops Withered zombie summons.
+
+## 0.0.27 (30 Nov 2026): QA Patch B, persistence and spawning
+
+Per-ticket status: `AUDIT_TRACKER.md` (TW-62, 63, 68, 69, 72). Clean installs only from here on.
+- Companion and Roost registries: one save record each (`core/store.js`), no size ceiling.
+- Several lethal hits in one tick knock a companion out exactly once.
+- Square creatures and landmarks: exact last spot on unload, searched by tag before counting a miss; crashed
+  landmark reservations are released after 60 s.
+- Removed old-world code: pre-0.0.19 square records and Tuskbeast tags, the 0.0.12 Aetherseed light clean-up,
+  the pre-0.0.21 companion settling, the pre-0.0.26 lynx fix-up.
+- Unit tests: `tools/tests/run.sh` (22 checks). Test hooks: `comp_double`, `lm_fake_reserve`, `lm_check`.
+
+## 0.0.26 (30 Nov 2026): QA Patch A, item conservation and multiplayer authority
+
+Per-ticket status and tests: `AUDIT_TRACKER.md` (TW-58, 59, 60, 61, 64, 65, 70, 71, 90).
+- Exchanges refund exactly what they took, once; items for a player who left are delivered when they return.
+- Cage catches can no longer duplicate a creature; Roost refunds can't be lost; the howdah is charged once and
+  refunded if it fails to appear.
+- Frost Lynx owner = the game's own recorded tamer (never the nearest player).
+- Roosts keep an unloaded occupant; recalls are locked per companion, bounded, never overwrite other changes, and
+  clean up their ticking areas. Guilds+ events are only accepted from another pack and only bring a pet to its owner.
+- `tools/tests/run.sh`: unit tests for the exchange helper (mock `@minecraft/server`).
+- Test hooks: `lynx_own <owner>`, `lynx_tame_unknown`.
+
+## 0.0.25 (30 Nov 2026): Kindlesprite and the Bonded Lantern
+
+- **Kindlesprite** (`wilds:kindlesprite`): the five Codex models, base + emissive "details" layer, their 9 clips.
+  Drifts at dusk and night (native spawn rule, ambient, 1-2 at a time) in forest, taiga, birch/dark forest, jungle,
+  swamp, grove, cherry grove, snowy land and the Pale Garden. Variant from the biome: **Umbral** in the Pale Garden,
+  **Frost** in snow, **Verdant** in jungle/swamp, **Autumn** in birch/dark forest, **Hearth** everywhere else.
+  Wild ones despawn far from players, greet a sneaking player, start at others. No fire/lava/fall damage.
+- **Bonding**: place a lantern (or tap one with an empty hand); the closest wild sprite within 6 blocks drifts to it,
+  gathers light and flies in. The lantern becomes a lit Kindlesprite Lantern in its colour (block
+  `wilds:kindle_lantern`, states variant/lit/hanging; light 15 lit, 10 empty). Held lanterns and cages never capture.
+- **Using it**: break it to carry it (the item keeps the bond in its lore). Use the lit lantern in the air = the sprite
+  comes out. Hold its lantern = it follows you (teleports along past 24 blocks and across dimensions). Place or hang
+  the lantern = it stays within 12 blocks. Use the lantern on the sprite, or in the air within 8 blocks = back in.
+  Tap a placed lantern with an empty hand = let out / call in. Whoever holds the lantern controls the sprite.
+- **Abilities (released only)**, with particles: Hearth *Ward* (monsters within 6 pushed away, flame ring, every 2 s);
+  Autumn *Harvest Glow* (crops within 3 may grow a stage, every 8 s); Frost *Chill* (monsters within 6 get Slowness II
+  3 s, snowflakes); Verdant *Mending Glow* (players within 5 get Regeneration I 5 s, every 6 s); Umbral *Dread Lure*
+  (monsters within 16 are drawn toward it, soul wisps, every 1.5 s).
+- A bonded sprite never dies: lethal damage sends it back into its lantern. One record per bond (`wilds:ks:<id>`) is
+  the truth; a duplicate bonded sprite that loads is removed. Lantern blocks can't be blown up.
+- Interim lantern art (plain box lantern, 10 textures, icons) until Codex delivers (Drive: "THE WILDS v0.0.31 | Codex Asset Queue (consolidated)").
+- `tools/kindlesprite_build.py` regenerates every Kindlesprite file (client and behaviour).
+- **Tested on BDS 1.26.66.1**: no content-log errors; variants by biome correct in 6 biomes (18 summons); a wild
+  sprite 4 blocks from a placed lantern flew in within ~3 s and the lantern became a lit Hearth lantern; the bond
+  survived a restart; release dims the lantern; Ward fired on a zombie; a lethal hit sent it back in; release and
+  recapture repeat cleanly. Not testable headless: item use, follow, placing/breaking by a player, how it looks.
+  Console hooks: `ks_info`, `ks_lure`, `ks_release <bond>`, `ks_recapture <bond>`.
+
+## 0.0.24 (29 Nov 2026): Frost Lynx coats and natural spawning
+
+Director update: big patches allowed; IDs and saves need not be preserved.
+- **Three coats** (`minecraft:variant`, picked at spawn from the biome):
+  - 0 Silver (the original tan coat): snowy and snow-free biomes.
+  - 1 Snow White: snowy biomes only (tags `frozen`, `cold`, `grove`, `snowy_slopes`); 70% of snowy spawns.
+  - 2 Copperwood (summer coat): snow-free biomes only, never in snow; 65% of snow-free spawns.
+  - Lynxes from before 0.0.24 show as Silver. Taming keeps the coat.
+- **Native spawning replaces the one-per-500-block-square spawner** (`spawn_rules/frost_lynx.json`): taiga (all
+  kinds, incl. old growth), snowy taiga, grove, snowy plains and other frozen land, windswept forest. Weight 6,
+  1-2 at a time, at most 3 near each other, daylight, on grass/podzol/dirt/snow/moss. Works in explored chunks.
+- Skins: the Codex Snow White and Copperwood skins, extracted from their .bbmodel files (same 512 x 512 UV layout
+  as the original, which is the Silver coat).
+- New render controller `controller.render.wilds.frost_lynx` (`Array.skins[q.variant]`).
+- Test hook: `/scriptevent wilds:lynx_coat silver|snow|copper` (nearest lynx); `lynx_info` shows the coat.
+  `lynx_visit` removed.
+- Status: **tested on Bedrock Dedicated Server 1.26.66.1**: pack loads with no content-log errors; 48 summons
+  in 8 biomes: snowy (cold_taiga, grove, ice_plains) gave only Snow White/Silver, snow-free (taiga, mega_taiga,
+  redwood_taiga_mutated, extreme_hills_plus_trees, plains) only Copperwood/Silver. Natural spawn rate needs a
+  player in game (not testable headless). Console hook: `/scriptevent wilds:test lynx_info x y z`.
+
+### Basalt armour (Tier III), first specialty armour set
+
+- New: `wilds:tempered_basalt_plate` (shapeless: 4 polished basalt + 1 magma cream + 1 obsidian -> 2) and
+  `wilds:basalt_helmet|chestplate|leggings|boots` (standard armour shapes, 24 plates a set).
+- Tier III stats: protection 3/8/6/3 (20), durability 363/528/495/429, enchantability 10, repairs with a plate
+  (+25%), non-stackable, tagged `minecraft:is_armor`.
+- Full set: no fire/burning damage, lava damage halved, never left burning (`scripts/armour.js`; not Fire Resistance).
+- Looks: Codex models (assets/armour/basalt) as player attachables; anchor bones renamed to the player skeleton.
+- Icons: **interim 16 x 16 pixel icons** until PixelLab art lands in `assets/armour/basalt/icons/`.
+- `tools/armour_build.py` builds any set from a short spec (items, recipes, attachables, icons, names); Carapax,
+  Gloom Moth and Tuskbeast can be added there once their materials are set.
+- Tested on BDS: items and recipes load with no errors, pieces equip into armour slots. Fire/lava effect needs a
+  player in game. Console hook: `/scriptevent wilds:test armour 0 0 0`.
+
 ## 0.0.23 (25 Nov 2026): Aetherseed Roost model
 
 - The Roost's placeholder look is replaced by the real model: a carved oak pedestal with a woven, mossy nest

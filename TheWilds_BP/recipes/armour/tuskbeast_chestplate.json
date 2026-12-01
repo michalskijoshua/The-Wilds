@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:tuskbeast_chestplate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M M",
+      "MMM",
+      "MMM"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:tuskbeast_hide"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:tuskbeast_hide"
+      }
+    ],
+    "result": {
+      "item": "wilds:tuskbeast_chestplate",
+      "count": 1
+    }
+  }
+}

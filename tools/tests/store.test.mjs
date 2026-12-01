@@ -1,0 +1,12 @@
+import { recordStore } from "../../TheWilds_BP/scripts/core/store.js";
+import { world } from "@minecraft/server";
+const assert = (c, m) => { if (!c) { console.log("FAIL", m); process.exitCode = 1; } else console.log("ok  ", m); };
+const s = recordStore("t");
+for (let i = 0; i < 1000; i++) s.set(`id${i}`, { n: i });
+assert(s.ids().length === 1000, "1000 records indexed");
+assert(world.getDynamicProperty("wilds:t:i:2") && !world.getDynamicProperty("wilds:t:i:3"), "index split into 3 chunks of <= 400");
+assert(Math.max(...[...world._props.values()].map((v) => String(v).length)) < 32767, "no property over the 32767-char limit");
+s.set("id5", { n: 50 }); assert(s.get("id5").n === 50 && s.ids().length === 1000, "update in place, no duplicate id");
+s.del("id5"); assert(!s.get("id5") && s.ids().length === 999, "delete removes record and index entry");
+world.setDynamicProperty("wilds:t:r:id6", undefined); assert(s.entries().length === 998 && s.ids().length === 998, "orphan index entry pruned");
+s.update("id7", (r) => ({ ...r, extra: true })); assert(s.get("id7").extra && s.get("id8").n === 8, "update touches one record only");

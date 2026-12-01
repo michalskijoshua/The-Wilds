@@ -10,7 +10,7 @@ import "./tusk/tame.js";
 import { wildVisit, wildInfo, wildAge } from "./tusk/wild.js";
 import { guardStats } from "./tusk/crewguard.js";
 import { mimicInfo, mimicCensus, mimicSpawn } from "./mimic/affinity.js";
-import { landmarkInfo, landmarkAudit, visit, plan, worldSalt, roomFor, KINDS, explainSpots } from "./landmarks/cells.js";
+import { landmarkInfo, landmarkAudit, visit, plan, worldSalt, roomFor, KINDS, explainSpots , landmarkReconcile } from "./landmarks/cells.js";
 import { seedForm, pulseStats } from "./aether/pulse.js";
 import { capture, release, CAGEABLE, cageStats, catchWith, releaseWith, EMPTY } from "./cage.js";
 import { dismountCrew } from "./tusk/seats.js";
@@ -27,7 +27,12 @@ import { lock, unlock } from "./core/txn.js";
 import { immunityStats } from "./tusk/durability.js";
 import { dropsFor, DROPS } from "./mimic/drops.js";
 import { EGGS } from "./eggs_data.js";
-import { lynxSpawner, setMode, reward, lynxInfo, lynxStats } from "./lynx.js";
+import { setMode, reward, lynxInfo, lynxStats, testRescueFeed, lynxInjured } from "./lynx.js";
+import { armourStats, fullSet } from "./armour.js";
+import { beingStats } from "./landmarks/beings.js";
+import { guidePages } from "./bestiary.js";
+import { animStats, testStomp, testCharge } from "./tusk/anim.js";
+import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock } from "./kindlesprite.js";
 import { bloomVisit, looksAt, spawnBloomling, bloomStats, LOOKS as BLOOM_LOOKS } from "./bloomling.js";
 import { seedSpawner, spawnSeed, boneMeal, seedReport, summonZombie, snuff, villageCheck } from "./aether/life.js";
 
@@ -67,6 +72,37 @@ const stand = (x, y, z) => ({ dimension: world.getDimension("overworld"), locati
 let moveRun, cageHeld;
 const FORMS_LIST = Object.keys(DROPS);
 const TESTS = {
+  beings: (p) => { for (const t of ["wilds:oni_cairn", "wilds:meadow_colossus", "wilds:serpentwreath"]) for (const e of p.dimension.getEntities({ type: t, location: p.location, maxDistance: 96 })) p.sendMessage(`${t} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} hp ${e.getComponent("minecraft:health")?.currentValue} skin ${e.getComponent("minecraft:skin_id")?.value ?? "-"}`); p.sendMessage(JSON.stringify(beingStats)); },
+  guide: (p) => p.sendMessage(`field guide pages: ${guidePages().join(", ")}`),
+  lynx_injure_spawn: (p) => { const l = p.dimension.spawnEntity("wilds:frost_lynx", p.location); system.runTimeout(() => { l.triggerEvent("wilds:test_injured"); system.runTimeout(() => { l.setDynamicProperty("wilds:injured_at", Date.now()); l.getComponent("minecraft:health").setCurrentValue(4); p.sendMessage(`injured ${lynxInjured(l)}: ${lynxInfo(l)}`); }, 2); }, 2); },
+  lynx_rescue: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    const r = testRescueFeed(p, l); system.runTimeout(() => p.sendMessage(`${r} | injured ${lynxInjured(l)} tamed ${!!l.getComponent("minecraft:is_tamed")} hunter-gone ${!l.getComponent("minecraft:behavior.nearest_attackable_target")} | ${lynxInfo(l)}`), 3); },
+  lynx_hit_healthy: (p) => { const l = p.dimension.spawnEntity("wilds:frost_lynx", p.location); system.runTimeout(() => { l.applyDamage(12, { cause: "entityAttack" }); system.runTimeout(() => p.sendMessage(`healthy lynx hurt to ${l.getComponent("minecraft:health").currentValue}: injured ${lynxInjured(l)}`), 3); }, 3); },
+  tusk_stomp: (p) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!b) return p.sendMessage("no beast"); testStomp(b); system.runTimeout(() => p.sendMessage(`stomp ${JSON.stringify(animStats)}`), 40); },
+  tusk_charge: (p) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 24, closest: 1 })[0], t = p.dimension.getEntities({ type: "minecraft:armor_stand", location: p.location, maxDistance: 24, closest: 1 })[0] ?? p.dimension.getEntities({ families: ["mob"], location: p.location, maxDistance: 24 }).find((x) => x.typeId !== "wilds:tuskbeast");
+    if (!b || !t) return p.sendMessage("need a beast and a target"); const hp = t.getComponent("minecraft:health")?.currentValue; testCharge(b, t); system.runTimeout(() => p.sendMessage(`charge at ${t.typeId}: hp ${hp} -> ${t.isValid ? t.getComponent("minecraft:health")?.currentValue : "gone"} ${JSON.stringify(animStats)}`), 120); },
+  tusk_anim: (p) => p.sendMessage(JSON.stringify(animStats)),
+  roost_look: (p) => { const b = p.dimension.getBlock(p.location); p.sendMessage(`${b?.typeId} occupant ${b?.permutation.getState("wilds:occupant")}`); },
+  comp_double: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 32, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    const before = JSON.stringify(compStats); for (let i = 0; i < 3; i++) l.applyDamage(100, { cause: "entityAttack" });
+    system.runTimeout(() => p.sendMessage(`3 lethal hits in one tick: alive ${l.isValid}, hp ${l.isValid ? l.getComponent("minecraft:health").currentValue : "-"}, down ${l.isValid && isDown(l)} | before ${before} after ${JSON.stringify(compStats)}`), 4); },
+  lm_fake_reserve: (p, [kind]) => { const cx = Math.floor(p.location.x / 1500), cz = Math.floor(p.location.z / 1500), k = `wilds:lm:${cx},${cz}`, rec = JSON.parse(world.getDynamicProperty(k) ?? "null");
+    if (!rec) return p.sendMessage("no cell record (visit first)"); const e = rec.kinds[kind ?? "oni"]; if (!e) return p.sendMessage("kind not in this cell");
+    Object.assign(e, { state: "placed", x: Math.floor(p.location.x), y: Math.floor(p.location.y), z: Math.floor(p.location.z), t: Date.now() - 61000 }); delete e.id; world.setDynamicProperty(k, JSON.stringify(rec));
+    p.sendMessage(`faked a crashed reservation: ${JSON.stringify(e)}`); },
+  lm_check: (p, [kind]) => { landmarkReconcile(p); const rec = JSON.parse(world.getDynamicProperty(`wilds:lm:${Math.floor(p.location.x / 1500)},${Math.floor(p.location.z / 1500)}`) ?? "null"); p.sendMessage(`after check: ${JSON.stringify(rec?.kinds?.[kind ?? "oni"])}`); },
+  lynx_own: (p, [owner]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    l.triggerEvent("wilds:on_tame"); system.runTimeout(() => { l.setDynamicProperty("wilds:owner", owner ?? "T1"); l.setDynamicProperty("wilds:owner_unresolved", undefined); l.setDynamicProperty("wilds:mode", "follow"); p.sendMessage(`owned by ${owner ?? "T1"}: ${lynxInfo(l)}`); }, 2); },
+  lynx_tame_unknown: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    l.triggerEvent("wilds:on_tame"); system.runTimeout(() => p.sendMessage(`tamed with no tamer known: owner ${l.getDynamicProperty("wilds:owner") ?? "none"}, unresolved ${l.getDynamicProperty("wilds:owner_unresolved")}, tameable left ${!!l.getComponent("minecraft:tameable")}`), 4); },
+  ks_info: (p) => { for (const e of p.dimension.getEntities({ type: "wilds:kindlesprite", location: p.location, maxDistance: 32 })) p.sendMessage(ksInfo(e));
+    const b = p.dimension.getBlock(p.location); p.sendMessage(`block ${b?.typeId} ${JSON.stringify(b?.permutation.getAllStates())} bond ${bondAtBlock(p.dimension.id, p.location)}`); p.sendMessage(`lures ${JSON.stringify(ksLures())} ${JSON.stringify(ksStats)}`); },
+  ks_lure: (p) => p.sendMessage(`lure ${testLure(p, p.location)}`),
+  ks_release: (p, [bond]) => p.sendMessage(testRelease(bond)),
+  ks_recapture: (p, [bond]) => p.sendMessage(testRecapture(bond)),
+  armour: (p) => { for (const pl of world.getAllPlayers()) p.sendMessage(`${pl.name}: set ${fullSet(pl) ?? "-"}`); p.sendMessage(JSON.stringify(armourStats)); },
+  lynx_info: (p) => { const d = p.dimension; let b; try { b = d.getBiome(p.location)?.id; } catch { /* */ }
+    const ls = d.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 48 }); p.sendMessage(`biome ${b}: ${ls.length} lynx`); for (const l of ls) p.sendMessage(lynxInfo(l)); },
   seat: (p, [owner]) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 16, closest: 1 })[0]; p.sendMessage(b ? `seated ${testSeat(b, owner)}` : "no beast"); },
   move: (p, [on]) => {
     if (moveRun !== undefined) { system.clearRun(moveRun); moveRun = undefined; }
@@ -122,12 +158,8 @@ const TESTS = {
   fed: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 6, families: ["wilds"] })) e.setDynamicProperty("wilds:fed_at", playTicks()); p.sendMessage("all creatures here count as just fed"); },
   grow_all: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 48, families: ["wilds"] })) { const at = e.getDynamicProperty("wilds:born_at"); if (at !== undefined) e.setDynamicProperty("wilds:born_at", at - 30000); } p.sendMessage("babies here now count as old enough"); },
   // Checkpoint A (0.0.19)
-  sq_remove: (p) => { const e = p.dimension.getEntities({ location: p.location, maxDistance: 64 }).find((x) => x.getDynamicProperty("wilds:sq") || x.getDynamicProperty("wilds:tb_square")); if (!e) return p.sendMessage("none"); p.sendMessage(`removed ${e.typeId} quietly (no death)`); e.remove(); },
+  sq_remove: (p) => { const e = p.dimension.getEntities({ location: p.location, maxDistance: 64 }).find((x) => x.getDynamicProperty("wilds:sq")); if (!e) return p.sendMessage("none"); p.sendMessage(`removed ${e.typeId} quietly (no death)`); e.remove(); },
   sq_fake: (p) => { const cx = Math.floor(p.location.x / 750), cz = Math.floor(p.location.z / 750); world.setDynamicProperty(`wilds:sq:tuskbeast:${cx},${cz}`, JSON.stringify({ v: 2, s: "live", id: null, t: Date.now() - 61000 })); p.sendMessage("fake reservation with no creature, 61 s old"); },
-  sq_legacy: (p) => { const cx = Math.floor(p.location.x / 750), cz = Math.floor(p.location.z / 750);
-    world.setDynamicProperty(`wilds:sq:tuskbeast:${cx},${cz}`, undefined);
-    world.setDynamicProperty(`wilds:tb:${cx},${cz}`, JSON.stringify({ s: "wild", x: Math.floor(p.location.x), y: Math.floor(p.location.y), z: Math.floor(p.location.z) }));
-    const b = p.dimension.spawnEntity("wilds:tuskbeast", p.location); b.setDynamicProperty("wilds:tb_square", `${cx},${cz}`); p.sendMessage(`old-style record and beast in square ${cx},${cz}`); },
   zombies: (p) => p.sendMessage(p.dimension.getEntities({ type: "minecraft:zombie" }).map((z) => `${Math.floor(z.location.x)},${Math.floor(z.location.y)},${Math.floor(z.location.z)} spell=${z.getDynamicProperty("wilds:spell") ?? "-"}`).join("; ") || "no zombies"),
   // a stand-in player with a 9-slot inventory: slot 0 holds the given items
   txn: (p, [what]) => {
@@ -192,11 +224,12 @@ const TESTS = {
   },
   bloom_list: (p) => { const c = {}; for (const b of p.dimension.getEntities({ type: "wilds:bloomling", location: p.location, maxDistance: 64 })) { const k = `${BLOOM_LOOKS[b.getComponent("minecraft:mark_variant")?.value ?? 0]}${b.getComponent("minecraft:is_baby") ? "(baby)" : ""}${b.getComponent("minecraft:persistent") ? "" : "(wild)"}`; c[k] = (c[k] ?? 0) + 1; } p.sendMessage(JSON.stringify(c)); },
   // Frost Lynx (0.0.14)
-  lynx_visit: (p) => { lynxSpawner.visit(p); p.sendMessage(lynxSpawner.info(p)); },
   lynx_info: (p) => { for (const l of p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 48 })) p.sendMessage(lynxInfo(l)); p.sendMessage(JSON.stringify(lynxStats)); },
   lynx_tame: (p, [owner]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
     l.triggerEvent("wilds:on_tame"); l.setDynamicProperty("wilds:owner", owner ?? "test"); l.setDynamicProperty("wilds:mode", "follow"); system.runTimeout(() => p.sendMessage(lynxInfo(l)), 2); },
   lynx_mode: (p, [mode]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx"); setMode(l, mode); system.runTimeout(() => p.sendMessage(lynxInfo(l)), 2); },
+  lynx_coat: (p, [c]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    l.triggerEvent(`wilds:coat_${c ?? "silver"}`); system.runTimeout(() => p.sendMessage(lynxInfo(l)), 2); },   // silver | snow | copper
   lynx_trick: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; p.sendMessage(l ? `trick ${reward(undefined, l)} | ${JSON.stringify(lynxStats)}` : "no lynx"); },
   // Cage (0.0.13): catch the nearest creature, then let it out here (optionally as if kept N minutes)
   cage_catch: (p) => {

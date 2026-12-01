@@ -2,7 +2,7 @@
 import { world, system, EntityTypes } from "@minecraft/server";
 
 export const NS = "wilds";
-export const VERSION = "0.0.23-p0";
+export const VERSION = "0.0.32-p0";
 
 /** Errors are always reported, but the same one at most once a minute (with a count), so a broken entity can't flood
  *  the log (TW-53/54). */
@@ -59,3 +59,8 @@ export function entityById(id) { if (!id) return undefined; try { return world.g
 export const OVERWORLD = () => world.getDimension("overworld");
 export const now = () => Date.now();
 export { world, system };
+
+// TW-87 (0.0.28): vanilla world settings. Scripted natural spawns follow the doMobSpawning game rule (bred, released,
+// caged and existing creatures are untouched); hostile summons stop in Peaceful.
+export const naturalSpawning = () => { try { return world.gameRules.doMobSpawning !== false; } catch { return true; } };
+export const peaceful = () => { try { return String(world.getDifficulty()) === "Peaceful"; } catch { return false; } };

@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:serpentwreath",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/landmarks/serpentwreath",
+        "layer1": "textures/entity/landmarks/serpentwreath_layer1"
+      },
+      "geometry": {
+        "default": "geometry.wilds_serpentwreath",
+        "layer1": "geometry.wilds_serpentwreath_layer1"
+      },
+      "animations": {
+        "face_forward": "animation.wilds_serpentwreath.face_forward",
+        "move": "controller.animation.wilds.serpentwreath.move",
+        "hurt_ac": "controller.animation.wilds.serpentwreath.hurt",
+        "climbing": "animation.wilds_serpentwreath.climbing",
+        "diving": "animation.wilds_serpentwreath.diving",
+        "dying_on_ground_impact": "animation.wilds_serpentwreath.dying_on_ground_impact",
+        "flying": "animation.wilds_serpentwreath.flying",
+        "lying_dead": "animation.wilds_serpentwreath.lying_dead",
+        "taking_damage_in_air": "animation.wilds_serpentwreath.taking_damage_in_air"
+      },
+      "scripts": {
+        "animate": [
+          "face_forward",
+          "move",
+          "hurt_ac"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.serpentwreath",
+        "controller.render.wilds.serpentwreath_layer1"
+      ],
+      "spawn_egg": {
+        "base_color": "#2f6f8f",
+        "overlay_color": "#f2d27a"
+      }
+    }
+  }
+}

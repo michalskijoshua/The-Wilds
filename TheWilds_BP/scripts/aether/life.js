@@ -2,19 +2,18 @@
 //   Wild: Original in dappled forest, Bloom in cherry groves, Withered in dark forest and swamps (one per square), and
 //         now and then a Withered one near a village (never in the deep dark).
 //   Bone meal: Withered -> Original or Bloom (50/50); Original <-> Bloom.
-//   No glow (Director 24 Nov 2026: the Kindlesprite is the one that lights up). 0.0.12 gave Original and Bloom a
-//         travelling light block; the clean-up below stays so any light left by 0.0.12 is removed.
+//   No glow (Director 24 Nov 2026: the Kindlesprite is the one that lights up).
 //   Withered: no light, purple specks; follows players holding a torch (main or off hand); snuffs placed torches
 //         nearby (they pop off); summons zombies now and then (at most 2, long gaps) that vanish when it dies.
 //         It never attacks anyone itself.
-import { world, system, guard, jget, jset, dbg, dist, sfx, each } from "../core/util.js";
+import { world, system, guard, jget, jset, dbg, dist, sfx, each, naturalSpawning, peaceful } from "../core/util.js";
 import { squareSpawner, biomeAt, groundAt } from "../core/spawner.js";
 import { near, lock, unlock, pay } from "../core/txn.js";
 import { glideToward } from "../core/move.js";
 
 const SEED = "wilds:aetherseed", FORMS = ["original", "bloom", "withered"];
 const formOf = (s) => s.getProperty("wilds:form");
-export const lifeStats = { lights: 0, lightsRemoved: 0, snuffed: 0, zombies: 0, zombiesGone: 0, villageSeeds: 0 };
+export const lifeStats = { snuffed: 0, zombies: 0, zombiesGone: 0, villageSeeds: 0 };
 const DIMS = ["overworld", "nether", "the_end"];
 const seeds = () => DIMS.flatMap((d) => { try { return world.getDimension(d).getEntities({ type: SEED }); } catch { return []; } });
 
@@ -58,7 +57,7 @@ export function villageCheck(p, force = false) {
   }
   return "no spot";
 }
-system.runInterval(guard("seed.village", () => { for (const p of world.getAllPlayers()) villageCheck(p); }), VILLAGE.every);
+system.runInterval(guard("seed.village", () => { if (naturalSpawning()) for (const p of world.getAllPlayers()) villageCheck(p); }), VILLAGE.every);
 
 // ---- bone meal
 export function boneMeal(seed) {
@@ -78,75 +77,19 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
   }));
 });
 
-// ---- glow clean-up: 0.0.12's travelling light blocks are taken away (no seed glows any more)
-const GLOW = false, LIGHT = "minecraft:light_block_10", REG = "wilds:seed_lights";
-const isLight = (b) => b?.typeId?.startsWith("minecraft:light_block");
-const lkey = (dimId, l) => `${dimId}|${l.x},${l.y},${l.z}`;
-const parse = (k) => { const [d, xyz] = k.split("|"); const [x, y, z] = xyz.split(",").map(Number); return { d, l: { x, y, z } }; };
-const reg = () => jget(REG, {});
-function removeLight(k) {                                  // true when the record can go (removed, or not a light any more)
-  const { d, l } = parse(k);
-  let b; try { b = world.getDimension(d).getBlock(l); } catch { return false; }
-  if (!b) return false;                                    // not loaded: try again later
-  if (isLight(b)) { b.setType("minecraft:air"); lifeStats.lightsRemoved++; }
-  return true;
-}
-function dropLight(seed) {
-  const k = seed.getDynamicProperty("wilds:light"); if (!k) return;
-  if (removeLight(k)) { const r = reg(); delete r[k]; jset(REG, r); }
-  seed.setDynamicProperty("wilds:light", undefined);
-}
-function keepLight(seed) {
-  const cur = seed.getDynamicProperty("wilds:light");
-  if (!GLOW || formOf(seed) === 2) { if (cur) dropLight(seed); return; }
-  const l = { x: Math.floor(seed.location.x), y: Math.floor(seed.location.y), z: Math.floor(seed.location.z) };
-  const want = lkey(seed.dimension.id, l);
-  if (cur === want) { try { if (isLight(seed.dimension.getBlock(l))) return; } catch { return; } }   // still there
-  if (cur) dropLight(seed);
-  let b; try { b = seed.dimension.getBlock(l); } catch { return; }
-  if (!b?.isAir) return;                                   // inside a leaf or water: no light this moment
-  b.setType(LIGHT); lifeStats.lights++;
-  seed.setDynamicProperty("wilds:light", want);
-  const r = reg(); r[want] = seed.id; jset(REG, r);
-}
-function sweepLights() {                                   // any recorded light whose seed no longer holds it goes
-  const r = reg(); let changed = false;
-  for (const [k, id] of Object.entries(r)) {
-    const s = world.getEntity(id);
-    if (s?.isValid && s.getDynamicProperty("wilds:light") === k) continue;
-    if (removeLight(k)) { delete r[k]; changed = true; }
-  }
-  if (changed) jset(REG, r);
-}
-// TW-51: once no light is recorded anywhere and no loaded seed carries one, the clean-up is done for this world
-// (wilds:lights_done). A seed from 0.0.12 that loads later still drops its own light the moment it is seen (cheap).
-const lightsDone = () => { try { return !!world.getDynamicProperty("wilds:lights_done"); } catch { return false; } };
-system.runInterval(guard("seed.light", () => {
-  if (lightsDone()) return;
-  each("seed.light", seeds(), (s) => { if (s.isValid) keepLight(s); });
-}), 20);
-system.runInterval(guard("seed.sweep", () => {
-  if (lightsDone()) { each("seed.light", seeds(), (s) => { if (s.getDynamicProperty("wilds:light")) dropLight(s); }); return; }
-  sweepLights();
-  if (!Object.keys(reg()).length && !seeds().some((s) => s.getDynamicProperty("wilds:light"))) world.setDynamicProperty("wilds:lights_done", true);
-}), 200);
-world.afterEvents.worldLoad.subscribe(guard("seed.load", () => system.runTimeout(guard("seed.sweep0", sweepLights), 40)));
-// dies or unloads: take its light now if the block is still loaded (otherwise the sweep does it later)
+// dies: its summoned zombies go and its spell ends
 world.beforeEvents.entityRemove.subscribe((e) => {
   const s = e.removedEntity; if (s?.typeId !== SEED) return;
-  let k, zs, spell; try { k = s.getDynamicProperty("wilds:light"); zs = s.getDynamicProperty("wilds:zombies"); spell = s.getDynamicProperty("wilds:spell"); } catch { return; }
+  let zs, spell; try { zs = s.getDynamicProperty("wilds:zombies"); spell = s.getDynamicProperty("wilds:spell"); } catch { return; }
   const id = s.id, dying = (() => { try { return (s.getComponent("minecraft:health")?.currentValue ?? 1) <= 0; } catch { return false; } })();
   system.run(guard("seed.gone", () => {
-    if (k && removeLight(k)) { const r = reg(); delete r[k]; jset(REG, r); }
     if (dying && zs) for (const z of JSON.parse(zs)) vanish(world.getEntity(typeof z === "string" ? z : z.id));
     if (dying && spell) endSpell(spell);
-    if (dying) dbg(`Aetherseed ${id} died: light and summoned zombies cleared`);
+    if (dying) dbg(`Aetherseed ${id} died: summoned zombies cleared`);
   }));
 });
 world.afterEvents.entityDie.subscribe(guard("seed.die", (e) => {
-  const s = e.deadEntity; let k; try { k = s.getDynamicProperty("wilds:light"); } catch { return; }
-  if (k && removeLight(k)) { const r = reg(); delete r[k]; jset(REG, r); }
-  dismissZombies(s);
+  dismissZombies(e.deadEntity);
 }), { entityTypes: [SEED] });
 
 // ---- Withered: torches, zombies, purple specks
@@ -176,6 +119,7 @@ export const WITHERED = { followRange: 16, snuffRange: 4, zombieMax: 2, zombieGa
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 
 export function summonZombie(s) {
+  if (peaceful()) return "peaceful";                                    // TW-87: no hostile summons in Peaceful
   // still counted: zombies that are here, and zombies not seen for less than 10 minutes (they may just be unloaded)
   const now = Date.now(), zs = zombiesOf(s).filter((z) => world.getEntity(z.id)?.isValid || now - z.t < UNSEEN_COUNTS_MS);
   if (zs.length >= WITHERED.zombieMax) { s.setDynamicProperty("wilds:zombies", JSON.stringify(zs)); return "enough"; }
@@ -232,12 +176,9 @@ system.runInterval(guard("seed.withered", () => {
 }), 10);
 
 export function seedReport(p) {
-  const r = reg();
   const near = p.dimension.getEntities({ type: SEED, location: p.location, maxDistance: 32 })
-    .map((s) => `${FORMS[formOf(s)]}@${Math.floor(s.location.x)},${Math.floor(s.location.y)},${Math.floor(s.location.z)} light=${s.getDynamicProperty("wilds:light") ?? "-"} zombies=${zombiesOf(s).length} spell=${s.getDynamicProperty("wilds:spell") ?? "-"}`);
-  let lightBlocks = 0;
-  for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) for (let y = -6; y <= 6; y++) { try { if (isLight(p.dimension.getBlock({ x: p.location.x + x, y: p.location.y + y, z: p.location.z + z }))) lightBlocks++; } catch { /* */ } }
-  return `seeds [${near.join("; ")}] | light blocks within 12: ${lightBlocks} | recorded lights ${Object.keys(r).length} | ${JSON.stringify(lifeStats)}`;
+    .map((s) => `${FORMS[formOf(s)]}@${Math.floor(s.location.x)},${Math.floor(s.location.y)},${Math.floor(s.location.z)} zombies=${zombiesOf(s).length} spell=${s.getDynamicProperty("wilds:spell") ?? "-"}`);
+  return `seeds [${near.join("; ")}] | ${JSON.stringify(lifeStats)}`;
 }
 
 // ---- sounds by form (Codex, 0.0.18): idle now and then, hurt, death

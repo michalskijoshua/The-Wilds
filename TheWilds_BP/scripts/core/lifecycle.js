@@ -16,12 +16,22 @@ export const LIFE = new Map();            // typeId -> { breedItems:Set, grow: t
 export const LOVE = 700;                  // a little over vanilla's 30 s in love
 export function registerLife(typeId, cfg) { LIFE.set(typeId, { rest: 6000, grow: 24000, growEvent: "wilds:grow_up", ...cfg, breedItems: new Set(cfg.breedItems) }); }
 export const isBaby = (e) => { try { return !!e.getComponent("minecraft:is_baby"); } catch { return false; } };
-export const lifeStats = { fed: 0, refused: 0, births: 0, grown: 0 };
+export const lifeStats = { fed: 0, refused: 0, births: 0, grown: 0, babyFed: 0 };
 
 world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
   const t = e.target, cfg = LIFE.get(t?.typeId); if (!cfg || !cfg.breedItems.has(e.itemStack?.typeId)) return;
-  if (isBaby(t)) {                                         // feeding a baby speeds it up by a tenth, as in vanilla
-    system.run(() => { const at = t.isValid ? t.getDynamicProperty("wilds:born_at") : undefined; if (at !== undefined) t.setDynamicProperty("wilds:born_at", at - cfg.grow / 10); });
+  if (isBaby(t)) {
+    // TW-79 (0.0.28): the baby's native ageable takes the food (exactly one item); our clock moves on by a tenth only
+    // once that is confirmed: the stack in that slot shrank by one (or the player is in Creative, where nothing is used).
+    const p = e.player, slot = p.selectedSlotIndex, id = e.itemStack.typeId, before = e.itemStack.amount;
+    system.run(() => {
+      if (!t.isValid || !isBaby(t)) return;
+      let used = false;
+      try { used = String(p.getGameMode()).toLowerCase() === "creative"; } catch { /* */ }
+      if (!used) { try { const now = p.getComponent("minecraft:inventory").container.getItem(slot); used = (now?.typeId === id ? now.amount : 0) === before - 1; } catch { /* */ } }
+      if (!used) return;
+      const at = t.getDynamicProperty("wilds:born_at"); if (at !== undefined) { t.setDynamicProperty("wilds:born_at", at - cfg.grow / 10); lifeStats.babyFed++; }
+    });
     return;
   }
   const bred = t.getDynamicProperty("wilds:bred_at");

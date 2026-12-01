@@ -1,0 +1,65 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:kindlesprite",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "hearth": "textures/entity/kindlesprite/hearth",
+        "autumn": "textures/entity/kindlesprite/autumn",
+        "frost": "textures/entity/kindlesprite/frost",
+        "verdant": "textures/entity/kindlesprite/verdant",
+        "umbral": "textures/entity/kindlesprite/umbral",
+        "hearth_details": "textures/entity/kindlesprite/hearth_details",
+        "autumn_details": "textures/entity/kindlesprite/autumn_details",
+        "frost_details": "textures/entity/kindlesprite/frost_details",
+        "verdant_details": "textures/entity/kindlesprite/verdant_details",
+        "umbral_details": "textures/entity/kindlesprite/umbral_details"
+      },
+      "geometry": {
+        "hearth": "geometry.wilds_kindlesprite_hearth",
+        "autumn": "geometry.wilds_kindlesprite_autumn",
+        "frost": "geometry.wilds_kindlesprite_frost",
+        "verdant": "geometry.wilds_kindlesprite_verdant",
+        "umbral": "geometry.wilds_kindlesprite_umbral",
+        "hearth_details": "geometry.wilds_kindlesprite_hearth_layer1",
+        "autumn_details": "geometry.wilds_kindlesprite_autumn_layer1",
+        "frost_details": "geometry.wilds_kindlesprite_frost_layer1",
+        "verdant_details": "geometry.wilds_kindlesprite_verdant_layer1",
+        "umbral_details": "geometry.wilds_kindlesprite_umbral_layer1"
+      },
+      "animations": {
+        "face_forward": "animation.wilds_kindlesprite.face_forward",
+        "move": "controller.animation.wilds.kindlesprite.move",
+        "hurt_ac": "controller.animation.wilds.kindlesprite.hurt",
+        "idle_float": "animation.wilds_kindlesprite.idle_float",
+        "float_bob": "animation.wilds_kindlesprite.float_bob",
+        "drift_travel": "animation.wilds_kindlesprite.drift_travel",
+        "gather_light": "animation.wilds_kindlesprite.gather_light",
+        "protective_aura_pulse": "animation.wilds_kindlesprite.protective_aura_pulse",
+        "friendly_greeting": "animation.wilds_kindlesprite.friendly_greeting",
+        "startled_retreat": "animation.wilds_kindlesprite.startled_retreat",
+        "hurt": "animation.wilds_kindlesprite.hurt",
+        "death_lights_out": "animation.wilds_kindlesprite.death_lights_out"
+      },
+      "scripts": {
+        "animate": [
+          "face_forward",
+          "move",
+          "hurt_ac"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.kindlesprite",
+        "controller.render.wilds.kindlesprite_details"
+      ],
+      "spawn_egg": {
+        "base_color": "#5a3a22",
+        "overlay_color": "#ffc54a"
+      }
+    }
+  }
+}

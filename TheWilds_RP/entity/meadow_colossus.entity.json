@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:meadow_colossus",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/landmarks/meadow_colossus"
+      },
+      "geometry": {
+        "default": "geometry.wilds_meadow_colossus"
+      },
+      "animations": {
+        "face_forward": "animation.wilds_meadow_colossus.face_forward",
+        "move": "controller.animation.wilds.meadow_colossus.move",
+        "hurt_ac": "controller.animation.wilds.meadow_colossus.hurt",
+        "boulder_idle": "animation.wilds_meadow_colossus.boulder_idle",
+        "curl": "animation.wilds_meadow_colossus.curl",
+        "death": "animation.wilds_meadow_colossus.death",
+        "death_curled": "animation.wilds_meadow_colossus.death_curled",
+        "fist_smash": "animation.wilds_meadow_colossus.fist_smash",
+        "high_swat": "animation.wilds_meadow_colossus.high_swat",
+        "hurt": "animation.wilds_meadow_colossus.hurt",
+        "hurt_curled": "animation.wilds_meadow_colossus.hurt_curled",
+        "idle": "animation.wilds_meadow_colossus.idle",
+        "kick": "animation.wilds_meadow_colossus.kick",
+        "meadow_blessing": "animation.wilds_meadow_colossus.meadow_blessing",
+        "throw_rock": "animation.wilds_meadow_colossus.throw_rock",
+        "uncurl": "animation.wilds_meadow_colossus.uncurl",
+        "walk": "animation.wilds_meadow_colossus.walk",
+        "warn": "animation.wilds_meadow_colossus.warn"
+      },
+      "scripts": {
+        "animate": [
+          "face_forward",
+          "move",
+          "hurt_ac"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.meadow_colossus"
+      ],
+      "spawn_egg": {
+        "base_color": "#6c8a4a",
+        "overlay_color": "#c9b27c"
+      }
+    }
+  }
+}

@@ -118,6 +118,75 @@
     },
     "wilds_aetherseed_roost": {
       "textures": "textures/items/wilds/aetherseed_roost"
+    },
+    "wilds_tempered_basalt_plate": {
+      "textures": "textures/items/wilds/armour/tempered_basalt_plate"
+    },
+    "wilds_basalt_helmet": {
+      "textures": "textures/items/wilds/armour/basalt_helmet"
+    },
+    "wilds_basalt_chestplate": {
+      "textures": "textures/items/wilds/armour/basalt_chestplate"
+    },
+    "wilds_basalt_leggings": {
+      "textures": "textures/items/wilds/armour/basalt_leggings"
+    },
+    "wilds_basalt_boots": {
+      "textures": "textures/items/wilds/armour/basalt_boots"
+    },
+    "wilds_kindle_lantern_hearth_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_hearth_lit"
+    },
+    "wilds_kindle_lantern_hearth_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_hearth_empty"
+    },
+    "wilds_kindle_lantern_autumn_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_autumn_lit"
+    },
+    "wilds_kindle_lantern_autumn_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_autumn_empty"
+    },
+    "wilds_kindle_lantern_frost_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_frost_lit"
+    },
+    "wilds_kindle_lantern_frost_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_frost_empty"
+    },
+    "wilds_kindle_lantern_verdant_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_verdant_lit"
+    },
+    "wilds_kindle_lantern_verdant_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_verdant_empty"
+    },
+    "wilds_kindle_lantern_umbral_lit": {
+      "textures": "textures/items/wilds/kindle_lantern_umbral_lit"
+    },
+    "wilds_kindle_lantern_umbral_empty": {
+      "textures": "textures/items/wilds/kindle_lantern_umbral_empty"
+    },
+    "wilds_field_guide": {
+      "textures": "textures/items/wilds/field_guide"
+    },
+    "wilds_fur_snow_white": {
+      "textures": "textures/items/wilds/fur_snow_white"
+    },
+    "wilds_fur_copperwood": {
+      "textures": "textures/items/wilds/fur_copperwood"
+    },
+    "wilds_tuskbeast_hide": {
+      "textures": "textures/items/wilds/armour/tuskbeast_hide"
+    },
+    "wilds_tuskbeast_helmet": {
+      "textures": "textures/items/wilds/armour/tuskbeast_helmet"
+    },
+    "wilds_tuskbeast_chestplate": {
+      "textures": "textures/items/wilds/armour/tuskbeast_chestplate"
+    },
+    "wilds_tuskbeast_leggings": {
+      "textures": "textures/items/wilds/armour/tuskbeast_leggings"
+    },
+    "wilds_tuskbeast_boots": {
+      "textures": "textures/items/wilds/armour/tuskbeast_boots"
     }
   }
 }

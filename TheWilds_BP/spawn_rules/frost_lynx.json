@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:spawn_rules": {
+    "description": {
+      "identifier": "wilds:frost_lynx",
+      "population_control": "animal"
+    },
+    "conditions": [
+      {
+        "minecraft:spawns_on_surface": {},
+        "minecraft:brightness_filter": { "min": 7, "max": 15, "adjust_for_weather": false },
+        "minecraft:spawns_on_block_filter": [
+          "minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:dirt",
+          "minecraft:snow", "minecraft:snow_layer", "minecraft:moss_block"
+        ],
+        "minecraft:weight": { "default": 6 },
+        "minecraft:herd": { "min_size": 1, "max_size": 2 },
+        "minecraft:density_limit": { "surface": 3 },
+        "minecraft:biome_filter": {
+          "any_of": [
+            { "test": "has_biome_tag", "operator": "==", "value": "taiga" },
+            { "test": "has_biome_tag", "operator": "==", "value": "grove" },
+            { "all_of": [
+              { "test": "has_biome_tag", "operator": "==", "value": "extreme_hills" },
+              { "test": "has_biome_tag", "operator": "==", "value": "forest" }
+            ] },
+            { "all_of": [
+              { "test": "has_biome_tag", "operator": "==", "value": "frozen" },
+              { "test": "has_biome_tag", "operator": "!=", "value": "ocean" },
+              { "test": "has_biome_tag", "operator": "!=", "value": "river" },
+              { "test": "has_biome_tag", "operator": "!=", "value": "beach" }
+            ] }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -8,6 +8,8 @@ import { world, system, guard } from "../core/util.js";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ownerOf, ownerNameOf, mayRide, invites, toggleInvite, uninvite } from "./owners.js";
 import { boardCrew, dismountCrew, hasHowdah, isTame } from "./seats.js";
+import { lock, unlock, payAny } from "../core/txn.js";
+import { kneelOpen, kneelClose } from "./anim.js";
 
 // Howdah cost (Director 24 Nov 2026: emeralds only; it costs the same in Creative)
 export const HOWDAH_COST = [
@@ -21,27 +23,29 @@ function have(player) {
   for (let i = 0; i < inv.size; i++) { const it = inv.getItem(i); if (it) HOWDAH_COST.forEach((c, k) => { if (c.is(it)) got[k] += it.amount; }); }
   return got;
 }
-function pay(player) {
-  const inv = player.getComponent("minecraft:inventory").container;
-  HOWDAH_COST.forEach((c) => {
-    let left = c.n;
-    for (let i = 0; i < inv.size && left > 0; i++) {
-      const it = inv.getItem(i); if (!it || !c.is(it)) continue;
-      const take = Math.min(left, it.amount); left -= take;
-      if (take === it.amount) inv.setItem(i, undefined); else { it.amount -= take; inv.setItem(i, it); }
-    }
-  });
-}
-/** Build the howdah. Returns a message. */
+/** Build the howdah (TW-90, 0.0.26): one build per beast at a time, owner and state checked at the moment of paying,
+ *  the exact emeralds taken once, and given back exactly if the howdah doesn't appear. Returns a message. */
 export function buildHowdah(beast, player) {
+  if (!beast.isValid || !player.isValid) return "§eThe Tuskbeast is gone.";
   if (!isTame(beast)) return "§eTame it first.";
-  if (hasHowdah(beast)) return "§7It already carries a howdah.";
-  const got = have(player), short = HOWDAH_COST.filter((c, k) => got[k] < c.n).map((c) => `${c.n - got[HOWDAH_COST.indexOf(c)]} more ${c.name}`);
-  if (short.length) return `§eYou need ${short.join(", ")} to build a howdah.`;
-  pay(player);
-  beast.triggerEvent("wilds:build_howdah");
-  try { player.playSound("random.anvil_use", { volume: 0.6 }); } catch { /* */ }
-  return "§aThe howdah is built! Up to 4 riders or guards fit in it. Open your inventory while driving to fill its arrow chest.";
+  if (ownerOf(beast) !== player.id) return "§eOnly its owner can build a howdah.";
+  if (hasHowdah(beast) || beast.getDynamicProperty("wilds:howdah_building")) return "§7It already carries a howdah.";
+  if (!lock(beast)) return "§7Someone is already doing something with this Tuskbeast.";
+  try {
+    const got = have(player), short = HOWDAH_COST.filter((c, k) => got[k] < c.n).map((c) => `${c.n - got[HOWDAH_COST.indexOf(c)]} more ${c.name}`);
+    if (short.length) return `§eYou need ${short.join(", ")} to build a howdah.`;
+    const refunds = [];
+    for (const c of HOWDAH_COST) { const r = payAny(player, c.is, c.n); if (!r) { refunds.forEach((f) => f()); return "§eYou don't have enough any more."; } refunds.push(r); }
+    beast.setDynamicProperty("wilds:howdah_building", true);           // blocks a second build in the same tick
+    try { beast.triggerEvent("wilds:build_howdah"); } catch { beast.setDynamicProperty("wilds:howdah_building", undefined); refunds.forEach((f) => f()); return "§eThe howdah couldn't be built. Your emeralds are back."; }
+    system.runTimeout(guard("howdah.check", () => {                     // the event applies on the next tick: confirm it
+      let ok = false; try { ok = beast.isValid && hasHowdah(beast); } catch { /* */ }
+      try { if (beast.isValid) beast.setDynamicProperty("wilds:howdah_building", undefined); } catch { /* */ }
+      if (!ok) { refunds.forEach((f) => f()); try { player.sendMessage("§eThe howdah couldn't be built. Your emeralds are back."); } catch { /* */ } }
+    }), 5);
+    try { player.playSound("random.anvil_use", { volume: 0.6 }); } catch { /* */ }
+    return "§aThe howdah is built! Up to 4 riders or guards fit in it. Open your inventory while driving to fill its arrow chest.";
+  } finally { unlock(beast); }
 }
 
 async function ridersMenu(p) {
@@ -69,7 +73,8 @@ async function openMenu(p, beast) {
   if (howdah && crewAboard) { f.button(`§9Send guards down§r\n§8${own ? "Every guard climbs down" : "Your own guards climb down"}`); acts.push(() => dismountCrew(beast, p)); }
   if (own) { f.button("§bRiders§r\n§8Invite or remove players"); acts.push(() => ridersMenu(p).catch(() => {})); }
   f.button("Close"); acts.push(() => {});
-  const r = await f.show(p);
+  kneelOpen(beast, p);                                               // TW-88: kneels while the menu is open
+  let r; try { r = await f.show(p); } finally { kneelClose(beast, p); }
   if (r.canceled || r.selection === undefined) return;
   // TW-15: the world may have changed while the menu was open; check again before acting
   if (!p.isValid || !beast.isValid || p.dimension.id !== beast.dimension.id) return;

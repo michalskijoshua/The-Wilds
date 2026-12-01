@@ -1,0 +1,53 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:oni_cairn",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/landmarks/oni_cairn",
+        "emissive": "textures/entity/landmarks/oni_cairn_emissive"
+      },
+      "geometry": {
+        "default": "geometry.wilds_oni_cairn"
+      },
+      "animations": {
+        "face_forward": "animation.wilds_oni_cairn.face_forward",
+        "move": "controller.animation.wilds.oni_cairn.move",
+        "hurt_ac": "controller.animation.wilds.oni_cairn.hurt",
+        "death": "animation.wilds_oni_cairn.death",
+        "death_armed": "animation.wilds_oni_cairn.death_armed",
+        "guard_idle": "animation.wilds_oni_cairn.guard_idle",
+        "guard_walk": "animation.wilds_oni_cairn.guard_walk",
+        "hurt": "animation.wilds_oni_cairn.hurt",
+        "hurt_armed": "animation.wilds_oni_cairn.hurt_armed",
+        "kanabo_slam": "animation.wilds_oni_cairn.kanabo_slam",
+        "kanabo_sweep": "animation.wilds_oni_cairn.kanabo_sweep",
+        "orchard_idle": "animation.wilds_oni_cairn.orchard_idle",
+        "orchard_walk": "animation.wilds_oni_cairn.orchard_walk",
+        "petal_ring": "animation.wilds_oni_cairn.petal_ring",
+        "petal_volley": "animation.wilds_oni_cairn.petal_volley",
+        "sheathe": "animation.wilds_oni_cairn.sheathe",
+        "tree_warning": "animation.wilds_oni_cairn.tree_warning"
+      },
+      "scripts": {
+        "animate": [
+          "face_forward",
+          "move",
+          "hurt_ac"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.oni_cairn",
+        "controller.render.wilds.oni_cairn_emissive"
+      ],
+      "spawn_egg": {
+        "base_color": "#4a3f4f",
+        "overlay_color": "#e28fb0"
+      }
+    }
+  }
+}
