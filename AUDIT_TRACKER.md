@@ -150,3 +150,57 @@ Drive handoff "THE WILDS v0.0.32 | Phase II Claude Implementation Handoff". Test
 | 21 inventory icons | Implemented, awaiting device check | Through `assets/armour/*/icons` (armour tool) and the lantern assets folder. |
 | Selective emission (masks) | Deferred | Stored in `assets/phase_ii/emissive_masks`; blocks already give real light. |
 | Guilds+ 0.9.38 compatibility | Fixed and tested | `tools/guilds_compat.py`: Field Guide recipe clash fixed, then 0 problems. Runtime: both packs load with no errors; two hired guards (Guilds+ test build) boarded a howdah (2 seated, crew record 2) and their seated hits on their own beast were blocked. Summoned guards without a Guilds+ hiring record now turn into pillagers (Guilds+ rule since 0.9.38), so tests must hire through Guilds+. |
+
+## QA TW33 and Phase II (The Wilds 0.0.34)
+
+Drive handoff "THE WILDS v0.0.33 | Claude Handoff — Stabilization & Regression QA". BDS 1.26.65.1 next to Guilds+ 0.9.38
+(release build). There are no real players on the test server: anything that needs one (menus, holding items, real
+attacks by a player, armour on a player) is "awaiting device test". Decisions: `docs/DECISIONS_v0.0.34.md`.
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW33-01 | Released sprite recovery | Fixed and tested (draw home); follow catch-up awaiting device | Using the lantern (or tapping a placed one) when the sprite is far, unloaded or in another dimension: the record turns contained at once and the old body is removed (now, or the moment it loads: duplicate check). Tested: released, drawn home, record contained, body gone. A held lantern whose sprite has not been loaded for 3 s spawns it beside the holder (portal travel). Last place and dimension saved on unload. |
+| TW33-02 | Recapture slot identity | Fixed | Every item swap finds the lantern of that exact bond (used slot, else anywhere, else offhand) or does nothing; recapture by interaction checks bond, distance, dimension and that the lantern is still in hand before the record changes. |
+| TW33-03 | Transfer/control | Fixed (Claude: lanterns are giftable) | Record keeps owner (finder) and bearer (last holder); lethal return relights every copy of the bond in every online inventory; messages go to whoever holds the lantern, else the bearer, else the owner. |
+| TW33-04 | Lantern block lifecycle | Fixed and tested | Every 10 s, a bonded lantern recorded on a loaded block that is no longer there: moved along a line within 12 (piston) -> re-marked; else the lantern item drops there once. Tested with /setblock air: item dropped, record "item". Unloaded spots untouched. |
+| TW33-05 | Stale lure claims | Fixed and tested | Claims are sprite -> lure; every end (break, expiry, retarget, bond) releases only its own claim. Two wild sprites at one lure: one bonded, the other stayed wild and free. |
+| TW33-06 | Competing taps | Fixed | One lure per lantern; the first caller keeps it (a second player is told); the entry completes only with the lure's token. |
+| TW33-07 | Cross-dimension recall | Fixed | Local recapture needs the same dimension; otherwise the bond pulls it home. |
+| TW33-08 | Autumn crop registry | Fixed | `core/crops.js` CROPS (vanilla + Guilds+) plus a berry adapter (Aetherseed pulses unchanged); 25% per crop, at most 3 per pulse, once per crop per 8 s across all sprites. |
+| TW33-09 | Stale Roost menu | Fixed | Let it go only frees the seed the menu showed; an empty-Roost choice re-checks it is still empty. |
+| TW33-10 | Bloomling cap overshoot | Fixed | Group size limited to the room left under 8. |
+| TW33-11 | Recall feedback | Fixed | Distinct messages: busy, far, another dimension (named), out of reach. |
+| TW33-12 | Bond id in lore | Fixed and tested | Item dynamic property `wilds:bond` (tested: property set, lore without the id). Lore keeps name and colour. |
+| TW33-13 | Standalone mount menu | Fixed | Without Guilds+: "Climb aboard" (seats the player only). |
+| TW33-14 | Field Guide recovery text | Fixed | Lost sprite and gifts explained. |
+| TW33-15 | Kindlesprite scheduling | Fixed | Holders read once per tick (bond -> player map); Autumn scans once per pulse (4 layers, not 5) and re-checks only what it acts on; per-target cooldowns pruned every 30 s. |
+| TW33-16 | Colossus curl without timer | Fixed and tested | Deadline saved on the Colossus; checked every second, also after loading. Also fixed: curling stripped its movement for good (group rule). Tested: curled, uncurled after 30 s, walking speed back. |
+| TW33-17 | Stale recall destination | Fixed | A waiting recall stores who called; it goes to the owner's current spot and dimension when the companion loads, waits while they are offline. |
+| TW33-18 | Tuskbeast kneel recovery | Fixed | `wilds:kneeling` saved on the beast; loading or the 5 s loop stands it up if no menu holds it; kneel loops cleared when the beast is gone. |
+| TW33-19 | Lynx ally targeting | Fixed (Claude) | owner_hurt_by_target has the same filters as owner_hurt_target: no family friendly fire. |
+| TW33-20 | Lynx hide trick | Fixed | Holds still (stay group) for the trick, no second trick meanwhile, its mode comes back; hurt ends it at once. |
+| TW33-21 | Cage release clearance | Fixed | Aetherseed needs 2 open blocks, Bloomling 1; blocked: the full cage stays, with a message. |
+| TW33-22 | Basalt heat causes | Fixed (Claude) | Campfire and soul campfire count as fire; magma still hurts; lava still half. |
+| TW33-23 | Whistle coat | Fixed | Species-specific coat (Lynx: minecraft:variant); coat names shown. |
+| TW33-24 | Whistle loaded vs nearby | Fixed | Nearby (32 blocks, same dimension), N blocks away, in the Nether/End, out of reach. |
+| TW33-25 | Mimic affinity text | Fixed | Field Guide explains that most Mimics can only turn common. |
+| TW33-26 | Lynx feeding text | Fixed | Raw meat heals 2 hearts every time. |
+| TW33-27 | Concurrent boarding | Fixed | Each guard merges only his own id into the crew record as it is at that moment; seat, ownership, fitness and rider re-checked; Send guards down cancels guards on their way. |
+| TW33-28 | Breeding guesses | Fixed | Parents only when exactly two fed adults; Bloomling babies always keep the engine's look. |
+| TW33-29 | Sprite release clearance | Fixed | Release (hand or lantern) and follow teleports pick a spot with 2 open blocks; none: refused with a message, nothing consumed. |
+| TW33-30 | Lure lifetime | Fixed (Claude: both) | Placing a lantern calls for 20 minutes; tapping one keeps it calling until a sprite comes or it is broken. Kept through restarts (at most 16 per player, 48 per world). |
+| TW33-31 | Stormmantle spawns | Fixed and tested | Removed from planning and placing; marker entity, render controller and name deleted. |
+| TW33-32 | Landmark reconciliation | Fixed | Overworld only, last confirmed place kept (and saved on unload), one check per record per pass, misses 25 s apart; deaths only count for the record's own creature. Same once-per-pass and spacing in the Tuskbeast/Aetherseed square spawner. |
+| TW33-33 | Withered torches | Fixed (Claude) | Torch, soul torch and copper torches only; redstone torches and other add-ons' items are left alone. |
+
+| Phase II item | Status | Notes |
+|---|---|---|
+| Kindlesprite stacking (§18.1) | Implemented | Per-target cooldowns per kind across all sprites; nearest Hearth/Umbral moves a monster (tie: lower id), shared 2 s / 1.5 s; Frost refresh 3 s; Verdant never shortens a stronger Regeneration. |
+| Carapex (7) | Fixed and tested (spawn, looks, fight vs husk, flower visit); player fights awaiting device | Fight: warned, 2 attacks, 1 hit. Flower visit flew to a poppy. Drops by kill: loot tables per colour (not killed by a player on BDS). |
+| Gloom Moth | Tested (lantern attraction); gust awaiting device | Found a lantern 8 blocks away and hovered. |
+| Wildlife wave 5 | Tested | All load; Vinecrawler brought 2 Broodlings once; Cliffjaw and Vinecrawler fought a husk (12 attacks, 10 hits); Shelltortoise tucked and came out; Timberhorn stripped oak and spruce logs. |
+| Oni Cairn trial | Tested with a stand-in | Start: trial group, boss bar, 240 HP; damage from a non-participant blocked; defeat: dormant, heart recorded for the challenger (owed delivery). Real fight: awaiting device. |
+| Colossus defence | Tested | First hit: warning + curl; same attacker after uncurling: one strike, then curl again. |
+| Armour (18 sets) | Built and loaded; effects awaiting device | Recipes (incl. wool tag), repair items, family tags load with no content-log errors. Previews of the assembled pieces checked from the geometry. |
+| Field Guide Seen | Implemented, awaiting device | Needs a player. |
+| Guilds+ compatibility | Tested | `tools/guilds_compat.py`: 0 problems; both packs load with no errors. |

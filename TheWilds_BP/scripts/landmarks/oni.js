@@ -105,16 +105,20 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
 });
 
 // ---- the fight
+// petals: vanilla particles until Codex's petal effect arrives (Codex handoff, OPTIONAL)
+const petals = (e, r, n = 16) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; try { e.dimension.spawnParticle("minecraft:crop_growth_emitter", { x: e.location.x + Math.cos(a) * r, y: e.location.y + 1.5, z: e.location.z + Math.sin(a) * r }); } catch { /* */ } } };
 const phase = (e) => { const f = frac(e); return f > 0.6 ? 1 : f > 0.25 ? 2 : 3; };
 registerFighter(ONI, {
   sp: "oni_cairn", retaliate: false, leash: ARENA + 8, forgetMs: 20000, push: 0.14,
   allow: (e, t) => isPart(e, t) && inArena(e, t),
   areaValid: (e, x) => isPart(e, x) && inArena(e, x),
   attacks: [
-    { name: "ring", clip: "petal_ring", reach: 6, area: 6, hit: 30, recover: 50, cd: 140, dmg: 8, knock: [1.4, 0.45], when: (e) => phase(e) === 3 },
+    { name: "ring", clip: "petal_ring", reach: 6, area: 6, hit: 30, recover: 50, cd: 140, dmg: 8, knock: [1.4, 0.45], when: (e) => phase(e) === 3,
+      start: (e) => petals(e, 2, 12), after: (e) => { petals(e, 3, 20); petals(e, 6, 28); } },
     { name: "slam", clip: "kanabo_slam", reach: 3, area: 3, hit: 30, recover: 48, cd: 100, dmg: 10, knock: [0.8, 0.3] },
     { name: "sweep", clip: "kanabo_sweep", reach: 4, area: 4, hit: 20, recover: 34, cd: 60, dmg: 6, knock: [0.9, 0.25] },
-    { name: "volley", clip: "petal_volley", reach: 14, area: 14, hit: 20, recover: 52, cd: 100, dmg: 4, when: (e, t) => phase(e) >= 2 && dist(e.location, t.location) > 4 },
+    { name: "volley", clip: "petal_volley", reach: 14, area: 14, hit: 20, recover: 52, cd: 100, dmg: 4, when: (e, t) => phase(e) >= 2 && dist(e.location, t.location) > 4,
+      after: (e) => { for (const p of world.getAllPlayers()) if (isPart(e, p) && inArena(e, p)) { try { e.dimension.spawnParticle("minecraft:critical_hit_emitter", { x: p.location.x, y: p.location.y + 1, z: p.location.z }); } catch { /* */ } } } },
   ],
   move: (e, t) => {
     const a = anchorOf(e), toward = dist(t.location, a) <= ARENA ? t.location : a;

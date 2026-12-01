@@ -1,12 +1,38 @@
-// The Wilds Field Guide (TW-78, 0.0.30): a simple survival Bestiary. Craft it (book + wheat seeds; book + feather is Guilds+'s Huntsman manual), use it, pick a
-// creature. Plain, child-friendly pages: where it lives, how to meet it, what it eats, how to keep, carry or breed it,
-// what it gives and what to watch out for. Everything works without Guilds+ and without a wiki.
-// Discovery/collection progress and rare-creature tracking stay concept work (Director: not specified yet).
-import { world } from "@minecraft/server";
+// The Wilds Field Guide (TW-78 0.0.30; Phase II discovery 0.0.34). Craft it (book + wheat seeds), use it, pick a page.
+// Plain, child-friendly pages: where it lives, how to meet it, what it eats, how to keep, carry or breed it, what it
+// gives and what to watch out for. Everything essential is visible from the start: nothing is hidden behind discovery.
+// Seen (master §18.9): each player's own list of creatures and looks they have met (a player dynamic property,
+// wilds:seen, kept through saves and in every dimension). A creature counts as seen after you stay within 16 blocks of it
+// (48 for the wonders) for 2 seconds, or when you tap it. The first time, a small note appears above the hotbar.
+// Creative players don't collect. No rewards, no currency: the guide just shows "Seen 3 of 7 looks".
+// Checks are staggered: every second at most two players are looked at, with one nearby-entity query each.
+import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { guard } from "./core/util.js";
+import { guard, dist } from "./core/util.js";
+import { WILD } from "./wildlife_data.js";
+import { LOOKS as BLOOM_LOOKS } from "./bloomling.js";
+import { FORMS as MIMIC_FORMS } from "./mimic/affinity.js";
 
 export const GUIDE = "wilds:field_guide";
+const title = (s) => s.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+const mv = (e) => e.getComponent("minecraft:mark_variant")?.value ?? 0;
+const vv = (e) => e.getComponent("minecraft:variant")?.value ?? 0;
+// typeId -> { page, looks, lookOf, far (landmark radius) }
+const SEEN = {
+  "wilds:frost_lynx": { page: "Frost Lynx", looks: ["Silver", "Snow White", "Copperwood"], lookOf: vv },
+  "wilds:kindlesprite": { page: "Kindlesprite", looks: ["Hearth", "Autumn", "Frost", "Verdant", "Umbral"], lookOf: vv },
+  "wilds:tuskbeast": { page: "Tuskbeast", looks: ["Savanna", "Badlands", "Tundra"], lookOf: mv },
+  "wilds:pebble_mimic": { page: "Pebble Mimic", looks: MIMIC_FORMS.map((f) => title(f.name ?? f.key ?? "stone")), lookOf: mv },
+  "wilds:aetherseed": { page: "Aetherseed", looks: ["Original", "Bloom", "Withered"], lookOf: (e) => e.getProperty("wilds:form") ?? 0 },
+  "wilds:bloomling": { page: "Bloomling", looks: BLOOM_LOOKS.map(title), lookOf: mv },
+  "wilds:oni_cairn": { page: "Wonders", looks: ["Oni Cairn"], lookOf: () => 0, far: 48 },
+  "wilds:meadow_colossus": { page: "Wonders", looks: ["Meadow Colossus"], lookOf: () => 0, far: 48 },
+  "wilds:serpentwreath": { page: "Wonders", looks: ["Serpentwreath"], lookOf: () => 0, far: 48 },
+};
+const NEW = { carapex: "Carapex", gloom_moth: "Gloom Moth", shelltortoise: "Shelltortoise", tumbletusk: "Tumbletusk", cliffjaw: "Cliffjaw",
+  sprucewarden: "Sprucewarden", timberhorn: "Timberhorn", vinecrawler: "Vinecrawler", vinecrawler_broodling: "Vinecrawler" };
+for (const [k, page] of Object.entries(NEW)) if (WILD[k]) SEEN[`wilds:${k}`] = { page, looks: WILD[k].names, lookOf: vv, key: k };
+
 const PAGES = [
   { name: "Frost Lynx", icon: "§b", text: [
     "§lWhere:§r taiga forests, snowy taiga, groves and snowy plains. Comes in three coats: Snow White (snowy places), Silver (anywhere) and Copperwood (its summer coat, never in snow).",
@@ -56,26 +82,114 @@ const PAGES = [
     "§lBreeding:§r give two grown Bloomlings a small flower. The baby looks like one of its parents.",
     "§lCarrying:§r catch it with a Cage; it keeps its name, health and age."] },
   { name: "Wonders", icon: "§5", text: [
-    "§lOni Cairn:§r a huge stone guardian who lives alone among cherry trees. Very rare. It paces under its trees and warns you if you come close. Nobody knows yet what happens if you challenge it...",
-    "§lMeadow Colossus:§r a gentle giant that wanders the meadows and plains. Sometimes it stops and flowers grow all around it. If you hurt it, it curls up into a big boulder until it feels safe.",
+    "§lOni Cairn:§r a huge stone guardian who lives alone among cherry trees. Very rare. It paces under its trees and warns you if you come close. It can't be hurt... unless you challenge it.",
+    "§lThe trial:§r hold an §damethyst shard§r and tap the Oni Cairn, then choose Challenge (the shard is used up). Friends can join by tapping it. It fights only the players in the trial, and only near its trees. It sweeps and slams its club; when it is hurt it throws petals, and near the end it spins a ring of petals.",
+    "§lIf everyone falls or leaves:§r after 30 seconds it calms down again, fully healed. You can try again with another shard.",
+    "§lWinning:§r it never dies. It puts its club away, bows and rests forever, and gives ONE §dOni Heart§r to the player who challenged it. The heart makes Thornweave for Thorn Druid armour.",
+    "§lMeadow Colossus:§r a gentle giant that wanders the meadows and plains. Sometimes flowers grow all around it, and small animals come to visit. If you hurt it, it warns you and curls into a boulder. Hit it again after it wakes and it will knock you away once, then curl up again. Leave it in peace!",
     "§lSerpentwreath:§r a long, shining sky serpent that circles high above the tallest mountain peaks. Look up!",
     "§lThey come back:§r if a wonder is lost, another may appear in its place after a few days."] },
+  { name: "Carapex", icon: "§3", text: [
+    "§lWhere:§r a big beetle-like insect that visits flowers. Seven colours: Original (forests and birch woods), Cloverwing (meadows and flower forests), Duneglass (deserts), Sunband (savannas), Moonwing (dark forests), Emberback (badlands) and Mossback (taigas).",
+    "§lFlowers:§r it flies from flower to flower and rests beside them. Now and then, on a sunny day, a new flower grows where it rested.",
+    "§lCareful:§r it is calm, but if you hit it, it warns you, then bites or swoops down at you. Walk away and it stops.",
+    "§lGives:§r 2 to 4 scutes of its own colour when a player defeats it. 24 scutes make a Carapax armour set."] },
+  { name: "Gloom Moth", icon: "§9", text: [
+    "§lWhere:§r a soft, glowing moth of the night. It drifts through dark forests, swamps, mangroves and lush caves.",
+    "§lLanterns:§r it loves the light of lanterns and hovers next to them for a while. It sometimes lands on a block to rest.",
+    "§lCareful:§r if you hit it, it flutters away, then blows ONE gust of wind at you if you are close.",
+    "§lGives:§r 2 to 4 Gloomwing Membranes when a player defeats it. 24 make a Gloom Moth armour set."] },
+  { name: "Shelltortoise", icon: "§2", text: [
+    "§lWhere:§r a slow, peaceful tortoise. Eight kinds: Shelltortoise (plains), Canopyback (jungles), Claycrest (rivers), Cragback (mountains), Duneback (deserts), Petalcap (meadows), Snowcap (snowy places) and Sporeback (mushroom fields and dark forests).",
+    "§lFriendly:§r it grazes and naps. If it gets hurt it hides in its shell and peeks out again when all is calm.",
+    "§lGives:§r nothing. Just enjoy watching it!"] },
+  { name: "Tumbletusk", icon: "§6", text: [
+    "§lWhere:§r a small tusked grazer that lives in herds. Twelve coats, one for almost every land: plains, savannas, swamps, meadows, snowy slopes, rocky hills, birch woods, taigas, badlands, snowy plains, mushroom fields and warm plains.",
+    "§lFriendly:§r it forages, lies down to rest and runs away if it gets hurt.",
+    "§lNote:§r the Frostglass Tumbletusk is a coat colour, not the Frostglass armour.",
+    "§lGives:§r nothing."] },
+  { name: "Cliffjaw", icon: "§c", text: [
+    "§lWhere:§r a rare flying hunter of cliffs and peaks: Cliffjaw (mountains), Acaciacrest (savanna plateaus), Cinderback (badlands) and Sandveil (desert cliffs).",
+    "§cDanger:§r if you are out in the open near its cliffs, it warns you with a screech, then bites or dives at you. Go inside or into a cave and it gives up.",
+    "§lGives:§r nothing special."] },
+  { name: "Sprucewarden", icon: "§2", text: [
+    "§lWhere:§r a big, mossy guardian of the spruce forests and snowy taigas. Some wear old armour.",
+    "§lCalm:§r it sniffs the snow and roams. It never hunts you.",
+    "§lCareful:§r hit it and it bellows, then swipes or bites. Back away and it calms down.",
+    "§lGives:§r nothing."] },
+  { name: "Timberhorn", icon: "§6", text: [
+    "§lWhere:§r a tall, antlered bark-eater of spruce and oak forests.",
+    "§lBark:§r it peels the bark off oak and spruce logs, one log at a time, even logs in your house! Keep it away from your log walls.",
+    "§lCareful:§r hit it and it stomps, then charges at you.",
+    "§lGives:§r nothing."] },
+  { name: "Vinecrawler", icon: "§4", text: [
+    "§cWhere:§r a frightening vine creature hiding in jungles, with up to two small Broodlings.",
+    "§cDanger:§r when you come near, it wakes up, roars, then bites and slams its roots. Its Broodlings freeze, then pounce. Run away and they stop following. They never appear in Peaceful.",
+    "§lGives:§r nothing."] },
+  { name: "Armour", icon: "§b", text: [
+    "§lEvery set:§r craft 24 of its material into the four pieces (5 helmet, 8 chestplate, 7 leggings, 4 boots) and repair with that material. Wear all four pieces of one kind for its special power. Colours of the same kind count together.",
+    "§lCarapax§r (Carapex scutes): 25% less knockback.",
+    "§lGloom Moth§r (Gloomwing Membranes): zombies and skeletons hurt you 25% less.",
+    "§lFrost Lynx§r (lynx fur of any coat): run 20% faster when sprinting and jump higher.",
+    "§lPilgrim§r (Pilgrim Weave: 1 leather + 1 iron ingot + 1 wool): 35% less fall damage.",
+    "§lBriarward§r (Briar Plate: 1 iron ingot + 1 leather + 1 vine): monsters that hit you get pricked by thorns.",
+    "§lTuskbeast§r (Tuskbeast Hide): you never freeze.  §lBasalt§r (Tempered Basalt Plate): fire can't hurt you and lava hurts half.",
+    "§lGrave Sentinel§r (Guardian Plates: 1 echo shard + 4 diamonds + 4 iron ingots make 8; repair with diamonds): the more hurt you are, the less monsters hurt you. Raise a shield for even more.",
+    "§lSunforged Paladin§r (Sunforged Plates: 1 netherite scrap + 4 gold ingots + 2 blaze rods make 8; repair with gold): the more hurt you are, the harder you hit monsters; extra damage to zombies and skeletons.",
+    "§lThorn Druid§r (Thornweave: 1 Oni Heart + 8 leather make 24; repair with leather): poison can't hurt you and good food effects last longer."] },
   { name: "Handy things", icon: "§f", text: [
     "§lCompanion Whistle§r (bone + iron nugget): see all your companions, where they are, and call them to you.",
-    "§lCage:§r catches Aetherseeds and Bloomlings. Tap the ground with a full cage to let it out.",
+    "§lCage:§r catches Aetherseeds and Bloomlings. Tap the ground with a full cage to let it out (it needs room).",
     "§lAetherseed Roost:§r a home for one Aetherseed.",
-    "§lBasalt armour:§r craft Tempered Basalt Plates (4 polished basalt, 1 magma cream, 1 obsidian makes 2). A full set stops fire from hurting you and halves lava damage.",
-    "§lTuskbeast armour:§r made from Tuskbeast Hide, which wild Tuskbeasts drop (6 to 10 each; tamed ones never drop any). 24 hides make a full set, and a full set means you never freeze.",
+    "§lSeen:§r stay close to a creature for a moment, or tap it, and this guide remembers that you met it.",
     "§lName tags§r work on all your creatures."] },
 ];
 
+
+// ---- Seen
+const seenOf = (p) => { try { return JSON.parse(p.getDynamicProperty("wilds:seen") ?? "{}"); } catch { return {}; } };
+export const seenStats = { marked: 0, checks: 0 };
+function mark(p, e) {
+  const reg = SEEN[e.typeId]; if (!reg) return;
+  let i = 0; try { i = reg.lookOf(e) ?? 0; } catch { /* */ }
+  const look = reg.looks[i] ?? reg.looks[0], key = `${e.typeId}|${look}`;
+  const seen = seenOf(p); if (seen[key]) return;
+  seen[key] = Date.now(); p.setDynamicProperty("wilds:seen", JSON.stringify(seen)); seenStats.marked++;
+  const name = reg.looks.length > 1 && look !== reg.page ? `${look} ${reg.page}`.replace(`${reg.page} ${reg.page}`, reg.page) : look;
+  try { p.onScreenDisplay.setActionBar(`§aField Guide: you met ${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}!`); } catch { /* */ }
+}
+const creative = (p) => { try { return String(p.getGameMode()).toLowerCase() === "creative"; } catch { return false; } };
+const near = new Map();                    // player id -> Map(entity id -> first tick it was in range)
+let turn = 0;
+system.runInterval(guard("guide.seen", () => {
+  const ps = world.getAllPlayers().filter((p) => !creative(p)); if (!ps.length) return;
+  for (let k = 0; k < Math.min(2, ps.length); k++) {
+    const p = ps[(turn++) % ps.length]; seenStats.checks++;
+    const mine = near.get(p.id) ?? new Map(), now = system.currentTick, keep = new Map();
+    let list = []; try { list = p.dimension.getEntities({ families: ["wilds"], location: p.location, maxDistance: 48 }); } catch { /* */ }
+    for (const e of list) {
+      const reg = SEEN[e.typeId]; if (!reg) continue;
+      if (dist(e.location, p.location) > (reg.far ?? 16)) continue;
+      const t0 = mine.get(e.id) ?? now; keep.set(e.id, t0);
+      if (now - t0 >= 40) mark(p, e);
+    }
+    near.set(p.id, keep);
+  }
+}), 20);
+world.afterEvents.playerInteractWithEntity.subscribe(guard("guide.tap", (e) => { if (SEEN[e.target?.typeId] && !creative(e.player)) mark(e.player, e.target); }));
+world.afterEvents.playerLeave.subscribe((e) => near.delete(e.playerId));
+
 async function open(p) {
-  const f = new ActionFormData().title("Wilds Field Guide").body("Pick a creature to read about.");
-  for (const pg of PAGES) f.button(`${pg.icon}${pg.name}`);
+  const seen = seenOf(p);
+  const count = (page) => { let a = 0, n = 0; for (const [t, r] of Object.entries(SEEN)) if (r.page === page) for (const l of r.looks) { n++; if (seen[`${t}|${l}`]) a++; } return n ? { a, n } : undefined; };
+  const f = new ActionFormData().title("Wilds Field Guide").body("Pick a page to read. §8The numbers show the creatures and looks you have met.");
+  for (const pg of PAGES) { const c = count(pg.name); f.button(`${pg.icon}${pg.name}${c ? `§r\n§8Seen ${c.a} of ${c.n}${c.n > 1 ? " looks" : ""}` : ""}`); }
   const r = await f.show(p); if (r.canceled || r.selection === undefined) return;
-  const pg = PAGES[r.selection];
-  const g = new ActionFormData().title(pg.name).body(pg.text.join("\n\n")).button("Back").button("Close");
+  const pg = PAGES[r.selection], c = count(pg.name);
+  const met = Object.entries(SEEN).filter(([, x]) => x.page === pg.name).flatMap(([t, x]) => x.looks.map((l) => `${seen[`${t}|${l}`] ? "§a✔" : "§7?"} ${l}`));
+  const g = new ActionFormData().title(pg.name).body(pg.text.join("\n\n") + (c ? `\n\n§lSeen:§r ${met.join("§r, ")}` : "")).button("Back").button("Close");
   const r2 = await g.show(p); if (!r2.canceled && r2.selection === 0) await open(p);
 }
 world.afterEvents.itemUse.subscribe(guard("guide", (e) => { if (e.itemStack?.typeId === GUIDE) open(e.source).catch(() => {}); }));
 export const guidePages = () => PAGES.map((p) => p.name);
+export const seenTest = (p, e) => { mark(p, e); return seenOf(p); };

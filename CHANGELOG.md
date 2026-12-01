@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.0.34 (1 Dec 2026): QA TW33 stabilization and every model-backed Phase II wave
+
+Drive: "THE WILDS v0.0.33 | Claude Handoff — Stabilization & Regression QA" (33 tickets + Part II mandate). The
+Director delegated the open design questions and filler decisions to Claude (1 Dec 2026); every call is in
+`docs/DECISIONS_v0.0.34.md`. Codex's missing art and sound: Drive "THE WILDS v0.0.34 | Codex Asset Handoff — Phase II".
+Clean install on a new world (no migration).
+
+**Wave 1: stabilization (TW33-01 to 33, see `AUDIT_TRACKER.md`).**
+- Kindlesprite: a lantern brings its sprite back from anywhere (far, unloaded, another dimension: the bond pulls it
+  home, never a duplicate); a held lantern's sprite catches up after portals; the bond lives in an item property (no
+  more "bond:" lore); lantern gifts work (whoever holds it looks after the sprite); recapture never overwrites another
+  item; lures are claimed one at a time, survive restarts (placed: 20 minutes, tapped: until a sprite comes); a fallen
+  or pushed lantern is recovered; release needs room; ability stacking capped (one effect per target, nearest
+  Hearth/Umbral wins); Autumn uses the shared crop list (Guilds+ crops and berries, 25%, at most 3).
+- Stormmantle removed (no planning, no placeholder entity). Landmark and Tuskbeast-square checks only count misses in
+  the right dimension, once per pass, 25 s apart.
+- Tuskbeast: kneel never sticks after a reload; guards boarding together all stay in the crew record; "Climb aboard"
+  without Guilds+. Colossus remembers its curl through a save (and can walk again after curling: group fix).
+- Roost menus, Bloomling group cap, breeding parents (no guessed pairs), cage release room, Lynx hide trick, Lynx ally
+  filters, Whistle (coat names, nearby/away, recall goes to where you are now), Basalt and campfires, Withered torches.
+
+**Wave 2: Carapex, Gloom Moth, Frost Lynx armour.** Carapex (7 colours by biome, flower visits, warning then bite or
+aerial strike, scutes); Gloom Moth (night, lantern attraction, perching, one defensive gust, membranes); Carapax
+(7 colourways, wing flutter), Gloom Moth and Frost Lynx (3 coats, Tier III kept) armour with their set powers.
+**Wave 3:** Grave Sentinel and Sunforged Paladin (Tier IV, animated capes, Last Stand), Pilgrim and Briarward (Tier I).
+**Wave 4:** Oni Cairn trial (amethyst shard, join, three phases, reset, dormant, one Oni Heart), Thorn Druid armour,
+Meadow Colossus defence. **Wave 5:** Shelltortoise (8), Tumbletusk (12), Cliffjaw (4), Sprucewarden (+armoured),
+Timberhorn (bark stripping), Vinecrawler + Broodlings. **Wave 6:** Field Guide pages for everything, armour recipes, and
+per-player "Seen" markers.
+
+Tools: `tools/wildlife_build.py` (all new creatures), `tools/armour_models.py` (whole-body armour models into pieces),
+`tools/armour_build.py` (18 sets), `tools/landmark_build.py` (Oni states). Scripts: `core/fight.js`, `wildlife.js`,
+`landmarks/oni.js`, `armour.js` (one evaluator for every family), `bestiary.js`.
+Tested on BDS 1.26.65.1 with Guilds+ 0.9.38: see `AUDIT_TRACKER.md` "QA TW33 and Phase II (0.0.34)".
+
 ## 0.0.33 (1 Dec 2026): Codex's Phase II art wired in, Guilds+ 0.9.38 check, clean-up
 
 Drive: "THE WILDS v0.0.32 | Phase II Claude Implementation Handoff" and Codex's "Phase II Asset Pack v0.0.32" (kept in
