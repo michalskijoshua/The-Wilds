@@ -36,6 +36,7 @@ import { beingStats } from "../landmarks/beings.js";
 import { guidePages } from "../bestiary.js";
 import { animStats, testStomp, testCharge } from "../tusk/anim.js";
 import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock, ksMode, testDrawHome, testRec, ksClaims, testItem } from "../kindlesprite.js";
+import { testOni } from "../landmarks/oni.js";
 import { wildStats, wildInfo as creatureInfo, wildEngage } from "../wildlife.js";
 import { fightStats, fightInfo } from "../core/fight.js";
 import { bloomVisit, looksAt, spawnBloomling, bloomStats, LOOKS as BLOOM_LOOKS } from "../bloomling.js";
@@ -76,6 +77,9 @@ const TESTS = {
   ks_lure: (p, [keep]) => p.sendMessage(`lure ${testLure(p, p.location, keep === "keep")}`),
   cr: (p, [type, look]) => { const e = p.dimension.spawnEntity(`wilds:${type}`, p.location, look ? { spawnEvent: `wilds:spawn_${look}` } : undefined); p.sendMessage(`spawned ${e.id}`); },
   cr_info: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 24, families: ["wilds"] })) p.sendMessage(`${creatureInfo(e)} hp ${e.getComponent("minecraft:health")?.currentValue} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} fight ${fightInfo(e)}`); p.sendMessage(`wild ${JSON.stringify(wildStats)} fight ${JSON.stringify(fightStats)} armour ${JSON.stringify(armourStats)}`); },
+  oni: (p, [what]) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!e) return p.sendMessage("no oni");
+    const who = what === "start" || what === "join" ? { id: `stand_${Math.floor(Math.random() * 1e6)}`, name: "stand-in", sendMessage: () => {} } : p; p.sendMessage(testOni(e, who, what)); },
+  colossus: (p) => { for (const c of p.dimension.getEntities({ type: "wilds:meadow_colossus", location: p.location, maxDistance: 48 })) p.sendMessage(`colossus curl_until ${c.getDynamicProperty("wilds:curl_until")} skin ${c.getComponent("minecraft:skin_id")?.value} move ${c.getComponent("minecraft:movement")?.currentValue} aggressor ${c.getDynamicProperty("wilds:aggressor")} ${JSON.stringify(beingStats)}`); },
   cr_fight: (p, [type]) => { const e = p.dimension.getEntities({ type: `wilds:${type}`, location: p.location, maxDistance: 24, closest: 1 })[0]; const m = p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: 24 }).find((x) => !x.typeId.startsWith("wilds:")); p.sendMessage(`engage ${e?.id} -> ${m?.typeId}: ${e && m ? wildEngage(e, m) : "nothing"}`); },
   ks_home: (p, [bond]) => p.sendMessage(testDrawHome(bond)),
   ks_rec: (p, [bond]) => p.sendMessage(`rec ${JSON.stringify(testRec(bond))} claims ${JSON.stringify(ksClaims())} stats ${JSON.stringify(ksStats)}`),

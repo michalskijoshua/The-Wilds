@@ -23,6 +23,7 @@ import "./aether/life.js";
 import "./lynx.js";
 import "./armour.js";
 import "./landmarks/beings.js";
+import "./landmarks/oni.js";
 import "./bestiary.js";
 import "./kindlesprite.js";
 import "./bloomling.js";

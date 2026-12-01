@@ -26,7 +26,7 @@ export function registerFighter(type, cfg) { FIGHTERS.set(type, { leash: 16, for
 const spOf = (e) => FIGHTERS.get(e.typeId)?.sp;
 /** The full animation id of one of a species' clips for this entity's look. */
 export function clipId(e, sp, clip) {
-  const w = WILD[sp]; if (!w) return undefined;
+  const w = WILD[sp]; if (!w) return `animation.wilds_${sp}.${clip}`;            // landmark creatures: plain clip names
   let v = 0; try { v = e.getComponent("minecraft:variant")?.value ?? 0; } catch { /* */ }
   const bb = w.clips[clip]; if (!bb) return undefined;
   return `animation.wilds_${sp}.${w.sets[v] ?? w.sets[0]}.${bb}`;
@@ -59,7 +59,7 @@ export function push(e, to, k, vertical = false) {
 
 /** Start (or refresh) a fight against t. Returns false if not allowed. */
 export function engage(e, t) {
-  const cfg = FIGHTERS.get(e.typeId); if (!cfg || !fair(e, t)) return false;
+  const cfg = FIGHTERS.get(e.typeId); if (!cfg || !fair(e, t) || (cfg.allow && !cfg.allow(e, t))) return false;
   const s = state.get(e.id);
   if (s) { if (s.t === t.id) s.last = Date.now(); return true; }               // already busy with someone: keep that one
   state.set(e.id, { t: t.id, warned: false, busy: 0, cd: {}, last: Date.now(), n: 0 });
@@ -100,7 +100,7 @@ system.runInterval(guard("fight.tick", () => {
   for (const [id, s] of state) {
     const e = world.getEntity(id); if (!e?.isValid) { state.delete(id); continue; }
     const cfg = FIGHTERS.get(e.typeId), t = world.getEntity(s.t);
-    let ok = false; try { ok = !!t?.isValid && t.dimension.id === e.dimension.id && fair(e, t) && dist(e.location, t.location) <= cfg.leash && !(cfg.hostile && peaceful()); } catch { /* */ }
+    let ok = false; try { ok = !!t?.isValid && t.dimension.id === e.dimension.id && fair(e, t) && (!cfg.allow || cfg.allow(e, t)) && dist(e.location, t.location) <= cfg.leash && !(cfg.hostile && peaceful()); } catch { /* */ }
     if (!ok || now - s.last > cfg.forgetMs || (cfg.maxAttacks && s.n >= cfg.maxAttacks && tick >= s.busy)) { disengage(e, "gave up"); continue; }
     if (tick < s.busy) continue;
     face(e, t);
@@ -124,10 +124,11 @@ system.runInterval(guard("fight.tick", () => {
 
 function impact(e, t, a, cfg, s) {
   if (!e?.isValid || !state.has(e.id)) return;
-  const targets = a.area ? e.dimension.getEntities({ location: e.location, maxDistance: a.area }).filter((x) => (cfg.areaValid ?? ((y) => y.id === t?.id))(x) && fair(e, x)) : [t];
+  const targets = a.area ? e.dimension.getEntities({ location: e.location, maxDistance: a.area }).filter((x) => (cfg.areaValid ? cfg.areaValid(e, x) : x.id === t?.id) && fair(e, x)) : [t];
   let hit = 0;
   for (const x of targets) {
     if (!x?.isValid || x.dimension.id !== e.dimension.id || dist(e.location, x.location) > (a.area ?? a.reach + 1) || !sees(e, x)) continue;
+    if (a.dmg <= 0) continue;
     try { x.applyDamage(a.dmg, { cause: EntityDamageCause.entityAttack, damagingEntity: e }); hit++; } catch { /* */ }
     if (a.knock) {
       const dx = x.location.x - e.location.x, dz = x.location.z - e.location.z, n = Math.hypot(dx, dz) || 1;
