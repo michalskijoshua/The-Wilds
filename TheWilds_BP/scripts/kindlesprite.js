@@ -14,6 +14,10 @@
 //   Frost Chill (slows monsters), Verdant Mending (regeneration for nearby players), Umbral Dread Lure (draws monsters
 //   in from far away: danger on purpose). Each with its own particles.
 // A bonded sprite never dies: lethal damage sends it back into its lantern.
+// Looks (Codex's Phase II clips, 0.0.33): the mode (minecraft:mark_variant, wilds:mode_* events, see
+// tools/kindlesprite_build.py) picks the client's clip: free, follow (follow_drift), anchored (anchored_idle), exit
+// (exit_lantern) and enter (enter_lantern). Exit and enter hold the sprite still and unhurt for the clip; an entering
+// sprite is removed at lantern contact (1.68 s). Abilities play their own clip and take effect on its cue.
 import { world, system, ItemStack, EquipmentSlot } from "@minecraft/server";
 import { guard, dbg, dist, jget, jset } from "./core/util.js";
 
@@ -21,8 +25,40 @@ const KS = "wilds:kindlesprite", BLOCK = "wilds:kindle_lantern";
 export const VARIANTS = ["hearth", "autumn", "frost", "verdant", "umbral"];
 const NAMES = ["Hearth", "Autumn", "Frost", "Verdant", "Umbral"];
 const ATTRACT_R = 6, ANCHOR_R = 12, FOLLOW_GAP = 3, RECALL_R = 8, LURE_MS = 20 * 60 * 1000;
+const MODES = ["free", "follow", "anchored", "exit", "enter"];
+const ENTER_TICKS = 34, EXIT_TICKS = 27;                 // lantern contact 1.68 s; exit clip 1.32 s (assets/phase_ii)
 export const ksStats = { bonded: 0, released: 0, recaptured: 0, saved: 0, abilities: 0, dupesRemoved: 0 };
 const anim = (e, clip) => { try { e.playAnimation(`animation.wilds_kindlesprite.${clip}`, { blendOutTime: 0.2 }); } catch { /* */ } };
+const modeOf = (e) => { try { return e.getComponent("minecraft:mark_variant")?.value ?? 0; } catch { return 0; } };
+const setMode = (e, m) => { try { if (modeOf(e) !== MODES.indexOf(m)) e.triggerEvent(`wilds:mode_${m}`); } catch { /* */ } };
+const transit = new Map();     // sprite id -> "exit" | "enter" while its lantern clip plays
+const yawOf = (dx, dz) => (Math.atan2(-dx, dz) * 180) / Math.PI;    // facing (dx, dz)
+/** Where a sprite stands so its lantern clip ends (enter) or starts (exit) at the lantern: Codex's endpoint is
+ *  0.6 blocks down and 0.6 blocks along the model's +Z, which is behind the sprite. So it faces away from the lantern. */
+function besideLantern(lantern, dx, dz) {
+  const d = Math.hypot(dx, dz);
+  if (d < 0.01) { dx = 1; dz = 0; } else { dx /= d; dz /= d; }
+  return { loc: { x: lantern.x + dx * 0.6, y: lantern.y + 0.6, z: lantern.z + dz * 0.6 }, yaw: yawOf(dx, dz) };
+}
+/** The lantern's body centre (standing or hanging). */
+const lanternPoint = (x, y, z, hanging) => ({ x: x + 0.5, y: y + (hanging ? 0.6 : 0.4), z: z + 0.5 });
+/** Plays the entry clip and removes the sprite at lantern contact; `then` runs at that moment (false = call it off). */
+function enterLantern(s, lantern, then) {
+  transit.set(s.id, "enter");
+  if (lantern) {
+    const at = besideLantern(lantern, s.location.x - lantern.x, s.location.z - lantern.z);
+    try { s.teleport(at.loc, { rotation: { x: 0, y: at.yaw } }); } catch { /* */ }
+  }
+  try { s.clearVelocity(); } catch { /* */ }
+  setMode(s, "enter");
+  system.runTimeout(guard("ks.enter", () => {
+    if (transit.get(s.id) !== "enter") return;
+    transit.delete(s.id);
+    if (!s.isValid) { then?.(); return; }
+    if (then && then() === false) { setMode(s, "free"); return; }
+    try { s.remove(); } catch { /* */ }
+  }), ENTER_TICKS);
+}
 const variantOf = (e) => { try { return e.getComponent("minecraft:variant")?.value ?? 0; } catch { return 0; } };
 const bondOf = (e) => { try { return e.getDynamicProperty("wilds:bond"); } catch { return undefined; } };
 const rk = (id) => `wilds:ks:${id}`;
@@ -79,27 +115,32 @@ export const bondAtBlock = (dim, loc) => jget(`wilds:ksb:${posKey(dim, loc)}`, n
 const markBlock = (dim, loc, bond) => jset(`wilds:ksb:${posKey(dim, loc)}`, bond ?? undefined);
 
 // ---- release / recapture
-function spawnSprite(rec, bond, dim, loc) {
-  const e = dim.spawnEntity(KS, loc);
-  e.triggerEvent(`wilds:var_${VARIANTS[rec.var]}`); e.triggerEvent("wilds:bond");
+/** Spawns the bonded sprite already in its colour and exit mode (spawn event wilds:emerge_<variant>), so its first
+ *  frame is the start of the exit clip. */
+function spawnSprite(rec, bond, dim, loc, yaw) {
+  const e = dim.spawnEntity(KS, loc, { spawnEvent: `wilds:emerge_${VARIANTS[rec.var]}`, initialRotation: yaw });
   e.setDynamicProperty("wilds:bond", bond);
   if (rec.name) e.nameTag = rec.name;
+  transit.set(e.id, "exit");
+  system.runTimeout(guard("ks.exit", () => { if (transit.get(e.id) === "exit") transit.delete(e.id); }), EXIT_TICKS);   // the tick sets its mode
   return e;
 }
-function release(bond, rec, dim, loc, where) {
+/** `at` = { loc, yaw } from besideLantern (or in front of a player). */
+function release(bond, rec, dim, at, where) {
   if (rec.state !== "contained") return undefined;
-  const e = spawnSprite(rec, bond, dim, loc);
+  const e = spawnSprite(rec, bond, dim, at.loc, at.yaw);
   Object.assign(rec, { state: "released", eid: e.id, where }); putRec(bond, rec);
-  anim(e, "startled_retreat"); particles(dim, "minecraft:basic_flame_particle", loc, 10, 1.2);
-  try { dim.playSound("block.lantern.place", loc, { pitch: 1.6 }); } catch { /* */ }
+  system.runTimeout(guard("ks.exitFx", () => particles(dim, "minecraft:basic_flame_particle", at.loc, 10, 1.2)), 11);   // unfold accent 0.54 s
+  try { dim.playSound("block.lantern.place", at.loc, { pitch: 1.6 }); } catch { /* */ }
   ksStats.released++; return e;
 }
-function recapture(bond, rec, e) {
-  const dim = e.dimension, loc = e.location;
+/** The record turns "contained" at once (it is the truth); the sprite plays its entry clip and is removed at contact.
+ *  `lantern` = the point it flies into (a placed lantern), or nothing (into the lantern in a hand: it spirals in place). */
+function recapture(bond, rec, e, lantern) {
+  const dim = e.dimension, loc = { ...e.location };
   try { if (e.nameTag) rec.name = e.nameTag; } catch { /* */ }
-  particles(dim, "minecraft:basic_flame_particle", loc, 8, 0.8);
-  try { e.remove(); } catch { return false; }
   Object.assign(rec, { state: "contained", eid: undefined }); putRec(bond, rec);
+  enterLantern(e, lantern, () => { particles(dim, "minecraft:basic_flame_particle", lantern ?? loc, 8, 0.8); });
   if (rec.where === "block") { const b = blockAt(rec); if (b?.typeId === BLOCK) setLantern(b, rec.var, true, b.permutation.getState("wilds:hanging")); }
   try { dim.playSound("block.lantern.place", loc, { pitch: 0.8 }); } catch { /* */ }
   ksStats.recaptured++; return true;
@@ -157,9 +198,13 @@ system.runInterval(guard("ks.lure", () => {
       l.sprite = s.id; claimed.add(s.id);
     }
     if (dist(s.location, c) < 1.4) {
-      l.entering = true; anim(s, "gather_light");
+      l.entering = true;
       particles(dim, "minecraft:basic_flame_particle", c, 6, 0.6);
-      system.runTimeout(guard("ks.bond", () => { claimed.delete(s.id); if (!bondWith(s, l)) { l.entering = false; l.sprite = undefined; } }), 40);
+      enterLantern(s, lanternPoint(l.x, l.y, l.z, l.hanging), () => {
+        claimed.delete(s.id);
+        if (bondWith(s, l)) return true;
+        l.entering = false; l.sprite = undefined; return false;         // the lantern went: the sprite drifts on
+      });
     } else steer(s, c, 0.18);
   }
 }), 10);
@@ -189,9 +234,13 @@ function tapBonded(p, dimId, loc) {
   const dim = world.getDimension(dimId), b = dim.getBlock(loc); if (b?.typeId !== BLOCK) return;
   const bond = bondAtBlock(dimId, loc), rec = getRec(bond);
   if (!rec) return p.sendMessage("§7This lantern is cold and empty.");
-  if (rec.state === "contained") { release(bond, rec, dim, { x: loc.x + 0.5, y: loc.y + 1.2, z: loc.z + 0.5 }, "block"); setLantern(b, rec.var, false, b.permutation.getState("wilds:hanging")); p.sendMessage(`§6The ${NAMES[rec.var]} Kindlesprite drifts out. §7It will stay near its lantern.`); return; }
+  const hanging = b.permutation.getState("wilds:hanging"), lp = lanternPoint(loc.x, loc.y, loc.z, hanging);
+  if (rec.state === "contained") {
+    release(bond, rec, dim, besideLantern(lp, p.location.x - lp.x, p.location.z - lp.z), "block"); setLantern(b, rec.var, false, hanging);
+    p.sendMessage(`§6The ${NAMES[rec.var]} Kindlesprite drifts out. §7It will stay near its lantern.`); return;
+  }
   const e = rec.eid && world.getEntity(rec.eid);
-  if (e?.isValid && dist(e.location, loc) <= ANCHOR_R + 4) { recapture(bond, rec, e); setLantern(b, rec.var, true, b.permutation.getState("wilds:hanging")); }
+  if (e?.isValid && !transit.has(e.id) && dist(e.location, loc) <= ANCHOR_R + 4) { recapture(bond, rec, e, lp); setLantern(b, rec.var, true, hanging); }
   else p.sendMessage("§7Its sprite is too far away to hear it.");
 }
 
@@ -228,12 +277,13 @@ world.afterEvents.itemUse.subscribe(guard("ks.use", (e) => {
   const slot = p.selectedSlotIndex;
   if (rec.state === "contained") {
     const view = p.getViewDirection(), loc = { x: p.location.x + view.x * 1.5, y: p.location.y + 1.6, z: p.location.z + view.z * 1.5 };
-    rec.where = "item"; release(bond, rec, p.dimension, loc, "item");
+    rec.where = "item"; release(bond, rec, p.dimension, { loc, yaw: yawOf(view.x, view.z) }, "item");   // faces away: out of the lantern in hand
     setHeld(p, slot, makeItem(rec.var, false, bond));
     p.sendMessage(`§6Your ${NAMES[rec.var]} Kindlesprite is out. §7Hold its lantern and it follows you.`);
     return;
   }
   const s = rec.eid && world.getEntity(rec.eid);
+  if (s?.isValid && transit.has(s.id)) return;
   if (s?.isValid && s.dimension.id === p.dimension.id && dist(s.location, p.location) <= RECALL_R) { recapture(bond, rec, s); rec.where = "item"; putRec(bond, rec); setHeld(p, slot, makeItem(rec.var, true, bond)); }
   else p.sendMessage("§7Your sprite is too far away. Come closer to call it back.");
 }));
@@ -247,7 +297,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
   system.run(guard("ks.recapture", () => {
     const bond = bondOf(s);
     if (!bond || bond !== info.bond) return p.sendMessage(bond ? "§7That is not this sprite's lantern." : "§7Wild Kindlesprites won't be caught. Place a lantern and wait.");
-    const rec = getRec(bond); if (!rec || rec.state !== "released") return;
+    const rec = getRec(bond); if (!rec || rec.state !== "released" || transit.has(s.id)) return;
     if (recapture(bond, rec, s)) { rec.where = "item"; putRec(bond, rec); setHeld(p, slot, makeItem(rec.var, true, bond)); }
   }));
 });
@@ -255,12 +305,13 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
 // a bonded sprite never dies: back into its lantern
 world.beforeEvents.entityHurt.subscribe((ev) => {
   const s = ev.hurtEntity; if (s?.typeId !== KS) return;
+  if (transit.has(s.id)) { ev.cancel = true; return; }                  // in its lantern clip: untouchable
   const bond = bondOf(s); if (!bond) return;
   let hp; try { hp = s.getComponent("minecraft:health").currentValue; } catch { return; }
   if (hp - ev.damage > 0) return;
   ev.cancel = true;
   system.run(guard("ks.save", () => {
-    const rec = getRec(bond); if (!rec || !s.isValid) return;
+    const rec = getRec(bond); if (!rec || rec.state !== "released" || !s.isValid || transit.has(s.id)) return;
     try { s.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
     recapture(bond, rec, s); ksStats.saved++;
     const o = world.getAllPlayers().find((x) => x.id === rec.owner);
@@ -279,58 +330,79 @@ world.afterEvents.entityLoad.subscribe(guard("ks.load", (e) => checkDupe(e.entit
 
 // ---- follow, anchor and abilities
 const lastAbility = new Map(), lastGreet = new Map();
+world.afterEvents.entityRemove.subscribe(guard("ks.gone", (e) => {           // forget sprites that left (no growing maps)
+  if (e.typeId !== KS) return;
+  lastAbility.delete(e.removedEntityId); lastGreet.delete(e.removedEntityId); claimed.delete(e.removedEntityId);
+}), { entityTypes: [KS] });
 const CROPS = ["minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroot", "minecraft:melon_stem", "minecraft:pumpkin_stem", "minecraft:sweet_berry_bush"];
 function knock(m, from, h, v) {
   const dx = m.location.x - from.x, dz = m.location.z - from.z, d = Math.hypot(dx, dz) || 1;
   try { m.applyKnockback({ x: (dx / d) * h, z: (dz / d) * h }, v); } catch { try { m.applyKnockback(dx / d, dz / d, h, v); } catch { /* */ } }
 }
+// Each ability: `ready` checks there is something to act on, then the variant's clip plays and `act` lands on the
+// clip's cue (Codex's timings, assets/phase_ii/animation_timings.json). `act` looks again, so nothing stale is touched.
+const near = (dim, c, r) => dim.getEntities({ families: ["monster"], location: c, maxDistance: r });
+function growable(dim, c) {
+  const out = [];
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) for (let dy = -3; dy <= 1; dy++) {
+    let b; try { b = dim.getBlock({ x: Math.floor(c.x) + dx, y: Math.floor(c.y) + dy, z: Math.floor(c.z) + dz }); } catch { continue; }
+    if (!b || !CROPS.includes(b.typeId)) continue;
+    const st = b.permutation.getAllStates(), key = "growth" in st ? "growth" : "age" in st ? "age" : undefined; if (!key) continue;
+    if (st[key] < (key === "growth" ? 7 : 3)) out.push({ b, key, at: st[key] });
+  }
+  return out;
+}
 const ABILITY = [
-  // Hearth: Ward. Monsters within 6 are pushed away; flame ring.
-  { every: 2000, run: (s, dim, c) => {
-    const ms = dim.getEntities({ families: ["monster"], location: c, maxDistance: 6 }); if (!ms.length) return false;
-    for (const m of ms) knock(m, c, 1.4, 0.35);
-    ring(dim, "minecraft:basic_flame_particle", c, 2.2, 16); anim(s, "protective_aura_pulse"); return true; } },
-  // Autumn: Harvest Glow. Crops within 3 blocks may grow a stage; green sparkles on each.
-  { every: 8000, run: (s, dim, c) => {
-    let n = 0;
-    for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) for (let dy = -3; dy <= 1; dy++) {
-      let b; try { b = dim.getBlock({ x: Math.floor(c.x) + dx, y: Math.floor(c.y) + dy, z: Math.floor(c.z) + dz }); } catch { continue; }
-      if (!b || !CROPS.includes(b.typeId) || Math.random() > 0.35) continue;
-      const st = b.permutation.getAllStates(), key = "growth" in st ? "growth" : "age" in st ? "age" : undefined; if (!key) continue;
-      const max = key === "growth" ? 7 : 3; if (st[key] >= max) continue;
-      try { b.setPermutation(b.permutation.withState(key, st[key] + 1)); n++; particles(dim, "minecraft:crop_growth_emitter", { x: b.location.x + 0.5, y: b.location.y + 0.5, z: b.location.z + 0.5 }); } catch { /* */ }
-    }
-    if (n) { particles(dim, "minecraft:falling_leaves", c, 4, 1.5); anim(s, "gather_light"); }
-    return n > 0; } },
-  // Frost: Chill. Monsters within 6 get Slowness II for 3 s; snowflakes.
-  { every: 2500, run: (s, dim, c) => {
-    const ms = dim.getEntities({ families: ["monster"], location: c, maxDistance: 6 }); if (!ms.length) return false;
-    for (const m of ms) { try { m.addEffect("slowness", 60, { amplifier: 1, showParticles: false }); } catch { /* */ } particles(dim, "minecraft:snowflake_particle", { x: m.location.x, y: m.location.y + 1, z: m.location.z }, 6, 1); }
-    ring(dim, "minecraft:snowflake_particle", c, 1.8, 12); return true; } },
-  // Verdant: Mending Glow. Players within 5 get Regeneration I for 5 s; happy-villager sparkles.
-  { every: 6000, run: (s, dim, c) => {
-    const ps = dim.getPlayers({ location: c, maxDistance: 5 }); if (!ps.length) return false;
-    for (const p of ps) { try { p.addEffect("regeneration", 100, { amplifier: 0, showParticles: false }); } catch { /* */ } particles(dim, "minecraft:villager_happy", { x: p.location.x, y: p.location.y + 1, z: p.location.z }, 6, 1.2); }
-    anim(s, "friendly_greeting"); return true; } },
-  // Umbral: Dread Lure. Monsters within 16 are drawn toward it; soul wisps on each.
-  { every: 1500, run: (s, dim, c) => {
-    const ms = dim.getEntities({ families: ["monster"], location: c, maxDistance: 16 }); if (!ms.length) { particles(dim, "minecraft:soul_particle", c, 1, 1); return false; }
-    for (const m of ms) {
-      if (dist(m.location, c) < 2.5) continue;
-      knock(m, { x: 2 * m.location.x - c.x, z: 2 * m.location.z - c.z }, 0.45, 0.05);
-      particles(dim, "minecraft:soul_particle", { x: m.location.x, y: m.location.y + 1.2, z: m.location.z }, 1);
-    }
-    ring(dim, "minecraft:soul_particle", c, 1.2, 6); return true; } },
+  // Hearth: Ward. Monsters within 6 are pushed away; flame ring. Cue: ward impact 0.38 s.
+  { every: 2000, clip: "ability_hearth_ward", cue: 8, ready: (dim, c) => near(dim, c, 6).length > 0,
+    act: (s, dim, c) => { for (const m of near(dim, c, 6)) knock(m, c, 1.4, 0.35); ring(dim, "minecraft:basic_flame_particle", c, 2.2, 16); } },
+  // Autumn: Harvest Glow. Crops within 3 blocks may grow a stage; sparkles on each. Cue: first spark reaches crops 0.68 s.
+  { every: 8000, clip: "ability_autumn_harvest", cue: 14, ready: (dim, c) => growable(dim, c).length > 0,
+    act: (s, dim, c) => {
+      for (const { b, key, at } of growable(dim, c)) {
+        if (Math.random() > 0.35) continue;
+        try { b.setPermutation(b.permutation.withState(key, at + 1)); particles(dim, "minecraft:crop_growth_emitter", { x: b.location.x + 0.5, y: b.location.y + 0.5, z: b.location.z + 0.5 }); } catch { /* */ }
+      }
+      particles(dim, "minecraft:falling_leaves", c, 4, 1.5); } },
+  // Frost: Chill. Monsters within 6 get Slowness II for 3 s; snowflakes. Cue: chill leaves the lamps 0.38 s.
+  { every: 2500, clip: "ability_frost_chill", cue: 8, ready: (dim, c) => near(dim, c, 6).length > 0,
+    act: (s, dim, c) => {
+      for (const m of near(dim, c, 6)) { try { m.addEffect("slowness", 60, { amplifier: 1, showParticles: false }); } catch { /* */ } particles(dim, "minecraft:snowflake_particle", { x: m.location.x, y: m.location.y + 1, z: m.location.z }, 6, 1); }
+      ring(dim, "minecraft:snowflake_particle", c, 1.8, 12); } },
+  // Verdant: Mending Glow. Players within 5 get Regeneration I for 5 s; happy-villager sparkles. Cue: glow peaks 0.65 s.
+  { every: 6000, clip: "ability_verdant_mend", cue: 13, ready: (dim, c) => dim.getPlayers({ location: c, maxDistance: 5 }).length > 0,
+    act: (s, dim, c) => {
+      for (const p of dim.getPlayers({ location: c, maxDistance: 5 })) { try { p.addEffect("regeneration", 100, { amplifier: 0, showParticles: false }); } catch { /* */ } particles(dim, "minecraft:villager_happy", { x: p.location.x, y: p.location.y + 1, z: p.location.z }, 6, 1.2); } } },
+  // Umbral: Dread Lure. Monsters within 16 are drawn toward it; soul wisps on each. Cue: lure contracts 0.69 s.
+  { every: 1500, clip: "ability_umbral_lure", cue: 14, ready: (dim, c) => near(dim, c, 16).length > 0, idle: (dim, c) => particles(dim, "minecraft:soul_particle", c, 1, 1),
+    act: (s, dim, c) => {
+      for (const m of near(dim, c, 16)) {
+        if (dist(m.location, c) < 2.5) continue;
+        knock(m, { x: 2 * m.location.x - c.x, z: 2 * m.location.z - c.z }, 0.45, 0.05);
+        particles(dim, "minecraft:soul_particle", { x: m.location.x, y: m.location.y + 1.2, z: m.location.z }, 1);
+      }
+      ring(dim, "minecraft:soul_particle", c, 1.2, 6); } },
 ];
+function useAbility(s, ab) {
+  const dim = s.dimension, c = { ...s.location };
+  if (!ab.ready(dim, c)) { ab.idle?.(dim, c); return false; }
+  anim(s, ab.clip);
+  system.runTimeout(guard("ks.ability", () => {
+    if (!s.isValid || transit.has(s.id)) return;
+    ab.act(s, s.dimension, { ...s.location });
+  }), ab.cue);
+  return true;
+}
 
 system.runInterval(guard("ks.tick", () => {
   const now = Date.now(), players = world.getAllPlayers();
   for (const d of ["overworld", "nether", "the_end"]) {
     let ss; try { ss = world.getDimension(d).getEntities({ type: KS }); } catch { continue; }
     for (const s of ss) {
-      if (!s.isValid) continue;
+      if (!s.isValid || transit.has(s.id)) continue;                     // its lantern clip is playing
       const bond = bondOf(s), dim = s.dimension, c = s.location;
       if (!bond) {                                                        // wild: greet a sneaking player now and then
+        setMode(s, "free");                                               // (a wild sprite whose entry was cut off by a restart)
         const p = players.find((x) => x.dimension.id === dim.id && dist(x.location, c) < 4);
         if (p && now - (lastGreet.get(s.id) ?? 0) > 20000) { lastGreet.set(s.id, now); anim(s, p.isSneaking ? "friendly_greeting" : "startled_retreat"); }
         continue;
@@ -339,16 +411,18 @@ system.runInterval(guard("ks.tick", () => {
       if (!rec || rec.state !== "released" || (rec.eid && rec.eid !== s.id)) { checkDupe(s); continue; }
       const holder = players.find((p) => holdsBond(p, bond));
       if (holder) {
+        setMode(s, "follow");
         if (holder.dimension.id !== dim.id || dist(holder.location, c) > 24) { try { s.teleport({ x: holder.location.x, y: holder.location.y + 2, z: holder.location.z }, { dimension: holder.dimension }); } catch { /* */ } }
         else if (dist(holder.location, c) > FOLLOW_GAP) steer(s, { x: holder.location.x, y: holder.location.y + 1.8, z: holder.location.z }, 0.3);
       } else if (rec.where === "block" && rec.dim === dim.id) {
+        setMode(s, "anchored");
         const a = { x: rec.x + 0.5, y: rec.y + 1.5, z: rec.z + 0.5 };
         if (dist(a, c) > ANCHOR_R) steer(s, a, 0.25);
-      }
+      } else setMode(s, "free");
       const ab = ABILITY[variantOf(s)];
       if (ab && now - (lastAbility.get(s.id) ?? 0) >= ab.every) {
         lastAbility.set(s.id, now);
-        try { if (ab.run(s, dim, { x: c.x, y: c.y, z: c.z })) ksStats.abilities++; } catch (err) { dbg(`ks ability: ${err}`); }
+        try { if (useAbility(s, ab)) ksStats.abilities++; } catch (err) { dbg(`ks ability: ${err}`); }
       }
     }
   }
@@ -363,5 +437,10 @@ export const ksLures = () => [...lures.values()];
 export function testLure(p, loc) { const b = p.dimension.getBlock(loc); if (b?.typeId === "minecraft:lantern") { addLure(p, b); return true; } return false; }
 /** Test hook: release / recapture by bond id without a player. */
 export function testRelease(bond) { const rec = getRec(bond); if (!rec) return "no record"; const b = rec.where === "block" ? blockAt(rec) : undefined;
-  if (!b) return "not on a block"; const e = release(bond, rec, b.dimension, { x: rec.x + 0.5, y: rec.y + 1.2, z: rec.z + 0.5 }, "block"); setLantern(b, rec.var, false, b.permutation.getState("wilds:hanging")); return e ? `released ${e.id}` : "not contained"; }
-export function testRecapture(bond) { const rec = getRec(bond); const e = rec?.eid && world.getEntity(rec.eid); if (!e) return "sprite not loaded"; return recapture(bond, rec, e) ? "recaptured" : "failed"; }
+  if (!b) return "not on a block"; const hanging = b.permutation.getState("wilds:hanging"), lp = lanternPoint(rec.x, rec.y, rec.z, hanging);
+  const e = release(bond, rec, b.dimension, besideLantern(lp, 1, 0), "block"); setLantern(b, rec.var, false, hanging); return e ? `released ${e.id}` : "not contained"; }
+export function testRecapture(bond) { const rec = getRec(bond); const e = rec?.eid && world.getEntity(rec.eid); if (!e) return "sprite not loaded"; if (transit.has(e.id)) return "busy";
+  const b = rec.where === "block" ? blockAt(rec) : undefined, lp = b ? lanternPoint(rec.x, rec.y, rec.z, b.permutation.getState("wilds:hanging")) : undefined;
+  return recapture(bond, rec, e, lp) ? "recaptured" : "failed"; }
+/** Test hook: mode and clip state of a sprite. */
+export const ksMode = (e) => `${MODES[modeOf(e)]}${transit.has(e.id) ? ` (${transit.get(e.id)} clip)` : ""}`;

@@ -8,14 +8,11 @@ Serpentwreath = non-combat sky spectacle. Behaviour scripts: TheWilds_BP/scripts
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from bbmodel_convert import convert_layers
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RP, BP = f"{ROOT}/TheWilds_RP", f"{ROOT}/TheWilds_BP"
+from wilds_common import ROOT, RP, BP, write_json, merge_lang
 
 
 def write(base, rel, data, indent=2):
-    p = os.path.join(base, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w") as f: json.dump(data, f, indent=indent); f.write("\n")
+    write_json(os.path.join(base, rel), data, indent)
 
 
 # key: (scale, collision w, h, idle clip, move clip, hurt clip, death clip, spawn-egg colours, health, flying)
@@ -121,10 +118,8 @@ for key, b in BEINGS.items():
         "description": {"identifier": f"wilds:{key}", "is_spawnable": True, "is_summonable": True},
         "component_groups": groups, "events": events, "components": comps}})
 
-lp = f"{RP}/texts/en_US.lang"; lines = open(lp).read().splitlines(); keys = {l.split("=", 1)[0]: i for i, l in enumerate(lines) if "=" in l}
+lang = {}
 for key, name in (("oni_cairn", "Oni Cairn"), ("meadow_colossus", "Meadow Colossus"), ("serpentwreath", "Serpentwreath")):
-    for k, v in ((f"entity.wilds:{key}.name", name), (f"item.spawn_egg.entity.wilds:{key}.name", f"{name} Spawn Egg")):
-        if k in keys: lines[keys[k]] = f"{k}={v}"
-        else: lines.append(f"{k}={v}")
-open(lp, "w").write("\n".join(lines) + "\n")
+    lang[f"entity.wilds:{key}.name"] = name; lang[f"item.spawn_egg.entity.wilds:{key}.name"] = f"{name} Spawn Egg"
+merge_lang(lang)
 print("landmarks built:", ", ".join(BEINGS))

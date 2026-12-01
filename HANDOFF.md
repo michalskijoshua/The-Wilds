@@ -1,3 +1,6 @@
+> **History (24 Nov 2026, build 0.0.11).** For the current state read `CLAUDE.md`, `CHANGELOG.md` and
+> `AUDIT_TRACKER.md` (build 0.0.33), and the Phase II handoff on the Director's Drive.
+
 # The Wilds: handoff for planning (24 Nov 2026, build 0.0.11)
 
 ## Who and how

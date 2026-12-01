@@ -43,9 +43,19 @@
         "friendly_greeting": "animation.wilds_kindlesprite.friendly_greeting",
         "startled_retreat": "animation.wilds_kindlesprite.startled_retreat",
         "hurt": "animation.wilds_kindlesprite.hurt",
-        "death_lights_out": "animation.wilds_kindlesprite.death_lights_out"
+        "death_lights_out": "animation.wilds_kindlesprite.death_lights_out",
+        "enter_lantern": "animation.wilds_kindlesprite.enter_lantern",
+        "exit_lantern": "animation.wilds_kindlesprite.exit_lantern",
+        "follow_drift": "animation.wilds_kindlesprite.follow_drift",
+        "anchored_idle": "animation.wilds_kindlesprite.anchored_idle",
+        "ability_hearth_ward": "animation.wilds_kindlesprite.ability_hearth_ward",
+        "ability_autumn_harvest": "animation.wilds_kindlesprite.ability_autumn_harvest",
+        "ability_frost_chill": "animation.wilds_kindlesprite.ability_frost_chill",
+        "ability_verdant_mend": "animation.wilds_kindlesprite.ability_verdant_mend",
+        "ability_umbral_lure": "animation.wilds_kindlesprite.ability_umbral_lure"
       },
       "scripts": {
+        "scale": "(q.mark_variant == 3 && q.life_time < 0.15) ? 0.0 : 1.0",
         "animate": [
           "face_forward",
           "move",
