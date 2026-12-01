@@ -43,13 +43,15 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
   system.run(() => { if (t.isValid) { t.setDynamicProperty("wilds:fed_at", now()); lifeStats.fed++; } });
 });
 
-/** The real parents of a newborn: adults of its kind fed within LOVE ticks, closest first (at most 2). */
+/** The real parents of a newborn: the adults of its kind fed within LOVE ticks nearby, but only when that is exactly
+ *  two of them (TW33-28, 0.0.34): with three or more fed adults in a pen the script can't tell which pair bred, so it
+ *  names none (the engine's own breeding, look inheritance and cooldown stand; no guessed pair is rested). */
 export function parentsOf(baby) {
   const t = now();
-  return baby.dimension.getEntities({ type: baby.typeId, location: baby.location, maxDistance: 6 })
-    .filter((x) => x.id !== baby.id && !isBaby(x) && t - (x.getDynamicProperty("wilds:fed_at") ?? -1e9) <= LOVE)
-    .sort((a, b) => Math.hypot(a.location.x - baby.location.x, a.location.z - baby.location.z) - Math.hypot(b.location.x - baby.location.x, b.location.z - baby.location.z))
-    .slice(0, 2);
+  const fed = baby.dimension.getEntities({ type: baby.typeId, location: baby.location, maxDistance: 6 })
+    .filter((x) => x.id !== baby.id && !isBaby(x) && t - (x.getDynamicProperty("wilds:fed_at") ?? -1e9) <= LOVE);
+  if (fed.length !== 2) { if (fed.length > 2) lifeStats.ambiguous = (lifeStats.ambiguous ?? 0) + 1; return []; }
+  return fed;
 }
 /** Call when a baby appears from breeding. Returns its parents (maybe fewer than 2 if they can't be found). */
 export function born(baby) {

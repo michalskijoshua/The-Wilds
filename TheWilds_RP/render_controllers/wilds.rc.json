@@ -69,28 +69,6 @@
         }
       }
     },
-    "controller.render.wilds.landmark_marker": {
-      "arrays": {
-        "textures": {
-          "Array.kinds": [
-            "Texture.oni",
-            "Texture.colossus",
-            "Texture.serpent",
-            "Texture.storm",
-            "Texture.herd"
-          ]
-        }
-      },
-      "geometry": "Geometry.default",
-      "materials": [
-        {
-          "*": "Material.default"
-        }
-      ],
-      "textures": [
-        "Array.kinds[query.property('wilds:kind')]"
-      ]
-    },
     "controller.render.wilds.tuskbeast": {
       "geometry": "Array.geos[q.mark_variant * 2 + q.variant]",
       "materials": [
@@ -324,6 +302,328 @@
       "textures": [
         "Texture.emissive"
       ]
+    },
+    "controller.render.wilds_armour_glow": {
+      "geometry": "Geometry.glow",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.glow"
+      ]
+    },
+    "controller.render.wilds.carapex": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.original",
+            "Geometry.cloverwing",
+            "Geometry.duneglass",
+            "Geometry.sunband",
+            "Geometry.moonwing",
+            "Geometry.emberback",
+            "Geometry.mossback"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.original",
+            "Texture.cloverwing",
+            "Texture.duneglass",
+            "Texture.sunband",
+            "Texture.moonwing",
+            "Texture.emberback",
+            "Texture.mossback"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.gloom_moth": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.gloom_moth"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.gloom_moth"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.gloom_moth_layer": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.gloom_moth_l"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.gloom_moth_l"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.shelltortoise": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.original",
+            "Geometry.canopyback",
+            "Geometry.claycrest",
+            "Geometry.cragback",
+            "Geometry.duneback",
+            "Geometry.petalcap",
+            "Geometry.snowcap",
+            "Geometry.sporeback"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.original",
+            "Texture.canopyback",
+            "Texture.claycrest",
+            "Texture.cragback",
+            "Texture.duneback",
+            "Texture.petalcap",
+            "Texture.snowcap",
+            "Texture.sporeback"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.tumbletusk": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.original",
+            "Geometry.acaciathorn",
+            "Geometry.boglight",
+            "Geometry.cloverback",
+            "Geometry.frostglass",
+            "Geometry.lichenback",
+            "Geometry.patchsnout",
+            "Geometry.pinecone",
+            "Geometry.red_mesa",
+            "Geometry.snowdrift",
+            "Geometry.sporecap",
+            "Geometry.sunstripe"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.original",
+            "Texture.acaciathorn",
+            "Texture.boglight",
+            "Texture.cloverback",
+            "Texture.frostglass",
+            "Texture.lichenback",
+            "Texture.patchsnout",
+            "Texture.pinecone",
+            "Texture.red_mesa",
+            "Texture.snowdrift",
+            "Texture.sporecap",
+            "Texture.sunstripe"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.cliffjaw": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.original",
+            "Geometry.acaciacrest",
+            "Geometry.cinderback",
+            "Geometry.sandveil"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.original",
+            "Texture.acaciacrest",
+            "Texture.cinderback",
+            "Texture.sandveil"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.sprucewarden": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.sprucewarden",
+            "Geometry.armoured"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.sprucewarden",
+            "Texture.armoured"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.sprucewarden_layer": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.sprucewarden_l",
+            "Geometry.armoured_l"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.sprucewarden_l",
+            "Texture.armoured_l"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.timberhorn": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.timberhorn"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.timberhorn"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.vinecrawler": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.vinecrawler"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.vinecrawler"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.vinecrawler_broodling": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.broodling"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.broodling"
+          ]
+        }
+      }
     }
   }
 }

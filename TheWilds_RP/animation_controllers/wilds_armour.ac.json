@@ -1,0 +1,139 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds_armour.carapax_chestplate": {
+      "initial_state": "still",
+      "states": {
+        "still": {
+          "animations": [
+            "c_folded"
+          ],
+          "transitions": [
+            {
+              "air": "!q.is_on_ground && q.vertical_speed < -0.1"
+            }
+          ]
+        },
+        "air": {
+          "animations": [
+            "c_flutter"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "still": "q.is_on_ground"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wilds_armour.grave_sentinel_chestplate": {
+      "initial_state": "still",
+      "states": {
+        "still": {
+          "animations": [
+            "c_soulfire_idle"
+          ],
+          "transitions": [
+            {
+              "moving": "q.modified_move_speed > 0.3"
+            }
+          ]
+        },
+        "moving": {
+          "animations": [
+            "c_running",
+            "c_soulfire_idle"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "still": "q.modified_move_speed <= 0.3"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wilds_armour.grave_sentinel_helmet": {
+      "initial_state": "still",
+      "states": {
+        "still": {
+          "animations": [
+            "c_soulfire_idle"
+          ],
+          "transitions": [
+            {
+              "moving": "q.modified_move_speed > 0.3"
+            }
+          ]
+        },
+        "moving": {
+          "animations": [
+            "c_running",
+            "c_soulfire_idle"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "still": "q.modified_move_speed <= 0.3"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wilds_armour.sunforged_paladin_chestplate": {
+      "initial_state": "still",
+      "states": {
+        "still": {
+          "animations": [
+            "c_cape_idle"
+          ],
+          "transitions": [
+            {
+              "moving": "q.modified_move_speed > 0.3"
+            }
+          ]
+        },
+        "moving": {
+          "animations": [
+            "c_running",
+            "c_cape_idle"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "still": "q.modified_move_speed <= 0.3"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wilds_armour.thorn_druid_chestplate": {
+      "initial_state": "still",
+      "states": {
+        "still": {
+          "animations": [
+            "c_cape_idle"
+          ],
+          "transitions": [
+            {
+              "moving": "q.modified_move_speed > 0.3"
+            }
+          ]
+        },
+        "moving": {
+          "animations": [
+            "c_running",
+            "c_cape_idle"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "still": "q.modified_move_speed <= 0.3"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

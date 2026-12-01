@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:frost_lynx_snow_white_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:fur_snow_white"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:fur_snow_white"
+      }
+    ],
+    "result": {
+      "item": "wilds:frost_lynx_snow_white_helmet",
+      "count": 1
+    }
+  }
+}

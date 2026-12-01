@@ -1,0 +1,61 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:carapex",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "original": "textures/entity/carapex/original",
+        "cloverwing": "textures/entity/carapex/cloverwing",
+        "duneglass": "textures/entity/carapex/duneglass",
+        "sunband": "textures/entity/carapex/sunband",
+        "moonwing": "textures/entity/carapex/moonwing",
+        "emberback": "textures/entity/carapex/emberback",
+        "mossback": "textures/entity/carapex/mossback"
+      },
+      "geometry": {
+        "original": "geometry.wilds_carapex_original",
+        "cloverwing": "geometry.wilds_carapex_cloverwing",
+        "duneglass": "geometry.wilds_carapex_duneglass",
+        "sunband": "geometry.wilds_carapex_sunband",
+        "moonwing": "geometry.wilds_carapex_moonwing",
+        "emberback": "geometry.wilds_carapex_emberback",
+        "mossback": "geometry.wilds_carapex_mossback"
+      },
+      "animations": {
+        "original.idle": "animation.wilds_carapex.original.idle",
+        "original.walk": "animation.wilds_carapex.original.walk",
+        "original.run": "animation.wilds_carapex.original.scuttle",
+        "original.air_idle": "animation.wilds_carapex.original.fly",
+        "original.air_move": "animation.wilds_carapex.original.fly",
+        "original.hurt": "animation.wilds_carapex.original.hurt_ground",
+        "original.hurt_air": "animation.wilds_carapex.original.hurt_air",
+        "original.death": "animation.wilds_carapex.original.death_ground",
+        "original.death_air": "animation.wilds_carapex.original.death_air",
+        "original.takeoff": "animation.wilds_carapex.original.takeoff",
+        "original.land": "animation.wilds_carapex.original.land",
+        "original.warning": "animation.wilds_carapex.original.warning",
+        "original.attack": "animation.wilds_carapex.original.attack_ground",
+        "original.attack_air": "animation.wilds_carapex.original.attack_air",
+        "original.groom": "animation.wilds_carapex.original.groom",
+        "ctrl": "controller.animation.wilds.carapex"
+      },
+      "scripts": {
+        "scale": "0.3",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.carapex"
+      ],
+      "spawn_egg": {
+        "base_color": "#91a68a",
+        "overlay_color": "#8c96d3"
+      }
+    }
+  }
+}

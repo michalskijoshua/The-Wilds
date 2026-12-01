@@ -118,7 +118,7 @@ export function note(e) {
   if (!SPECIES.has(e.typeId) || !isTame(e)) return;
   const u = uidOf(e), old = STORE.get(u) ?? {}, l = e.location;
   const hp = Math.round(e.getComponent("minecraft:health")?.currentValue ?? 0);
-  const rec = { sp: e.typeId, variant: e.getComponent("minecraft:mark_variant")?.value ?? 0, name: e.nameTag || undefined, owner: ownerOf(e),
+  const rec = { sp: e.typeId, variant: (SPECIES.get(e.typeId).coat ?? ((x) => x.getComponent("minecraft:mark_variant")?.value ?? 0))(e),   // TW33-23 name: e.nameTag || undefined, owner: ownerOf(e),
     ownerName: e.getDynamicProperty("wilds:owner_name"), hp, down: isDown(e), mode: e.getDynamicProperty("wilds:mode") ?? "follow",
     home: e.getDynamicProperty("wilds:home") ? JSON.parse(e.getDynamicProperty("wilds:home")) : undefined,
     last: { dim: e.dimension.id, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }, id: e.id, recall: old.recall };
@@ -150,6 +150,9 @@ const lastRecall = new Map();  // uid -> tick finished
 let areasInUse = 0;
 const MAX_AREAS = 2;
 const setRecall = (u, q) => { const c = STORE.get(u); if (!c) return; if (q) c.recall = q; else delete c.recall; STORE.set(u, c); };
+// TW33-17 (0.0.34): a waiting recall remembers WHO called (the owner), not where they stood. When the companion loads,
+// it goes to its owner's current safe spot, in the owner's current dimension; while the owner is offline it keeps waiting.
+const queue = (u, caller) => { setRecall(u, { pid: caller?.id ?? STORE.get(u)?.owner, t: Date.now() }); compStats.queued++; };
 async function bringTo(u, dest, caller) {
   const c0 = STORE.get(u); if (!c0) return "unknown companion";
   if (caller && c0.owner !== caller.id) return "not yours";
@@ -160,7 +163,7 @@ async function bringTo(u, dest, caller) {
   try {
     let e = c0.id ? entityById(c0.id) : undefined;
     if (!e?.isValid) {                                                           // unloaded: load its last spot for a moment
-      if (areasInUse >= MAX_AREAS) { setRecall(u, { x: dest.x, y: dest.y, z: dest.z, dimId: dest.dimId ?? dest.dim.id }); compStats.queued++; return "it's far away; it will come as soon as its area loads"; }
+      if (areasInUse >= MAX_AREAS) { queue(u, caller); return "it's far away; it will come to you as soon as its area loads"; }
       const dim = world.getDimension(c0.last.dim), m = world.tickingAreaManager;
       const opts = { dimension: dim, from: { x: c0.last.x - 8, y: c0.last.y - 8, z: c0.last.z - 8 }, to: { x: c0.last.x + 8, y: c0.last.y + 8, z: c0.last.z + 8 } };
       try { if (!m.hasTickingArea(area) && m.hasCapacity(opts)) { areasInUse++; made = true; await m.createTickingArea(area, opts); } } catch (err) { dbg(`recall area: ${err}`); }
@@ -170,7 +173,7 @@ async function bringTo(u, dest, caller) {
         e = (c.id ? entityById(c.id) : undefined) ?? dim.getEntities({ type: c.sp, location: c.last, maxDistance: 24 }).find((x) => x.getDynamicProperty("wilds:uid") === u);
       }
     }
-    if (!e?.isValid) { setRecall(u, { x: dest.x, y: dest.y, z: dest.z, dimId: dest.dimId ?? dest.dim.id }); compStats.queued++; return "it couldn't be reached; it will come the next time its area loads"; }
+    if (!e?.isValid) { queue(u, caller); return "it couldn't be reached; it will come to you the next time its area loads"; }
     // final check right before acting (TW-71): still that owner's, caller still here
     const c = STORE.get(u); if (!c) return "unknown companion";
     if (caller && (c.owner !== caller.id || caller.isValid === false)) return "not yours";
@@ -207,8 +210,12 @@ system.runInterval(guard("companions", () => {
         note(e);
         if (!isDown(e) && e.isOnGround && !e.isInWater && safeAt(e.dimension, Math.floor(e.location.x), Math.floor(e.location.y), Math.floor(e.location.z)))   // last safe spot (void rescue)
           e.setDynamicProperty("wilds:safe", JSON.stringify({ dim: e.dimension.id, x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) }));
-        const u = e.getDynamicProperty("wilds:uid"), q = u && STORE.get(u)?.recall;
-        if (q) bringTo(u, { ...q, dim: world.getDimension(q.dimId) }).catch(() => {});
+        const u = e.getDynamicProperty("wilds:uid"), c = u && STORE.get(u), q = c?.recall;
+        if (q) {
+          const o = world.getAllPlayers().find((x) => x.id === (q.pid ?? c.owner));
+          if (o && o.id === c.owner) bringTo(u, { x: o.location.x, y: o.location.y, z: o.location.z, dim: o.dimension, dimId: o.dimension.id }, o)
+            .then((r) => { if (r === "recalled") o.sendMessage(`§a${c.name ?? SPECIES.get(c.sp)?.name ?? "Your companion"} found its way back to you.`); }).catch(() => {});
+        }
       } catch (err) { dbg(`companion ${e.id}: ${err}`); }                         // TW-54: one bad companion never stops the rest
     }
   }
@@ -245,9 +252,18 @@ world.afterEvents.playerInteractWithEntity.subscribe(guard("companion.named", (e
 const WHISTLE = "wilds:companion_whistle";
 const DIM_NAME = { "minecraft:overworld": "Overworld", "minecraft:nether": "Nether", "minecraft:the_end": "The End" };
 const ago = (t) => { const m = Math.round((Date.now() - (t ?? Date.now())) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
-const here = (c) => !!(c.id && entityById(c.id)?.isValid);
-const line = (c) => `${c.name ?? SPECIES.get(c.sp)?.name ?? c.sp}${c.gone ? " §4(gone)" : c.down ? " §c(knocked out)" : ""}§r\n§8` +
-  (c.gone ? `lost ${ago(c.gone)}` : `${c.hp} health, ${c.mode}, ${DIM_NAME[c.last.dim] ?? c.last.dim} ${c.last.x} ${c.last.y} ${c.last.z}, ${here(c) ? "nearby" : `seen ${ago(c.seen)}`}`);
+// TW33-24 (0.0.34): "nearby" only when it is loaded, in your dimension and within 32 blocks; "loaded, N blocks away"
+// or "in the Nether" when loaded elsewhere; otherwise when it was last seen.
+const whereIs = (c, p) => {
+  const e = c.id && entityById(c.id);
+  if (!e?.isValid) return `out of reach, seen ${ago(c.seen)}`;
+  if (p && e.dimension.id !== p.dimension.id) return `in the ${DIM_NAME[e.dimension.id] ?? e.dimension.id}`;
+  const d = p ? Math.round(Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z)) : 0;
+  return d <= 32 ? "nearby" : `${d} blocks away`;
+};
+const COAT_NAME = { "wilds:frost_lynx": ["Silver", "Snow White", "Copperwood"] };
+const line = (c, p) => `${c.name ?? SPECIES.get(c.sp)?.name ?? c.sp}${COAT_NAME[c.sp] ? ` (${COAT_NAME[c.sp][c.variant] ?? COAT_NAME[c.sp][0]})` : ""}${c.gone ? " §4(gone)" : c.down ? " §c(knocked out)" : ""}§r\n§8` +
+  (c.gone ? `lost ${ago(c.gone)}` : `${c.hp} health, ${c.mode}, ${DIM_NAME[c.last.dim] ?? c.last.dim} ${c.last.x} ${c.last.y} ${c.last.z}, ${whereIs(c, p)}${c.recall ? ", coming to you" : ""}`);
 // TW-84 (0.0.29): the Whistle is the whole standalone companion manager: every owned companion with name, species,
 // health, mode, last place and whether it is loaded. Tap one: Recall, or (only for a companion confirmed dead) Dismiss
 // its record. Unloaded is never gone: nothing is deleted or replaced because a lookup failed. Owner only.
@@ -255,12 +271,12 @@ async function whistleMenu(p) {
   const list = STORE.entries().filter(([, c]) => c.owner === p.id);
   if (!list.length) return p.sendMessage("§7You have no companions yet. Tame a Frost Lynx with raw meat.");
   const f = new ActionFormData().title("Companions").body("Tap one to call it or see more. A knocked-out one keeps its health when called.");
-  for (const [, c] of list) f.button(line(c));
+  for (const [, c] of list) f.button(line(c, p));
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined || !p.isValid) return;
   const [u] = list[res.selection], c = STORE.get(u);
   if (!c || c.owner !== p.id) return p.sendMessage("§eThat companion is no longer yours.");
-  const g = new ActionFormData().title(c.name ?? SPECIES.get(c.sp)?.name ?? "Companion").body(line(c).replace("\n", "\n\n"));
+  const g = new ActionFormData().title(c.name ?? SPECIES.get(c.sp)?.name ?? "Companion").body(line(c, p).replace("\n", "\n\n"));
   const acts = [];
   if (!c.gone) { g.button("§2Call it to me§r\n§8Safe ground next to you"); acts.push(async () => {
     p.sendMessage("§7Calling...");

@@ -1,8 +1,8 @@
 """Landmark creatures (0.0.31): converts Codex's Oni Cairn, Meadow Colossus and Serpentwreath models
 (assets/landmarks/*.bbmodel) and writes their client and behaviour files. The placeholder marker is retired.
 Usage: python3 tools/landmark_build.py
-Roles (Phase II master + QA handoff): Oni Cairn = rare solitary cherry-grove guardian (boss fight NOT designed yet:
-it can't be hurt for now); Meadow Colossus = peaceful moving giant (curls into a boulder when attacked);
+Roles (Phase II master + QA handoff): Oni Cairn = rare solitary cherry-grove guardian (0.0.34: the guardian trial,
+handoff Part II section 4: calm/trial/dormant states, skin_id 0/1/2; scripts/landmarks/oni.js); Meadow Colossus = peaceful moving giant (curls into a boulder when attacked);
 Serpentwreath = non-combat sky spectacle. Behaviour scripts: TheWilds_BP/scripts/landmarks/beings.js.
 """
 import json, os, sys
@@ -18,7 +18,7 @@ def write(base, rel, data, indent=2):
 # key: (scale, collision w, h, idle clip, move clip, hurt clip, death clip, spawn-egg colours, health, flying)
 BEINGS = {
     "oni_cairn": dict(scale=0.6, w=3.5, h=4.5, idle="orchard_idle", move="orchard_walk", hurt="hurt", death="death",
-                      egg=("#4a3f4f", "#e28fb0"), health=300, flying=False, bounds=(10, 8, 3)),
+                      egg=("#4a3f4f", "#e28fb0"), health=240, flying=False, bounds=(10, 8, 3)),
     "meadow_colossus": dict(scale=0.5, w=5, h=11, idle="idle", move="walk", hurt="hurt", death="death",
                             egg=("#6c8a4a", "#c9b27c"), health=400, flying=False, bounds=(24, 14, 6)),
     "serpentwreath": dict(scale=0.6, w=3, h=3, idle="flying", move="flying", hurt="taking_damage_in_air", death="dying_on_ground_impact",
@@ -66,14 +66,20 @@ for key, b in BEINGS.items():
     moving = "q.is_moving" if b["flying"] else "q.ground_speed > 0.2"
     # skin_id 1 = curled boulder (Colossus): boulder_idle; the script plays curl/uncurl.
     idle_anims = [b["idle"]] if key != "meadow_colossus" else [{"idle": "q.skin_id != 1"}, {"boulder_idle": "q.skin_id == 1"}]
+    move_anims, hurt_anims, death_anims = [b["move"]], [b["hurt"]], [b["death"]]
+    if key == "oni_cairn":                     # skin_id 1 = the trial (kanabo drawn): guard clips
+        idle_anims = [{"orchard_idle": "q.skin_id != 1"}, {"guard_idle": "q.skin_id == 1"}]
+        move_anims = [{"orchard_walk": "q.skin_id != 1"}, {"guard_walk": "q.skin_id == 1"}]
+        hurt_anims = [{"hurt": "q.skin_id != 1"}, {"hurt_armed": "q.skin_id == 1"}]
+        death_anims = [{"death": "q.skin_id != 1"}, {"death_armed": "q.skin_id == 1"}]
     write(RP, f"animation_controllers/{key}.ac.json", {"format_version": "1.10.0", "animation_controllers": {
         f"controller.animation.wilds.{key}.move": {"initial_state": "idle", "states": {
-            "idle": {"animations": idle_anims, "blend_transition": 0.3, "transitions": [{"dead": "!q.is_alive"}, {"move": f"{moving} && q.skin_id != 1"}]},
-            "move": {"animations": [b["move"]], "blend_transition": 0.3, "transitions": [{"dead": "!q.is_alive"}, {"idle": f"!({moving}) || q.skin_id == 1"}]},
-            "dead": {"animations": [b["death"]]}}},
+            "idle": {"animations": idle_anims, "blend_transition": 0.3, "transitions": [{"dead": "!q.is_alive"}, {"move": f"{moving} && (q.skin_id != 1 || {str(key != 'meadow_colossus').lower()})"}]},
+            "move": {"animations": move_anims, "blend_transition": 0.3, "transitions": [{"dead": "!q.is_alive"}, {"idle": f"!({moving}) || (q.skin_id == 1 && {str(key == 'meadow_colossus').lower()})"}]},
+            "dead": {"animations": death_anims}}},
         f"controller.animation.wilds.{key}.hurt": {"initial_state": "ok", "states": {
             "ok": {"transitions": [{"hurt": "q.hurt_time > 0 && q.is_alive"}]},
-            "hurt": {"animations": [b["hurt"] if key != "meadow_colossus" else {"hurt": "q.skin_id != 1"}] + ([{"hurt_curled": "q.skin_id == 1"}] if key == "meadow_colossus" else []),
+            "hurt": {"animations": (hurt_anims if key != "meadow_colossus" else [{"hurt": "q.skin_id != 1"}]) + ([{"hurt_curled": "q.skin_id == 1"}] if key == "meadow_colossus" else []),
                      "transitions": [{"ok": "q.all_animations_finished"}]}}}}})
 
     # ---- behaviour
@@ -92,18 +98,33 @@ for key, b in BEINGS.items():
     }
     groups, events = {}, {}
     if key == "oni_cairn":
-        comps.update({"minecraft:physics": {}, "minecraft:movement": {"value": 0.12}, "minecraft:movement.basic": {},
-                      "minecraft:navigation.walk": {"avoid_water": True}, "minecraft:jump.static": {},
-                      "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]},   # guardian: no fight designed yet
-                      "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.6, "xz_dist": 6, "interval": 400},
-                      "minecraft:home": {"restriction_radius": 10, "restriction_type": "random_movement"}, "minecraft:behavior.move_towards_home_restriction": {"priority": 5}})
+        # calm (0): paces under its trees, can't be hurt. trial (1): kanabo drawn, boss bar, the script fights. dormant (2):
+        # sheathed for good, can't be hurt, doesn't wander. Every group carries the whole movement and damage set.
+        comps.update({"minecraft:physics": {}, "minecraft:movement.basic": {}, "minecraft:navigation.walk": {"avoid_water": True}, "minecraft:jump.static": {}})
+        no_dmg = {"triggers": [{"cause": "all", "deals_damage": "no"}]}
+        groups = {
+            "wilds:calm": {"minecraft:skin_id": {"value": 0}, "minecraft:movement": {"value": 0.12}, "minecraft:damage_sensor": no_dmg,
+                           "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.6, "xz_dist": 6, "interval": 400},
+                           "minecraft:home": {"restriction_radius": 10, "restriction_type": "random_movement"}, "minecraft:behavior.move_towards_home_restriction": {"priority": 5}},
+            "wilds:trial": {"minecraft:skin_id": {"value": 1}, "minecraft:movement": {"value": 0.16},
+                            "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}, {"cause": "suffocation", "deals_damage": "no"}, {"cause": "drowning", "deals_damage": "no"}]},
+                            "minecraft:boss": {"name": "Oni Cairn", "should_darken_sky": False, "hud_range": 32}},
+            "wilds:dormant": {"minecraft:skin_id": {"value": 2}, "minecraft:movement": {"value": 0}, "minecraft:damage_sensor": no_dmg},
+        }
+        ALL = ["wilds:calm", "wilds:trial", "wilds:dormant"]
+        events = {"minecraft:entity_spawned": {"add": {"component_groups": ["wilds:calm"]}},
+                  **{f"wilds:{g.split(':')[1]}": {"remove": {"component_groups": [x for x in ALL if x != g]}, "add": {"component_groups": [g]}} for g in ALL}}
     elif key == "meadow_colossus":
         comps.update({"minecraft:physics": {}, "minecraft:movement": {"value": 0.1}, "minecraft:movement.basic": {},
                       "minecraft:navigation.walk": {"avoid_water": True}, "minecraft:jump.static": {},
                       "minecraft:variable_max_auto_step": {"base_value": 2.0, "controlled_value": 2.0, "jump_prevented_value": 1.1},
                       "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},
                       "minecraft:skin_id": {"value": 0}})
-        groups = {"wilds:walking": {"minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8, "xz_dist": 16, "interval": 200}, "minecraft:skin_id": {"value": 0}},
+        # 0.0.34: both groups carry movement, skin and damage sensor (removing a group strips its components outright;
+        # before, a Colossus that had curled once had no movement left)
+        comps.pop("minecraft:movement"); comps.pop("minecraft:damage_sensor"); comps.pop("minecraft:skin_id")
+        groups = {"wilds:walking": {"minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8, "xz_dist": 16, "interval": 200}, "minecraft:skin_id": {"value": 0},
+                                    "minecraft:movement": {"value": 0.1}, "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]}},
                   "wilds:curled": {"minecraft:movement": {"value": 0}, "minecraft:skin_id": {"value": 1},
                                    "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}
         events = {"minecraft:entity_spawned": {"add": {"component_groups": ["wilds:walking"]}},

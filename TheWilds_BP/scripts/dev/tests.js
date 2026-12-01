@@ -35,7 +35,10 @@ import { armourStats, fullSet } from "../armour.js";
 import { beingStats } from "../landmarks/beings.js";
 import { guidePages } from "../bestiary.js";
 import { animStats, testStomp, testCharge } from "../tusk/anim.js";
-import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock, ksMode } from "../kindlesprite.js";
+import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock, ksMode, testDrawHome, testRec, ksClaims, testItem } from "../kindlesprite.js";
+import { testOni } from "../landmarks/oni.js";
+import { wildStats, wildInfo as creatureInfo, wildEngage } from "../wildlife.js";
+import { fightStats, fightInfo } from "../core/fight.js";
 import { bloomVisit, looksAt, spawnBloomling, bloomStats, LOOKS as BLOOM_LOOKS } from "../bloomling.js";
 import { seedSpawner, spawnSeed, boneMeal, seedReport, summonZombie, snuff, villageCheck } from "../aether/life.js";
 
@@ -71,7 +74,16 @@ const TESTS = {
     l.triggerEvent("wilds:on_tame"); system.runTimeout(() => p.sendMessage(`tamed with no tamer known: owner ${l.getDynamicProperty("wilds:owner") ?? "none"}, unresolved ${l.getDynamicProperty("wilds:owner_unresolved")}, tameable left ${!!l.getComponent("minecraft:tameable")}`), 4); },
   ks_info: (p) => { for (const e of p.dimension.getEntities({ type: "wilds:kindlesprite", location: p.location, maxDistance: 32 })) p.sendMessage(ksInfo(e));
     const b = p.dimension.getBlock(p.location); p.sendMessage(`block ${b?.typeId} ${JSON.stringify(b?.permutation.getAllStates())} bond ${bondAtBlock(p.dimension.id, p.location)}`); p.sendMessage(`lures ${JSON.stringify(ksLures())} ${JSON.stringify(ksStats)}`); },
-  ks_lure: (p) => p.sendMessage(`lure ${testLure(p, p.location)}`),
+  ks_lure: (p, [keep]) => p.sendMessage(`lure ${testLure(p, p.location, keep === "keep")}`),
+  cr: (p, [type, look]) => { const e = p.dimension.spawnEntity(`wilds:${type}`, p.location, look ? { spawnEvent: `wilds:spawn_${look}` } : undefined); p.sendMessage(`spawned ${e.id}`); },
+  cr_info: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 24, families: ["wilds"] })) p.sendMessage(`${creatureInfo(e)} hp ${e.getComponent("minecraft:health")?.currentValue} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} fight ${fightInfo(e)}`); p.sendMessage(`wild ${JSON.stringify(wildStats)} fight ${JSON.stringify(fightStats)} armour ${JSON.stringify(armourStats)}`); },
+  oni: (p, [what]) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!e) return p.sendMessage("no oni");
+    const who = what === "start" || what === "join" ? { id: `stand_${Math.floor(Math.random() * 1e6)}`, name: "stand-in", sendMessage: () => {} } : p; p.sendMessage(testOni(e, who, what)); },
+  colossus: (p) => { for (const c of p.dimension.getEntities({ type: "wilds:meadow_colossus", location: p.location, maxDistance: 48 })) p.sendMessage(`colossus curl_until ${c.getDynamicProperty("wilds:curl_until")} skin ${c.getComponent("minecraft:skin_id")?.value} move ${c.getComponent("minecraft:movement")?.currentValue} aggressor ${c.getDynamicProperty("wilds:aggressor")} ${JSON.stringify(beingStats)}`); },
+  cr_fight: (p, [type]) => { const e = p.dimension.getEntities({ type: `wilds:${type}`, location: p.location, maxDistance: 24, closest: 1 })[0]; const m = p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: 24 }).find((x) => !x.typeId.startsWith("wilds:")); p.sendMessage(`engage ${e?.id} -> ${m?.typeId}: ${e && m ? wildEngage(e, m) : "nothing"}`); },
+  ks_home: (p, [bond]) => p.sendMessage(testDrawHome(bond)),
+  ks_rec: (p, [bond]) => p.sendMessage(`rec ${JSON.stringify(testRec(bond))} claims ${JSON.stringify(ksClaims())} stats ${JSON.stringify(ksStats)}`),
+  ks_drop: (p, [bond]) => { const it = testItem(bond); if (!it) return p.sendMessage("no record"); p.dimension.spawnItem(it, p.location); p.sendMessage(`dropped lantern item for ${bond}: bond property ${it.getDynamicProperty("wilds:bond")} lore ${JSON.stringify(it.getLore())}`); },
   ks_wild: (p, [v]) => { const e = p.dimension.spawnEntity("wilds:kindlesprite", p.location, { spawnEvent: "wilds:test_keep" }); if (v) e.triggerEvent(`wilds:var_${v}`); p.sendMessage(`wild sprite ${e.id}`); },
   ks_find: (p, [id]) => { const e = world.getEntity(id); p.sendMessage(e ? `${e.typeId} valid ${e.isValid} at ${e.location.x.toFixed(2)},${e.location.y.toFixed(2)},${e.location.z.toFixed(2)} ${e.dimension.id}` : "not found"); },
   ks_mode: (p) => { for (const e of p.dimension.getEntities({ type: "wilds:kindlesprite", location: p.location, maxDistance: 32 })) p.sendMessage(`sprite ${e.id} ${e.location.x.toFixed(2)},${e.location.y.toFixed(2)},${e.location.z.toFixed(2)} mode ${ksMode(e)} speed ${e.getComponent("minecraft:movement")?.currentValue} bonded ${!!e.getDynamicProperty("wilds:bond")}`); },

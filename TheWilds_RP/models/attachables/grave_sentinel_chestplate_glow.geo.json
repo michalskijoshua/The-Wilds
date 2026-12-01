@@ -1,0 +1,717 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.wilds.grave_sentinel_chestplate_layer1",
+        "texture_width": 512,
+        "texture_height": 512,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3.5,
+        "visible_bounds_offset": [
+          0,
+          1.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "name": "wilds_torso",
+          "pivot": [
+            0.0,
+            10.8,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "body"
+        },
+        {
+          "name": "wilds_ribcage",
+          "pivot": [
+            0.0,
+            15.3,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "wilds_torso"
+        },
+        {
+          "name": "wilds_tattered_cape",
+          "pivot": [
+            0.0,
+            21.33,
+            2.16
+          ],
+          "cubes": [],
+          "parent": "wilds_torso"
+        },
+        {
+          "name": "wilds_cape_upper",
+          "pivot": [
+            0.0,
+            20.921993,
+            2.611244
+          ],
+          "cubes": [],
+          "parent": "wilds_tattered_cape"
+        },
+        {
+          "name": "wilds_cape_middle",
+          "pivot": [
+            0.0,
+            16.138649,
+            3.171286
+          ],
+          "cubes": [],
+          "parent": "wilds_cape_upper"
+        },
+        {
+          "name": "wilds_cape_lower",
+          "pivot": [
+            0.0,
+            10.671336,
+            3.670603
+          ],
+          "cubes": [],
+          "parent": "wilds_cape_middle"
+        },
+        {
+          "name": "wilds_left_cape_fringe",
+          "pivot": [
+            3.69,
+            5.788055,
+            4.131768
+          ],
+          "cubes": [],
+          "parent": "wilds_cape_lower"
+        },
+        {
+          "name": "wilds_center_cape_fringe",
+          "pivot": [
+            0.0,
+            5.788055,
+            4.131768
+          ],
+          "cubes": [],
+          "parent": "wilds_cape_lower"
+        },
+        {
+          "name": "wilds_right_cape_fringe",
+          "pivot": [
+            -3.69,
+            5.788055,
+            4.131768
+          ],
+          "cubes": [],
+          "parent": "wilds_cape_lower"
+        },
+        {
+          "name": "wilds_left_pauldron",
+          "pivot": [
+            4.905,
+            20.7,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "wilds_torso"
+        },
+        {
+          "name": "wilds_left_arm",
+          "pivot": [
+            5.85,
+            20.385,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "wilds_left_pauldron"
+        },
+        {
+          "name": "wilds_left_gauntlet",
+          "pivot": [
+            6.3,
+            15.03,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "wilds_left_arm"
+        },
+        {
+          "name": "wilds_left_soulfire",
+          "pivot": [
+            7.335,
+            21.465,
+            -0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.8275,
+                21.438,
+                -0.05625
+              ],
+              "size": [
+                3.0149999999999997,
+                4.859999999999999,
+                0.1125
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    115,
+                    144
+                  ],
+                  "uv_size": [
+                    14,
+                    22
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    113,
+                    144
+                  ],
+                  "uv_size": [
+                    -14,
+                    22
+                  ]
+                }
+              },
+              "pivot": [
+                7.335,
+                23.868,
+                -0.0
+              ],
+              "rotation": [
+                0,
+                11,
+                0
+              ]
+            },
+            {
+              "origin": [
+                5.8275,
+                21.438,
+                -0.05625
+              ],
+              "size": [
+                3.0149999999999997,
+                4.859999999999999,
+                0.1125
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    147,
+                    144
+                  ],
+                  "uv_size": [
+                    14,
+                    22
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    145,
+                    144
+                  ],
+                  "uv_size": [
+                    -14,
+                    22
+                  ]
+                }
+              },
+              "pivot": [
+                7.335,
+                23.868,
+                -0.0
+              ],
+              "rotation": [
+                0,
+                -79,
+                0
+              ]
+            }
+          ],
+          "parent": "wilds_left_pauldron"
+        },
+        {
+          "name": "wilds_left_soulfire_heart",
+          "pivot": [
+            7.335,
+            21.69,
+            -0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.795,
+                21.69,
+                -0.4905
+              ],
+              "size": [
+                1.08,
+                2.0519999999999996,
+                0.981
+              ],
+              "uv": {
+                "down": {
+                  "uv": [
+                    212,
+                    295
+                  ],
+                  "uv_size": [
+                    -5,
+                    -5
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    8,
+                    240
+                  ],
+                  "uv_size": [
+                    5,
+                    10
+                  ]
+                },
+                "north": {
+                  "uv": [
+                    1,
+                    240
+                  ],
+                  "uv_size": [
+                    5,
+                    10
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    498,
+                    225
+                  ],
+                  "uv_size": [
+                    -5,
+                    10
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    205,
+                    295
+                  ],
+                  "uv_size": [
+                    -5,
+                    -5
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    505,
+                    225
+                  ],
+                  "uv_size": [
+                    -5,
+                    10
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "wilds_left_soulfire"
+        },
+        {
+          "name": "wilds_left_ember",
+          "pivot": [
+            7.425,
+            26.415,
+            0.072
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7.2315,
+                26.1675,
+                -0.1035
+              ],
+              "size": [
+                0.38700000000000045,
+                0.495000000000001,
+                0.351
+              ],
+              "uv": {
+                "down": {
+                  "uv": [
+                    505,
+                    305
+                  ],
+                  "uv_size": [
+                    -2,
+                    -2
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    285,
+                    303
+                  ],
+                  "uv_size": [
+                    2,
+                    3
+                  ]
+                },
+                "north": {
+                  "uv": [
+                    281,
+                    303
+                  ],
+                  "uv_size": [
+                    2,
+                    3
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    275,
+                    303
+                  ],
+                  "uv_size": [
+                    -2,
+                    3
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    501,
+                    305
+                  ],
+                  "uv_size": [
+                    -2,
+                    -2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    279,
+                    303
+                  ],
+                  "uv_size": [
+                    -2,
+                    3
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "wilds_left_pauldron"
+        },
+        {
+          "name": "wilds_right_pauldron",
+          "pivot": [
+            -4.905,
+            20.7,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "wilds_torso"
+        },
+        {
+          "name": "wilds_right_arm",
+          "pivot": [
+            -5.85,
+            20.385,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "wilds_right_pauldron"
+        },
+        {
+          "name": "wilds_right_gauntlet",
+          "pivot": [
+            -6.3,
+            15.03,
+            -0.0
+          ],
+          "cubes": [],
+          "parent": "wilds_right_arm"
+        },
+        {
+          "name": "wilds_right_soulfire",
+          "pivot": [
+            -7.335,
+            21.465,
+            -0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.8425,
+                21.438,
+                -0.05625
+              ],
+              "size": [
+                3.0149999999999997,
+                4.859999999999999,
+                0.1125
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    179,
+                    144
+                  ],
+                  "uv_size": [
+                    14,
+                    22
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    177,
+                    144
+                  ],
+                  "uv_size": [
+                    -14,
+                    22
+                  ]
+                }
+              },
+              "pivot": [
+                -7.335,
+                23.868,
+                -0.0
+              ],
+              "rotation": [
+                0,
+                -11,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8.8425,
+                21.438,
+                -0.05625
+              ],
+              "size": [
+                3.0149999999999997,
+                4.859999999999999,
+                0.1125
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    211,
+                    144
+                  ],
+                  "uv_size": [
+                    14,
+                    22
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    209,
+                    144
+                  ],
+                  "uv_size": [
+                    -14,
+                    22
+                  ]
+                }
+              },
+              "pivot": [
+                -7.335,
+                23.868,
+                -0.0
+              ],
+              "rotation": [
+                0,
+                79,
+                0
+              ]
+            }
+          ],
+          "parent": "wilds_right_pauldron"
+        },
+        {
+          "name": "wilds_right_soulfire_heart",
+          "pivot": [
+            -7.335,
+            21.69,
+            -0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7.875,
+                21.69,
+                -0.4905
+              ],
+              "size": [
+                1.08,
+                2.0519999999999996,
+                0.981
+              ],
+              "uv": {
+                "down": {
+                  "uv": [
+                    240,
+                    295
+                  ],
+                  "uv_size": [
+                    -5,
+                    -5
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    36,
+                    240
+                  ],
+                  "uv_size": [
+                    5,
+                    10
+                  ]
+                },
+                "north": {
+                  "uv": [
+                    29,
+                    240
+                  ],
+                  "uv_size": [
+                    5,
+                    10
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    20,
+                    240
+                  ],
+                  "uv_size": [
+                    -5,
+                    10
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    233,
+                    295
+                  ],
+                  "uv_size": [
+                    -5,
+                    -5
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    27,
+                    240
+                  ],
+                  "uv_size": [
+                    -5,
+                    10
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "wilds_right_soulfire"
+        },
+        {
+          "name": "wilds_right_ember",
+          "pivot": [
+            -7.425,
+            26.415,
+            0.072
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7.6185,
+                26.1675,
+                -0.1035
+              ],
+              "size": [
+                0.38700000000000045,
+                0.495000000000001,
+                0.351
+              ],
+              "uv": {
+                "down": {
+                  "uv": [
+                    3,
+                    310
+                  ],
+                  "uv_size": [
+                    -2,
+                    -2
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    301,
+                    303
+                  ],
+                  "uv_size": [
+                    2,
+                    3
+                  ]
+                },
+                "north": {
+                  "uv": [
+                    297,
+                    303
+                  ],
+                  "uv_size": [
+                    2,
+                    3
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    291,
+                    303
+                  ],
+                  "uv_size": [
+                    -2,
+                    3
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    509,
+                    305
+                  ],
+                  "uv_size": [
+                    -2,
+                    -2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    295,
+                    303
+                  ],
+                  "uv_size": [
+                    -2,
+                    3
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "wilds_right_pauldron"
+        }
+      ]
+    }
+  ]
+}

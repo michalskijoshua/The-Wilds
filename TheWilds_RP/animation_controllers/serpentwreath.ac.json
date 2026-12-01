@@ -14,7 +14,7 @@
               "dead": "!q.is_alive"
             },
             {
-              "move": "q.is_moving && q.skin_id != 1"
+              "move": "q.is_moving && (q.skin_id != 1 || true)"
             }
           ]
         },
@@ -28,7 +28,7 @@
               "dead": "!q.is_alive"
             },
             {
-              "idle": "!(q.is_moving) || q.skin_id == 1"
+              "idle": "!(q.is_moving) || (q.skin_id == 1 && false)"
             }
           ]
         },

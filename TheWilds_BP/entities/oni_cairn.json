@@ -6,8 +6,130 @@
       "is_spawnable": true,
       "is_summonable": true
     },
-    "component_groups": {},
-    "events": {},
+    "component_groups": {
+      "wilds:calm": {
+        "minecraft:skin_id": {
+          "value": 0
+        },
+        "minecraft:movement": {
+          "value": 0.12
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "all",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.6,
+          "xz_dist": 6,
+          "interval": 400
+        },
+        "minecraft:home": {
+          "restriction_radius": 10,
+          "restriction_type": "random_movement"
+        },
+        "minecraft:behavior.move_towards_home_restriction": {
+          "priority": 5
+        }
+      },
+      "wilds:trial": {
+        "minecraft:skin_id": {
+          "value": 1
+        },
+        "minecraft:movement": {
+          "value": 0.16
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "suffocation",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "drowning",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:boss": {
+          "name": "Oni Cairn",
+          "should_darken_sky": false,
+          "hud_range": 32
+        }
+      },
+      "wilds:dormant": {
+        "minecraft:skin_id": {
+          "value": 2
+        },
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "all",
+              "deals_damage": "no"
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "wilds:calm"
+          ]
+        }
+      },
+      "wilds:calm": {
+        "remove": {
+          "component_groups": [
+            "wilds:trial",
+            "wilds:dormant"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:calm"
+          ]
+        }
+      },
+      "wilds:trial": {
+        "remove": {
+          "component_groups": [
+            "wilds:calm",
+            "wilds:dormant"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:trial"
+          ]
+        }
+      },
+      "wilds:dormant": {
+        "remove": {
+          "component_groups": [
+            "wilds:calm",
+            "wilds:trial"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:dormant"
+          ]
+        }
+      }
+    },
     "components": {
       "minecraft:type_family": {
         "family": [
@@ -18,8 +140,8 @@
         ]
       },
       "minecraft:health": {
-        "value": 300,
-        "max": 300
+        "value": 240,
+        "max": 240
       },
       "minecraft:scale": {
         "value": 0.6
@@ -52,35 +174,11 @@
         "probability": 0.02
       },
       "minecraft:physics": {},
-      "minecraft:movement": {
-        "value": 0.12
-      },
       "minecraft:movement.basic": {},
       "minecraft:navigation.walk": {
         "avoid_water": true
       },
-      "minecraft:jump.static": {},
-      "minecraft:damage_sensor": {
-        "triggers": [
-          {
-            "cause": "all",
-            "deals_damage": "no"
-          }
-        ]
-      },
-      "minecraft:behavior.random_stroll": {
-        "priority": 6,
-        "speed_multiplier": 0.6,
-        "xz_dist": 6,
-        "interval": 400
-      },
-      "minecraft:home": {
-        "restriction_radius": 10,
-        "restriction_type": "random_movement"
-      },
-      "minecraft:behavior.move_towards_home_restriction": {
-        "priority": 5
-      }
+      "minecraft:jump.static": {}
     }
   }
 }

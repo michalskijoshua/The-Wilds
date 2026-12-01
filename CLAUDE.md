@@ -1,6 +1,6 @@
 # The Wilds: rules of the house
 
-A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.33**.
+A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.34**.
 Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works alone; Guilds+ is detected at runtime.
 
 ## Who's who
@@ -26,14 +26,20 @@ Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works al
 
 ## Build and test
 ```bash
-python3 tools/kindlesprite_build.py      # (and lynx_build, armour_build, landmark_build, egg_build ...)
-python3 tools/set_version.py 0.0.33      # bump for every build handed to the Director
+python3 tools/kindlesprite_build.py      # (and lynx_build, armour_build, landmark_build, egg_build, wildlife_build ...)
+python3 tools/set_version.py 0.0.34      # bump for every build handed to the Director
 bash tools/package.sh                    # dist/TheWilds_v<ver>.mcaddon
 bash tools/tests/run.sh                  # unit tests
 python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE=1 python3 tools/combine.py
 ```
 - Every build tool is idempotent: running it twice must change nothing (they share `tools/wilds_common.py`).
-- Generated files: edit the tool, not its output (`kindlesprite`, `frost_lynx`, landmarks, armour, eggs, Tuskbeast looks).
+- Generated files: edit the tool, not its output (`kindlesprite`, `frost_lynx`, landmarks, armour, eggs, Tuskbeast looks,
+  every Phase II creature: `tools/wildlife_build.py` writes their entities, spawn rules, looks and `scripts/wildlife_data.js`).
+- Codex's models face +Z; the tools turn them to Bedrock's -Z (`tools/armour_models.flipped`). Whole-body armour models are
+  split into the four pieces by `tools/armour_models.py` (an assignment table per set in `tools/armour_build.py`).
+- Fights go through `scripts/core/fight.js` (warning, one hit per attack, cooldowns, leash); new creatures register there.
+- Decisions the Director delegated (1 Dec 2026) are logged in `docs/DECISIONS_v<ver>.md`; designs from scratch
+  (unapproved armour builds, candidate weapons) need the Director before they are enabled.
 - Server: `bash tools/bds_install.sh -s <bds> -g <GuildsPlus>/build -f`, `bash tools/bds_run.sh <bds> 3000` (background),
   `bash tools/bds_send.sh <bds> <wait> "<command>" ...`. Test hooks: `scripts/dev/tests.js` (its header has the tips:
   the world is not flat, test on a platform at y 100; wild sprites need `ks_wild`; Guilds+ guards must be hired

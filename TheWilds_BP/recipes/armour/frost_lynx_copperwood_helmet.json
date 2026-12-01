@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:frost_lynx_copperwood_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:fur_copperwood"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:fur_copperwood"
+      }
+    ],
+    "result": {
+      "item": "wilds:frost_lynx_copperwood_helmet",
+      "count": 1
+    }
+  }
+}

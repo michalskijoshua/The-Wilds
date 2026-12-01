@@ -93,11 +93,15 @@ world.afterEvents.entityDie.subscribe(guard("seed.die", (e) => {
 }), { entityTypes: [SEED] });
 
 // ---- Withered: torches, zombies, purple specks
+// TW33-33 (0.0.34, Claude's call): one shared list of the torches a Withered seed is drawn to and snuffs: the ordinary
+// torch, the soul torch and the copper torches. Redstone torches (circuits, doors, farms) and other add-ons' items are
+// left alone.
+const LIGHT_TORCH = /^minecraft:(torch|soul_torch|copper_torch|exposed_copper_torch|weathered_copper_torch|oxidized_copper_torch|waxed_copper_torch|waxed_exposed_copper_torch|waxed_weathered_copper_torch|waxed_oxidized_copper_torch)$/;
 const holdsTorch = (p) => {
   const eq = p.getComponent("minecraft:equippable");
-  return ["Mainhand", "Offhand"].some((slot) => { try { return /torch$/.test(eq?.getEquipment(slot)?.typeId ?? ""); } catch { return false; } });
+  return ["Mainhand", "Offhand"].some((slot) => { try { return LIGHT_TORCH.test(eq?.getEquipment(slot)?.typeId ?? ""); } catch { return false; } });
 };
-const isPlacedTorch = (b) => /torch$/.test(b?.typeId ?? "");            // torch, soul_torch, redstone_torch, copper_torch...
+const isPlacedTorch = (b) => LIGHT_TORCH.test(b?.typeId ?? "");
 // TW-22 (0.0.19): each run of summons ("a Withered spell") has its own id, stamped on its zombies. When the seed dies,
 // is caged or is healed, that id goes on a world list of ended spells; a zombie of an ended spell vanishes when it is
 // next loaded. A zombie whose seed is merely unloaded is left alone. Records: [{ id, t }] (t = when it was summoned).

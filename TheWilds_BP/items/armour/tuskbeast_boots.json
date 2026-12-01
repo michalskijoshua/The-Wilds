@@ -39,7 +39,8 @@
         "tags": [
           "minecraft:is_armor",
           "wilds:armour",
-          "wilds:armour_tuskbeast"
+          "wilds:armour_tuskbeast",
+          "wilds:armour_family_tuskbeast"
         ]
       }
     }

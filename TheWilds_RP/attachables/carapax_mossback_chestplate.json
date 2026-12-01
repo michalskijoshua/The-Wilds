@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "wilds:carapax_mossback_chestplate",
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted"
+      },
+      "textures": {
+        "default": "textures/models/armour/carapax_mossback",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.wilds.carapax_chestplate"
+      },
+      "scripts": {
+        "parent_setup": "variable.chest_layer_visible = 0.0;",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ],
+      "animations": {
+        "c_folded": "animation.wilds_armour.carapax.chestplate.folded",
+        "c_deploy": "animation.wilds_armour.carapax.chestplate.deploy",
+        "c_flutter": "animation.wilds_armour.carapax.chestplate.flutter",
+        "c_stow": "animation.wilds_armour.carapax.chestplate.stow",
+        "c_fall_preview": "animation.wilds_armour.carapax.chestplate.fall_preview",
+        "ctrl": "controller.animation.wilds_armour.carapax_chestplate"
+      }
+    }
+  }
+}

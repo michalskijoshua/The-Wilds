@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:carapax_cloverwing_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M M",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:carapex_scute_cloverwing"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:carapex_scute_cloverwing"
+      }
+    ],
+    "result": {
+      "item": "wilds:carapax_cloverwing_boots",
+      "count": 1
+    }
+  }
+}

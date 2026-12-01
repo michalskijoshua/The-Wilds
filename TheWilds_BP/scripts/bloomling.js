@@ -82,7 +82,8 @@ export const bloomStats = { groups: 0, spawned: 0, babies: 0, ate: 0 };
 /** One spawn try around a visitor (a player, or a stand-in in server tests). Returns what happened. */
 export function bloomVisit(p, force = false) {
   const dim = p.dimension; if (dim.id !== "minecraft:overworld") return "not overworld";
-  if (dim.getEntities({ type: BL, location: p.location, maxDistance: SPAWN.capRange }).length >= SPAWN.cap) return "enough here";
+  const here0 = dim.getEntities({ type: BL, location: p.location, maxDistance: SPAWN.capRange }).length;
+  if (here0 >= SPAWN.cap) return "enough here";
   if (!force && Math.random() > SPAWN.odds) return "not this time";
   for (let i = 0; i < 6; i++) {
     const a = Math.random() * Math.PI * 2, r = SPAWN.minR + Math.random() * (SPAWN.maxR - SPAWN.minR);
@@ -90,7 +91,8 @@ export function bloomVisit(p, force = false) {
     if (y === undefined) continue;
     const spot = { x, y, z }, here = looksAt(dim, spot);
     if (!here.looks.length) continue;
-    const look = here.looks[Math.floor(Math.random() * here.looks.length)], n = SPAWN.group[0] + Math.floor(Math.random() * (SPAWN.group[1] - SPAWN.group[0] + 1));
+    const look = here.looks[Math.floor(Math.random() * here.looks.length)];
+    const n = Math.min(SPAWN.cap - here0, SPAWN.group[0] + Math.floor(Math.random() * (SPAWN.group[1] - SPAWN.group[0] + 1)));   // TW33-10: never past the cap
     // TW-36: every member gets its own checked spot (ground, open air, still allowed for this look); skip if none
     let made = 0;
     for (let k = 0; k < n; k++) {
@@ -116,14 +118,12 @@ world.afterEvents.entitySpawn.subscribe(guard("bloom.new", (e) => {
   system.runTimeout(guard("bloom.new2", () => {
     if (!b.isValid || b.getDynamicProperty("wilds:look") !== undefined) return;
     if (isBaby(b)) {
-      // TW-67 (0.0.29): native inheritance first. The breedable's mutation_factor (0) makes the game pass a parent's
-      // look (mark_variant) to the baby itself. The fed-pair tracking (TW-37) is only a check: if the native look is
-      // one of the tracked parents' looks, or no parents were tracked, the native look stands; otherwise (the engine
-      // didn't pass it) the baby takes a tracked parent's look.
+      // TW-67 (0.0.29), TW33-28 (0.0.34): the engine's own inheritance decides. The breedable's mutation_factor (0)
+      // passes a parent's look (mark_variant) to the baby; the script never replaces it with a guess. born() only
+      // records the parents (and rests them) when exactly two fed adults were there.
       const nativeLook = b.getComponent("minecraft:mark_variant")?.value ?? 0;
-      const parents = born(b), looks = parents.map((x) => x.getComponent("minecraft:mark_variant")?.value ?? 0);
-      const i = !looks.length || looks.includes(nativeLook) ? nativeLook : looks[Math.floor(Math.random() * looks.length)];
-      bloomStats[!looks.length || looks.includes(nativeLook) ? "nativeLook" : "trackedLook"] = (bloomStats[!looks.length || looks.includes(nativeLook) ? "nativeLook" : "trackedLook"] ?? 0) + 1;
+      const parents = born(b), i = nativeLook;
+      bloomStats.nativeLook = (bloomStats.nativeLook ?? 0) + 1;
       b.triggerEvent(`wilds:look_${i}`); b.setDynamicProperty("wilds:look", i); bloomStats.babies++;
       dbg(`a ${LOOKS[i]} Bloomling was born (parents: ${parents.map((x) => LOOKS[x.getComponent("minecraft:mark_variant")?.value ?? 0]).join(" + ") || "not found"})`);
     } else {

@@ -1,0 +1,126 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds.gloom_moth": {
+      "initial_state": "air",
+      "states": {
+        "air": {
+          "animations": [
+            {
+              "gloom_moth.air_idle": "q.variant == 0"
+            }
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead_air": "!q.is_alive"
+            },
+            {
+              "hurt_air": "q.hurt_time > 0"
+            },
+            {
+              "mode1_in": "q.mark_variant == 1"
+            },
+            {
+              "air_move": "q.modified_move_speed > 0.08"
+            }
+          ]
+        },
+        "air_move": {
+          "animations": [
+            {
+              "gloom_moth.air_move": "q.variant == 0"
+            }
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead_air": "!q.is_alive"
+            },
+            {
+              "hurt_air": "q.hurt_time > 0"
+            },
+            {
+              "mode1_in": "q.mark_variant == 1"
+            },
+            {
+              "air": "q.modified_move_speed <= 0.08"
+            }
+          ]
+        },
+        "hurt_air": {
+          "animations": [
+            {
+              "gloom_moth.hurt_air": "q.variant == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "dead_air": "!q.is_alive"
+            },
+            {
+              "air": "q.all_animations_finished || q.hurt_time <= 0"
+            }
+          ]
+        },
+        "dead_air": {
+          "animations": [
+            {
+              "gloom_moth.death_air": "q.variant == 0"
+            }
+          ]
+        },
+        "mode1_in": {
+          "animations": [
+            {
+              "gloom_moth.perch_in": "q.variant == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "mode1": "q.all_animations_finished"
+            },
+            {
+              "mode1_out": "q.mark_variant != 1"
+            }
+          ]
+        },
+        "mode1": {
+          "animations": [
+            {
+              "gloom_moth.perched": "q.variant == 0"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead_mode": "!q.is_alive"
+            },
+            {
+              "mode1_out": "q.mark_variant != 1"
+            }
+          ]
+        },
+        "mode1_out": {
+          "animations": [
+            {
+              "gloom_moth.lift": "q.variant == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "air": "q.all_animations_finished"
+            }
+          ]
+        },
+        "dead_mode": {
+          "animations": [
+            {
+              "gloom_moth.death_air": "q.variant == 0"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:shelltortoise",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "original": "textures/entity/shelltortoise/original",
+        "canopyback": "textures/entity/shelltortoise/canopyback",
+        "claycrest": "textures/entity/shelltortoise/claycrest",
+        "cragback": "textures/entity/shelltortoise/cragback",
+        "duneback": "textures/entity/shelltortoise/duneback",
+        "petalcap": "textures/entity/shelltortoise/petalcap",
+        "snowcap": "textures/entity/shelltortoise/snowcap",
+        "sporeback": "textures/entity/shelltortoise/sporeback"
+      },
+      "geometry": {
+        "original": "geometry.wilds_shelltortoise_original",
+        "canopyback": "geometry.wilds_shelltortoise_canopyback",
+        "claycrest": "geometry.wilds_shelltortoise_claycrest",
+        "cragback": "geometry.wilds_shelltortoise_cragback",
+        "duneback": "geometry.wilds_shelltortoise_duneback",
+        "petalcap": "geometry.wilds_shelltortoise_petalcap",
+        "snowcap": "geometry.wilds_shelltortoise_snowcap",
+        "sporeback": "geometry.wilds_shelltortoise_sporeback"
+      },
+      "animations": {
+        "canopyback.idle": "animation.wilds_shelltortoise.canopyback.idle",
+        "canopyback.walk": "animation.wilds_shelltortoise.canopyback.walk",
+        "canopyback.hurt": "animation.wilds_shelltortoise.canopyback.hurt",
+        "canopyback.death": "animation.wilds_shelltortoise.canopyback.death",
+        "canopyback.graze": "animation.wilds_shelltortoise.canopyback.graze",
+        "canopyback.tuck_in": "animation.wilds_shelltortoise.canopyback.retreat",
+        "canopyback.tucked": "animation.wilds_shelltortoise.canopyback.tucked",
+        "canopyback.emerge": "animation.wilds_shelltortoise.canopyback.emerge",
+        "canopyback.death_mode": "animation.wilds_shelltortoise.canopyback.death_tucked",
+        "original.idle": "animation.wilds_shelltortoise.original.idle",
+        "original.walk": "animation.wilds_shelltortoise.original.walk",
+        "original.hurt": "animation.wilds_shelltortoise.original.hurt",
+        "original.death": "animation.wilds_shelltortoise.original.death",
+        "original.graze": "animation.wilds_shelltortoise.original.graze",
+        "original.tuck_in": "animation.wilds_shelltortoise.original.retreat",
+        "original.tucked": "animation.wilds_shelltortoise.original.tucked",
+        "original.emerge": "animation.wilds_shelltortoise.original.emerge",
+        "original.death_mode": "animation.wilds_shelltortoise.original.death_tucked",
+        "ctrl": "controller.animation.wilds.shelltortoise"
+      },
+      "scripts": {
+        "scale": "2.0",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.shelltortoise"
+      ],
+      "spawn_egg": {
+        "base_color": "#5d446a",
+        "overlay_color": "#e2ddc5"
+      }
+    }
+  }
+}

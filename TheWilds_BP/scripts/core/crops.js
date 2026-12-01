@@ -29,3 +29,24 @@ export function canGrow(b, under, step) {
   if (c.soil && !c.soil.includes(under?.typeId)) return false;
   return step > 0 ? g < c.max : g > c.min;
 }
+
+// TW33-08 (0.0.34): the Autumn Kindlesprite grows every registered crop (vanilla and, when installed, Guilds+) and, on
+// purpose, sweet berry bushes too. Berries live in this adapter, not in CROPS, so the Aetherseed pulses (which read
+// CROPS) behave exactly as before.
+const BERRY_SOIL = ["minecraft:grass_block", "minecraft:dirt", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:farmland", "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:mycelium", "minecraft:dirt_with_roots"];
+export const BERRIES = new Map([["minecraft:sweet_berry_bush", { state: "growth", min: 0, max: 3, soil: BERRY_SOIL }]]);
+const entryOf = (id, berries) => CROPS.get(id) ?? (berries ? BERRIES.get(id) : undefined);
+/** Like canGrow + growBy for one stage up, berries included when asked. */
+export function canGrowUp(b, under, berries = false) {
+  const c = entryOf(b?.typeId, berries); if (!c) return false;
+  let g; try { g = b.permutation.getState(c.state); } catch { return false; }
+  if (g === undefined || (c.soil && !c.soil.includes(under?.typeId))) return false;
+  return g < c.max;
+}
+export function growUp(b, berries = false) {
+  const c = entryOf(b?.typeId, berries); if (!c) return false;
+  if (CROPS.has(b.typeId)) return growBy(b, 1);
+  let g; try { g = b.permutation.getState(c.state); } catch { return false; }
+  if (g === undefined || g >= c.max) return false;
+  b.setPermutation(b.permutation.withState(c.state, g + 1)); return true;
+}

@@ -1,0 +1,48 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wilds:carapax_original_boots",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:item.boots"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wilds_carapax_original_boots",
+      "minecraft:display_name": {
+        "value": "item.wilds:carapax_original_boots.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.feet",
+        "protection": 3
+      },
+      "minecraft:durability": {
+        "max_durability": 234
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_feet",
+        "value": 9
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "wilds:carapex_scute_original"
+            ],
+            "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor",
+          "wilds:armour",
+          "wilds:armour_carapax_original",
+          "wilds:armour_family_carapax"
+        ]
+      }
+    }
+  }
+}

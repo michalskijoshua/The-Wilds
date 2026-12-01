@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:timberhorn",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "timberhorn": "textures/entity/timberhorn/timberhorn"
+      },
+      "geometry": {
+        "timberhorn": "geometry.wilds_timberhorn_timberhorn"
+      },
+      "animations": {
+        "timberhorn.idle": "animation.wilds_timberhorn.timberhorn.idle",
+        "timberhorn.walk": "animation.wilds_timberhorn.timberhorn.roam_walk",
+        "timberhorn.run": "animation.wilds_timberhorn.timberhorn.charge_gallop",
+        "timberhorn.hurt": "animation.wilds_timberhorn.timberhorn.hit_reaction",
+        "timberhorn.death": "animation.wilds_timberhorn.timberhorn.death_collapse",
+        "timberhorn.look": "animation.wilds_timberhorn.timberhorn.look_around",
+        "timberhorn.graze": "animation.wilds_timberhorn.timberhorn.graze",
+        "timberhorn.strip": "animation.wilds_timberhorn.timberhorn.strip_bark",
+        "timberhorn.warning": "animation.wilds_timberhorn.timberhorn.warning_stomp",
+        "timberhorn.windup": "animation.wilds_timberhorn.timberhorn.charge_windup",
+        "timberhorn.charge": "animation.wilds_timberhorn.timberhorn.charge_gallop",
+        "timberhorn.brake": "animation.wilds_timberhorn.timberhorn.charge_brake",
+        "ctrl": "controller.animation.wilds.timberhorn"
+      },
+      "scripts": {
+        "scale": "0.8",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.timberhorn"
+      ],
+      "spawn_egg": {
+        "base_color": "#92316b",
+        "overlay_color": "#999ef1"
+      }
+    }
+  }
+}

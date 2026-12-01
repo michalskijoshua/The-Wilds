@@ -1,0 +1,107 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds.sprucewarden": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            {
+              "sprucewarden.idle": "q.variant == 0"
+            },
+            {
+              "armoured.idle": "q.variant == 1"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "walk": "q.modified_move_speed > 0.05"
+            }
+          ]
+        },
+        "walk": {
+          "animations": [
+            {
+              "sprucewarden.walk": "q.variant == 0"
+            },
+            {
+              "armoured.walk": "q.variant == 1"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "run": "q.modified_move_speed > 0.6"
+            },
+            {
+              "idle": "!(q.modified_move_speed > 0.05)"
+            }
+          ]
+        },
+        "run": {
+          "animations": [
+            {
+              "sprucewarden.run": "q.variant == 0"
+            },
+            {
+              "armoured.run": "q.variant == 1"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "walk": "q.modified_move_speed <= 0.6"
+            }
+          ]
+        },
+        "hurt": {
+          "animations": [
+            {
+              "sprucewarden.hurt": "q.variant == 0"
+            },
+            {
+              "armoured.hurt": "q.variant == 1"
+            }
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "idle": "q.all_animations_finished || q.hurt_time <= 0"
+            }
+          ]
+        },
+        "dead": {
+          "animations": [
+            {
+              "sprucewarden.death": "q.variant == 0"
+            },
+            {
+              "armoured.death": "q.variant == 1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

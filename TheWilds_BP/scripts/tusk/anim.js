@@ -47,6 +47,7 @@ system.runInterval(guard("tusk.anim", () => {
     let list; try { list = world.getDimension(d).getEntities({ type: TB }); } catch { continue; }
     for (const b of list) {
       if (!b.isValid) continue;
+      unstick(b);
       const s = st(b);
       // shake: wild, crossing half health (reset once healed above half)
       if (!isTame(b)) {
@@ -60,7 +61,10 @@ system.runInterval(guard("tusk.anim", () => {
       if (now - s.lastTrumpet > TUNE.trumpetCooldownMs && Math.random() < 0.08) { trumpet(b); s.busyUntil = now + 1600; }
     }
   }
-  for (const [id] of state) if (!world.getEntity(id)) state.delete(id);   // forget beasts that are gone or unloaded
+  for (const [id, s] of state) if (!world.getEntity(id)) {                 // forget beasts that are gone or unloaded
+    if (s.kneelLoop !== undefined) system.clearRun(s.kneelLoop);          // TW33-18: and their kneel loops
+    state.delete(id);
+  }
 }), 100);
 
 // ---- kneel while a menu is open (reference-counted by player)
@@ -70,9 +74,12 @@ export function kneelOpen(b, p) {
   if (s.charging || speed(b) > 0.15 || Date.now() - s.lastHurt < 3000) return false;   // unsafe: the menu still opens
   const first = s.kneelers.size === 0; s.kneelers.add(p.id);
   if (first) {
-    try { b.triggerEvent("wilds:kneel_on"); } catch { /* */ }
+    try { b.triggerEvent("wilds:kneel_on"); b.setDynamicProperty("wilds:kneeling", true); } catch { /* */ }
     play(b, "kneel"); animStats.kneels++;
-    s.kneelLoop = system.runInterval(() => { if (!b.isValid || !s.kneelers.size) return; play(b, "kneel_hold"); }, 58);
+    s.kneelLoop = system.runInterval(() => {
+      if (!b.isValid || !s.kneelers.size) { system.clearRun(s.kneelLoop); s.kneelLoop = undefined; return; }   // TW33-18: never left running
+      play(b, "kneel_hold");
+    }, 58);
     system.runTimeout(() => { if (b.isValid && s.kneelers.size) play(b, "kneel_hold"); }, 24);
     system.runTimeout(() => { if (s.kneelers.has(p.id)) kneelClose(b, p); }, 20 * 60);   // safety: never kneels forever
   }
@@ -83,8 +90,20 @@ export function kneelClose(b, p) {
   if (s.kneelLoop !== undefined) { system.clearRun(s.kneelLoop); s.kneelLoop = undefined; }
   if (!b.isValid) return;
   play(b, "kneel_rise"); s.busyUntil = Date.now() + 1300;
-  try { b.triggerEvent("wilds:kneel_off"); } catch { /* */ }
+  try { b.triggerEvent("wilds:kneel_off"); b.setDynamicProperty("wilds:kneeling", undefined); } catch { /* */ }
 }
+// TW33-18 (0.0.34): the kneel lives in the saved entity (movement 0), the menus that hold it only in memory. A beast
+// that loads (or is found by the 5 s loop) kneeling with no open menu on it stands up again.
+function unstick(b) {
+  try {
+    if (!b.isValid || !b.getDynamicProperty("wilds:kneeling")) return;
+    const s = state.get(b.id); if (s?.kneelers.size) return;
+    if (s?.kneelLoop !== undefined) { system.clearRun(s.kneelLoop); s.kneelLoop = undefined; }
+    b.triggerEvent("wilds:kneel_off"); b.setDynamicProperty("wilds:kneeling", undefined); animStats.unstuck = (animStats.unstuck ?? 0) + 1;
+  } catch { /* */ }
+}
+world.afterEvents.entityLoad.subscribe(guard("tusk.unstick", (e) => { if (e.entity?.typeId === TB) system.runTimeout(() => unstick(e.entity), 20); }));
+world.afterEvents.entitySpawn.subscribe(guard("tusk.unstick2", (e) => { if (e.entity?.typeId === TB) system.runTimeout(() => unstick(e.entity), 20); }));
 world.afterEvents.playerLeave.subscribe((e) => {                         // a player who leaves mid-menu releases the kneel
   for (const [id, s] of state) if (s.kneelers.has(e.playerId)) { const b = world.getEntity(id); if (b) kneelClose(b, { id: e.playerId }); else s.kneelers.delete(e.playerId); }
 });

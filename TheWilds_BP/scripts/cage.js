@@ -119,10 +119,20 @@ world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
   const at = { x: b.location.x + off[0] + 0.5, y: b.location.y + off[1], z: b.location.z + off[2] + 0.5 };
   system.run(guard("cage.release", () => releaseWith(p, slot, id, caught, at)));
 });
-/** One release, re-checked now (TW-03): same slot, same cage (same catch time), close enough. */
+// TW33-21 (0.0.34): blocks of open space a released creature needs straight up from the spot (an Aetherseed floats
+// 1-2 blocks up, a Bloomling is small). Passable plants and snow layers count as open. The full cage stays if blocked.
+const ROOM = { aetherseed: 2, bloomling: 1 };
+const PASS = /^minecraft:(air|short_grass|tall_grass|fern|large_fern|snow_layer|.*_flower|.*tulip|poppy|dandelion|.*_carpet|vine|light_block.*)$/;
+function openColumn(dim, at, h) {
+  for (let i = 0; i < h; i++) { let b; try { b = dim.getBlock({ x: Math.floor(at.x), y: Math.floor(at.y) + i, z: Math.floor(at.z) }); } catch { return false; } if (!b || !(b.isAir || PASS.test(b.typeId))) return false; }
+  return true;
+}
+/** One release, re-checked now (TW-03): same slot, same cage (same catch time), close enough, room for it. */
 export function releaseWith(p, slot, id, caught, at) {
   const h = heldAt(p, slot, id); if (!h || h.it.getDynamicProperty("wilds:caught") !== caught) return "that cage is not in that slot any more";
   if (Math.hypot(p.location.x - at.x, p.location.y - at.y, p.location.z - at.z) > 8) return "too far";
+  const room = ROOM[parseFull(id)?.def.kind] ?? 1;                                 // TW33-21: its body (and hover) must fit
+  if (!openColumn(p.dimension, at, room)) { try { p.sendMessage("§eThere isn't room for it there. Try an open spot."); } catch { /* */ } return "no room"; }
   const c = release(h.it, p.dimension, at);
   if (!c) return "could not let it out";
   const again = heldAt(p, slot, id);

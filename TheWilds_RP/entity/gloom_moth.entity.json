@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:gloom_moth",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "gloom_moth": "textures/entity/gloom_moth/gloom_moth",
+        "gloom_moth_l": "textures/entity/gloom_moth/gloom_moth_layer1"
+      },
+      "geometry": {
+        "gloom_moth": "geometry.wilds_gloom_moth_gloom_moth",
+        "gloom_moth_l": "geometry.wilds_gloom_moth_gloom_moth_layer1"
+      },
+      "animations": {
+        "gloom_moth.air_idle": "animation.wilds_gloom_moth.gloom_moth.hypnotic_hover",
+        "gloom_moth.air_move": "animation.wilds_gloom_moth.gloom_moth.gentle_drift",
+        "gloom_moth.hurt_air": "animation.wilds_gloom_moth.gloom_moth.hit_reaction",
+        "gloom_moth.death_air": "animation.wilds_gloom_moth.gloom_moth.death_spiral_and_fall",
+        "gloom_moth.curious": "animation.wilds_gloom_moth.gloom_moth.curious_turn",
+        "gloom_moth.retreat": "animation.wilds_gloom_moth.gloom_moth.startled_retreat",
+        "gloom_moth.perch_in": "animation.wilds_gloom_moth.gloom_moth.settle_on_perch",
+        "gloom_moth.perched": "animation.wilds_gloom_moth.gloom_moth.perched_idle",
+        "gloom_moth.lift": "animation.wilds_gloom_moth.gloom_moth.lift_off",
+        "gloom_moth.gust": "animation.wilds_gloom_moth.gloom_moth.gust_attack",
+        "ctrl": "controller.animation.wilds.gloom_moth"
+      },
+      "scripts": {
+        "scale": "0.35",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.gloom_moth",
+        {
+          "controller.render.wilds.gloom_moth_layer": "q.variant < 1"
+        }
+      ],
+      "spawn_egg": {
+        "base_color": "#813282",
+        "overlay_color": "#9497b5"
+      }
+    }
+  }
+}

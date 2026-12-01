@@ -1,4 +1,4 @@
-"""Copied from Guilds+ tools/bbmodel_convert.py (24 Nov 2026), unchanged.
+"""Copied from Guilds+ tools/bbmodel_convert.py (24 Nov 2026); Blockbench 5 "groups" support added (1 Dec 2026).
 Blockbench (.bbmodel, free format, per-face UV) -> Bedrock geometry 1.12 + animation + texture.
 Bedrock mirrors X: cube origin = [-to.x, from.y, from.z], pivots [-x, y, z], rotations [-rx, -ry, rz]."""
 import base64, json
@@ -9,11 +9,13 @@ def convert(path, geo_id, anim_prefix, tex_out):
     m = json.loads(Path(path).read_text())
     W, H = m["resolution"]["width"], m["resolution"]["height"]
     els = {e["uuid"]: e for e in m["elements"]}
+    groups = {g["uuid"]: g for g in m.get("groups", [])}
     src = m["textures"][0]["source"].split(",", 1)[1]
     Path(tex_out).write_bytes(base64.b64decode(src))
     bones, names = [], {}
 
     def walk(node, parent):
+        node = {**groups.get(node.get("uuid"), {}), **node}       # Blockbench 5: names and pivots live in "groups"
         name = node["name"].replace(" ", "_").lower()
         while name in names: name += "_"
         names[name] = node["uuid"]
@@ -64,6 +66,7 @@ def convert_layers(path, geo_prefix, anim_prefix, tex_outs, bounds=(8, 11, 4.5))
     m = json.loads(Path(path).read_text())
     W, H = m["resolution"]["width"], m["resolution"]["height"]
     els = {e["uuid"]: e for e in m["elements"]}
+    groups = {g["uuid"]: g for g in m.get("groups", [])}
     for i, t in enumerate(m["textures"]):
         if i < len(tex_outs) and tex_outs[i]:
             Path(tex_outs[i]).write_bytes(base64.b64decode(t["source"].split(",", 1)[1]))
@@ -82,6 +85,7 @@ def convert_layers(path, geo_prefix, anim_prefix, tex_outs, bounds=(8, 11, 4.5))
         return all(im.getpixel((min(x, im.width - 1), min(y, im.height - 1)))[3] == 0 for x in xs for y in ys)
 
     def walk(node, parent):
+        node = {**groups.get(node.get("uuid"), {}), **node}       # Blockbench 5: names and pivots live in "groups"
         name = node["name"].replace(" ", "_").lower()
         while name in names: name += "_"
         names[name] = node["uuid"]

@@ -19,7 +19,7 @@
               "dead": "!q.is_alive"
             },
             {
-              "move": "q.ground_speed > 0.2 && q.skin_id != 1"
+              "move": "q.ground_speed > 0.2 && (q.skin_id != 1 || false)"
             }
           ]
         },
@@ -33,7 +33,7 @@
               "dead": "!q.is_alive"
             },
             {
-              "idle": "!(q.ground_speed > 0.2) || q.skin_id == 1"
+              "idle": "!(q.ground_speed > 0.2) || (q.skin_id == 1 && true)"
             }
           ]
         },

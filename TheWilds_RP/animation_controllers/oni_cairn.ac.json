@@ -6,7 +6,12 @@
       "states": {
         "idle": {
           "animations": [
-            "orchard_idle"
+            {
+              "orchard_idle": "q.skin_id != 1"
+            },
+            {
+              "guard_idle": "q.skin_id == 1"
+            }
           ],
           "blend_transition": 0.3,
           "transitions": [
@@ -14,13 +19,18 @@
               "dead": "!q.is_alive"
             },
             {
-              "move": "q.ground_speed > 0.2 && q.skin_id != 1"
+              "move": "q.ground_speed > 0.2 && (q.skin_id != 1 || true)"
             }
           ]
         },
         "move": {
           "animations": [
-            "orchard_walk"
+            {
+              "orchard_walk": "q.skin_id != 1"
+            },
+            {
+              "guard_walk": "q.skin_id == 1"
+            }
           ],
           "blend_transition": 0.3,
           "transitions": [
@@ -28,13 +38,18 @@
               "dead": "!q.is_alive"
             },
             {
-              "idle": "!(q.ground_speed > 0.2) || q.skin_id == 1"
+              "idle": "!(q.ground_speed > 0.2) || (q.skin_id == 1 && false)"
             }
           ]
         },
         "dead": {
           "animations": [
-            "death"
+            {
+              "death": "q.skin_id != 1"
+            },
+            {
+              "death_armed": "q.skin_id == 1"
+            }
           ]
         }
       }
@@ -51,7 +66,12 @@
         },
         "hurt": {
           "animations": [
-            "hurt"
+            {
+              "hurt": "q.skin_id != 1"
+            },
+            {
+              "hurt_armed": "q.skin_id == 1"
+            }
           ],
           "transitions": [
             {

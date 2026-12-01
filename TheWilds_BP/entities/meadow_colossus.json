@@ -16,6 +16,17 @@
         },
         "minecraft:skin_id": {
           "value": 0
+        },
+        "minecraft:movement": {
+          "value": 0.1
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            }
+          ]
         }
       },
       "wilds:curled": {
@@ -118,9 +129,6 @@
         "probability": 0.02
       },
       "minecraft:physics": {},
-      "minecraft:movement": {
-        "value": 0.1
-      },
       "minecraft:movement.basic": {},
       "minecraft:navigation.walk": {
         "avoid_water": true
@@ -130,17 +138,6 @@
         "base_value": 2.0,
         "controlled_value": 2.0,
         "jump_prevented_value": 1.1
-      },
-      "minecraft:damage_sensor": {
-        "triggers": [
-          {
-            "cause": "fall",
-            "deals_damage": "no"
-          }
-        ]
-      },
-      "minecraft:skin_id": {
-        "value": 0
       }
     }
   }

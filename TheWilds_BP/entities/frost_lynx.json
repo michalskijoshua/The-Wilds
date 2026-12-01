@@ -163,7 +163,35 @@
       },
       "wilds:guard": {
         "minecraft:behavior.owner_hurt_by_target": {
-          "priority": 1
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "none_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "wilds_frost_lynx"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "ironhome_mercenary"
+                  },
+                  {
+                    "test": "is_tamed",
+                    "subject": "other",
+                    "value": true
+                  }
+                ]
+              }
+            }
+          ]
         },
         "minecraft:behavior.owner_hurt_target": {
           "priority": 2,

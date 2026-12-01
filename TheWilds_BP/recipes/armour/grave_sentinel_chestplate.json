@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:grave_sentinel_chestplate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M M",
+      "MMM",
+      "MMM"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:guardian_plate"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:guardian_plate"
+      }
+    ],
+    "result": {
+      "item": "wilds:grave_sentinel_chestplate",
+      "count": 1
+    }
+  }
+}

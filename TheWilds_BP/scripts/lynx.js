@@ -21,7 +21,8 @@ const LYNX = "wilds:frost_lynx";
 export const MEAT = ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"];
 export const TRICKS = ["trick_spin", "trick_offer_paw", "listen_and_peek", "hide"];   // "hide": slip into hiding, stay hidden, pop out (0.0.31)
 registerCompanion("wilds:frost_lynx", { name: "Frost Lynx", food: ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"],
-  foodName: "raw meat", heal: 4, recoverAt: 10, downEvent: "wilds:down", upEvent: "wilds:up", modeEvent: (m) => `wilds:mode_${m}` });
+  foodName: "raw meat", heal: 4, recoverAt: 10, downEvent: "wilds:down", upEvent: "wilds:up", modeEvent: (m) => `wilds:mode_${m}`,
+  coat: (e) => e.getComponent("minecraft:variant")?.value ?? 0 });
 export const lynxStats = { tamed: 0, tricks: 0, bites: 0, anims: 0 };
 const anim = (e, clip) => {
   const name = `animation.wilds_frost_lynx.${clip}`;
@@ -120,13 +121,28 @@ async function menu(p, l) {
 }
 // The hiding trick (Director 30 Nov 2026: hiding is a trick): slip_into_hiding (1.33 s, holds), hidden_idle for about
 // 3 s, then emerge_from_hiding. Purely a show: it isn't invisible or safe while hidden, and it doesn't move.
+// TW33-20 (0.0.34): while hiding it holds still (the stay group, its saved mode untouched) and no other trick starts;
+// afterwards its own mode comes back. Getting hurt or knocked out ends the trick at once.
+const hiding = new Map();   // lynx id -> run ids
+function endHide(l, emerge) {
+  const h = hiding.get(l.id); if (!h) return;
+  hiding.delete(l.id); for (const r of h) system.clearRun(r);
+  if (!l.isValid) return;
+  if (emerge && !isDown(l)) anim(l, "emerge_from_hiding");
+  if (!isDown(l)) { try { l.triggerEvent(`wilds:mode_${l.getDynamicProperty("wilds:mode") ?? "follow"}`); } catch { /* */ } }
+}
 function hideTrick(l) {
   anim(l, "slip_into_hiding");
-  system.runTimeout(() => { if (l.isValid && !isDown(l)) anim(l, "hidden_idle"); }, 27);
-  system.runTimeout(() => { if (l.isValid && !isDown(l)) anim(l, "emerge_from_hiding"); }, 27 + 70);
+  try { l.triggerEvent("wilds:mode_stay"); } catch { /* */ }
+  hiding.set(l.id, [
+    system.runTimeout(() => { if (l.isValid && !isDown(l)) anim(l, "hidden_idle"); }, 27),
+    system.runTimeout(() => endHide(l, true), 27 + 70),
+  ]);
 }
+world.afterEvents.entityHurt.subscribe((e) => { const l = e.hurtEntity; if (l?.typeId === LYNX && hiding.has(l.id)) endHide(l, false); }, { entityTypes: [LYNX] });
 export function reward(p, l) {
   const h = l.getComponent("minecraft:health"); if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 4));
+  if (hiding.has(l.id)) { sfx(l.dimension, "wilds.frost_lynx.eat", l.location); return "eating"; }   // no trick on top of a trick
   const t = TRICKS[Math.floor(Math.random() * TRICKS.length)];
   if (t === "hide") hideTrick(l); else anim(l, t);
   lynxStats.tricks++;

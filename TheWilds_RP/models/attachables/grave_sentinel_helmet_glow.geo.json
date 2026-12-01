@@ -1,0 +1,178 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.wilds.grave_sentinel_helmet_layer1",
+        "texture_width": 512,
+        "texture_height": 512,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3.5,
+        "visible_bounds_offset": [
+          0,
+          1.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "name": "wilds_helmet",
+          "pivot": [
+            0.0,
+            21.6,
+            -0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1.0125,
+                24.84,
+                -3.969
+              ],
+              "size": [
+                1.3950000000000002,
+                0.9899999999999984,
+                0.1349999999999998
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    143,
+                    290
+                  ],
+                  "uv_size": [
+                    7,
+                    5
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.4075,
+                24.84,
+                -3.969
+              ],
+              "size": [
+                1.3950000000000002,
+                0.9899999999999984,
+                0.1349999999999998
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    161,
+                    290
+                  ],
+                  "uv_size": [
+                    7,
+                    5
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "wilds_left_horn",
+          "pivot": [
+            3.465,
+            26.19,
+            0.225
+          ],
+          "cubes": [],
+          "parent": "wilds_helmet"
+        },
+        {
+          "name": "wilds_left_eye_pulse",
+          "pivot": [
+            1.71,
+            25.335,
+            -4.023
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1.188,
+                24.921,
+                -4.0905
+              ],
+              "size": [
+                1.0440000000000003,
+                0.8279999999999994,
+                0.1349999999999998
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    459,
+                    290
+                  ],
+                  "uv_size": [
+                    5,
+                    4
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "wilds_helmet"
+        },
+        {
+          "name": "wilds_right_horn",
+          "pivot": [
+            -3.465,
+            26.19,
+            0.225
+          ],
+          "cubes": [],
+          "parent": "wilds_helmet"
+        },
+        {
+          "name": "wilds_right_eye_pulse",
+          "pivot": [
+            -1.71,
+            25.335,
+            -4.023
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.232,
+                24.921,
+                -4.0905
+              ],
+              "size": [
+                1.0440000000000003,
+                0.8279999999999994,
+                0.1349999999999998
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    501,
+                    290
+                  ],
+                  "uv_size": [
+                    5,
+                    4
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "wilds_helmet"
+        }
+      ]
+    }
+  ]
+}

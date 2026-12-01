@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:frost_lynx_silver_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M M",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:fur"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:fur"
+      }
+    ],
+    "result": {
+      "item": "wilds:frost_lynx_silver_boots",
+      "count": 1
+    }
+  }
+}
