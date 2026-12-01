@@ -137,7 +137,7 @@ species("vinecrawler", name="Vinecrawler", scale=0.45, box=(2.2, 1.4), health=40
 
 species("vinecrawler_broodling", name="Vinecrawler Broodling", scale=1.0, box=(0.8, 0.5), health=12, speed=0.3,
     families=["wilds", "wilds_vinecrawler_broodling", "monster", "mob"],
-    variants=[("broodling", "Broodling", "vinecrawler/broodling", None)],
+    variants=[("broodling", "Broodling", "vinecrawler/broodling", None)], climb=True,
     clips=dict(idle="canopy_idle", walk="canopy_skitter", run="canopy_skitter", hurt="hit_reaction", death="wilt_collapse",
                freeze="freeze", resume="resume_stalk", pounce="canopy_pounce", bite="bite_snap"),
     spawn=None, loot=None)
@@ -185,6 +185,10 @@ def build_rp(key, sp):
         json.dump(flipped(json.load(open(os.path.join(ROOT, "assets", f + ".bbmodel")))), open(src, "w"))
         tex = [out(f"textures/entity/{key}/{vk}.png"), out(f"textures/entity/{key}/{vk}_layer1.png")]
         geos, an, _ = convert_layers(src, f"geometry.wilds_{key}_{vk}", "animation.x", tex)
+        cubes = [c for g in geos for b in g["minecraft:geometry"][0]["bones"] for c in b["cubes"]]
+        span = max(max(abs(c["origin"][i]), abs(c["origin"][i] + c["size"][i])) for c in cubes for i in (0, 2)) / 8 + 1
+        top = max(c["origin"][1] + c["size"][1] for c in cubes) / 16 + 1
+        for g in geos: g["minecraft:geometry"][0]["description"].update({"visible_bounds_width": round(span, 1), "visible_bounds_height": round(top, 1), "visible_bounds_offset": [0, round(top / 2, 1), 0]})
         wj(out(f"models/entity/{key}_{vk}.geo.json"), geos[0])
         if len(geos) > 1 and any(b["cubes"] for b in geos[1]["minecraft:geometry"][0]["bones"]):
             wj(out(f"models/entity/{key}_{vk}_layer1.geo.json"), geos[1]); layer = True
@@ -295,7 +299,9 @@ def build_bp(key, sp):
     if sp.get("panic"): base["minecraft:behavior.panic"] = {"priority": 1, "speed_multiplier": 1.4}
     # every mode group carries the whole movement set (removing a group strips its components outright)
     walk = lambda m: {"minecraft:mark_variant": {"value": m}, "minecraft:physics": {"has_gravity": True}, "minecraft:movement": {"value": sp["speed"]},
-                      "minecraft:movement.basic": {}, "minecraft:navigation.walk": {"can_path_over_water": False, "avoid_water": True, "avoid_damage_blocks": True},
+                      "minecraft:movement.basic": {},
+                      **({"minecraft:navigation.climb": {"can_path_over_water": False, "avoid_water": True, "avoid_damage_blocks": True}, "minecraft:can_climb": {}} if sp.get("climb")
+                         else {"minecraft:navigation.walk": {"can_path_over_water": False, "avoid_water": True, "avoid_damage_blocks": True}}),
                       "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 1.0, "xz_dist": 8, "interval": 120},
                       "minecraft:behavior.float": {"priority": 0}}
     still = lambda m: {"minecraft:mark_variant": {"value": m}, "minecraft:physics": {"has_gravity": True}, "minecraft:movement.basic": {}, "minecraft:movement": {"value": 0},

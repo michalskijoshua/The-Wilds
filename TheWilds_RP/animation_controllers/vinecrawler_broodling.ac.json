@@ -1,0 +1,92 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds.vinecrawler_broodling": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            {
+              "broodling.idle": "q.variant == 0"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "walk": "q.modified_move_speed > 0.05"
+            }
+          ]
+        },
+        "walk": {
+          "animations": [
+            {
+              "broodling.walk": "q.variant == 0"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "run": "q.modified_move_speed > 0.6"
+            },
+            {
+              "idle": "!(q.modified_move_speed > 0.05)"
+            }
+          ]
+        },
+        "run": {
+          "animations": [
+            {
+              "broodling.run": "q.variant == 0"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "walk": "q.modified_move_speed <= 0.6"
+            }
+          ]
+        },
+        "hurt": {
+          "animations": [
+            {
+              "broodling.hurt": "q.variant == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "idle": "q.all_animations_finished || q.hurt_time <= 0"
+            }
+          ]
+        },
+        "dead": {
+          "animations": [
+            {
+              "broodling.death": "q.variant == 0"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

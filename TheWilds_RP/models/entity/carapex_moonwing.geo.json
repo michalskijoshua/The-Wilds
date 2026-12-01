@@ -6,11 +6,11 @@
         "identifier": "geometry.wilds_carapex_moonwing",
         "texture_width": 1024,
         "texture_height": 1024,
-        "visible_bounds_width": 8,
-        "visible_bounds_height": 11,
+        "visible_bounds_width": 10.2,
+        "visible_bounds_height": 4.1,
         "visible_bounds_offset": [
           0,
-          4.5,
+          2.0,
           0
         ]
       },

@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:vinecrawler_broodling",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "broodling": "textures/entity/vinecrawler_broodling/broodling"
+      },
+      "geometry": {
+        "broodling": "geometry.wilds_vinecrawler_broodling_broodling"
+      },
+      "animations": {
+        "broodling.idle": "animation.wilds_vinecrawler_broodling.broodling.canopy_idle",
+        "broodling.walk": "animation.wilds_vinecrawler_broodling.broodling.canopy_skitter",
+        "broodling.run": "animation.wilds_vinecrawler_broodling.broodling.canopy_skitter",
+        "broodling.hurt": "animation.wilds_vinecrawler_broodling.broodling.hit_reaction",
+        "broodling.death": "animation.wilds_vinecrawler_broodling.broodling.wilt_collapse",
+        "broodling.freeze": "animation.wilds_vinecrawler_broodling.broodling.freeze",
+        "broodling.resume": "animation.wilds_vinecrawler_broodling.broodling.resume_stalk",
+        "broodling.pounce": "animation.wilds_vinecrawler_broodling.broodling.canopy_pounce",
+        "broodling.bite": "animation.wilds_vinecrawler_broodling.broodling.bite_snap",
+        "ctrl": "controller.animation.wilds.vinecrawler_broodling"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.vinecrawler_broodling"
+      ],
+      "spawn_egg": {
+        "base_color": "#547c8c",
+        "overlay_color": "#f6e4cf"
+      }
+    }
+  }
+}

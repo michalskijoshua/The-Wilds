@@ -1,0 +1,1896 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "wilds:tumbletusk",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "component_groups": {
+      "wilds:var_original": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "wilds:var_acaciathorn": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "wilds:var_boglight": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "wilds:var_cloverback": {
+        "minecraft:variant": {
+          "value": 3
+        }
+      },
+      "wilds:var_frostglass": {
+        "minecraft:variant": {
+          "value": 4
+        }
+      },
+      "wilds:var_lichenback": {
+        "minecraft:variant": {
+          "value": 5
+        }
+      },
+      "wilds:var_patchsnout": {
+        "minecraft:variant": {
+          "value": 6
+        }
+      },
+      "wilds:var_pinecone": {
+        "minecraft:variant": {
+          "value": 7
+        }
+      },
+      "wilds:var_red_mesa": {
+        "minecraft:variant": {
+          "value": 8
+        }
+      },
+      "wilds:var_snowdrift": {
+        "minecraft:variant": {
+          "value": 9
+        }
+      },
+      "wilds:var_sporecap": {
+        "minecraft:variant": {
+          "value": 10
+        }
+      },
+      "wilds:var_sunstripe": {
+        "minecraft:variant": {
+          "value": 11
+        }
+      },
+      "wilds:wild": {
+        "minecraft:despawn": {
+          "despawn_from_distance": {
+            "min_distance": 40,
+            "max_distance": 96
+          },
+          "filters": {
+            "test": "has_nametag",
+            "value": false
+          }
+        }
+      },
+      "wilds:keep": {
+        "minecraft:persistent": {}
+      },
+      "wilds:ground": {
+        "minecraft:mark_variant": {
+          "value": 0
+        },
+        "minecraft:physics": {
+          "has_gravity": true
+        },
+        "minecraft:movement": {
+          "value": 0.2
+        },
+        "minecraft:movement.basic": {},
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 1.0,
+          "xz_dist": 8,
+          "interval": 120
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      },
+      "wilds:mode_1": {
+        "minecraft:mark_variant": {
+          "value": 1
+        },
+        "minecraft:physics": {
+          "has_gravity": true
+        },
+        "minecraft:movement.basic": {},
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:navigation.walk": {},
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "wilds",
+          "wilds_tumbletusk",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 1.0
+      },
+      "minecraft:health": {
+        "value": 16,
+        "max": 16
+      },
+      "minecraft:jump.static": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:nameable": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 6,
+        "probability": 0.02
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 1.4
+      }
+    },
+    "events": {
+      "wilds:var_original": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_original"
+          ]
+        }
+      },
+      "wilds:var_acaciathorn": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_acaciathorn"
+          ]
+        }
+      },
+      "wilds:var_boglight": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_boglight"
+          ]
+        }
+      },
+      "wilds:var_cloverback": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_cloverback"
+          ]
+        }
+      },
+      "wilds:var_frostglass": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_frostglass"
+          ]
+        }
+      },
+      "wilds:var_lichenback": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_lichenback"
+          ]
+        }
+      },
+      "wilds:var_patchsnout": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_patchsnout"
+          ]
+        }
+      },
+      "wilds:var_pinecone": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_pinecone"
+          ]
+        }
+      },
+      "wilds:var_red_mesa": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_red_mesa"
+          ]
+        }
+      },
+      "wilds:var_snowdrift": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_sporecap",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_snowdrift"
+          ]
+        }
+      },
+      "wilds:var_sporecap": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sunstripe"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_sporecap"
+          ]
+        }
+      },
+      "wilds:var_sunstripe": {
+        "remove": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:var_acaciathorn",
+            "wilds:var_boglight",
+            "wilds:var_cloverback",
+            "wilds:var_frostglass",
+            "wilds:var_lichenback",
+            "wilds:var_patchsnout",
+            "wilds:var_pinecone",
+            "wilds:var_red_mesa",
+            "wilds:var_snowdrift",
+            "wilds:var_sporecap"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:var_sunstripe"
+          ]
+        }
+      },
+      "wilds:keep": {
+        "remove": {
+          "component_groups": [
+            "wilds:wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:keep"
+          ]
+        }
+      },
+      "wilds:ground": {
+        "remove": {
+          "component_groups": [
+            "wilds:mode_1"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:mode_1": {
+        "remove": {
+          "component_groups": [
+            "wilds:ground"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wilds:mode_1"
+          ]
+        }
+      },
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "has_biome_tag",
+              "operator": "==",
+              "value": "swamp"
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_boglight"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mushroom_island"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "roofed"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_sporecap"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "snowy_slopes"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen_peaks"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "jagged_peaks"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "grove"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_frostglass"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "frozen"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_snowdrift"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "mesa"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_red_mesa"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "extreme_hills"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "stony_peaks"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mesa"
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_lichenback"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "taiga"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mesa"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "extreme_hills"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "stony_peaks"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_pinecone"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "meadow"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mesa"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "extreme_hills"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "stony_peaks"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "taiga"
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_cloverback"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "savanna"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mesa"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "extreme_hills"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "stony_peaks"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "taiga"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "meadow"
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_acaciathorn"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "birch"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "forest"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mesa"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "extreme_hills"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "stony_peaks"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "taiga"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "meadow"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "savanna"
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_patchsnout"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "savanna_plateau"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "warm"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mesa"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "extreme_hills"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "stony_peaks"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "taiga"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "meadow"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "savanna"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "birch"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "forest"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_sunstripe"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "plains"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "swamp"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "mushroom_island"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "roofed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "snowy_slopes"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "frozen_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "jagged_peaks"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "grove"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mesa"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "extreme_hills"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "stony_peaks"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "taiga"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "meadow"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "savanna"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "birch"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "forest"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "savanna_plateau"
+                        },
+                        {
+                          "test": "has_biome_tag",
+                          "operator": "==",
+                          "value": "warm"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_original"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "none_of": [
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "swamp"
+                },
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "mushroom_island"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "roofed"
+                    }
+                  ]
+                },
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "snowy_slopes"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "frozen_peaks"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "jagged_peaks"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "grove"
+                    }
+                  ]
+                },
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "frozen"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "mesa"
+                },
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "extreme_hills"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "stony_peaks"
+                    }
+                  ]
+                },
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "taiga"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "meadow"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "savanna"
+                },
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "birch"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "forest"
+                    }
+                  ]
+                },
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "savanna_plateau"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "operator": "==",
+                      "value": "warm"
+                    }
+                  ]
+                },
+                {
+                  "test": "has_biome_tag",
+                  "operator": "==",
+                  "value": "plains"
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "wilds:var_original"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wilds:wild",
+                "wilds:ground"
+              ]
+            }
+          }
+        ]
+      },
+      "wilds:spawn_original": {
+        "add": {
+          "component_groups": [
+            "wilds:var_original",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_acaciathorn": {
+        "add": {
+          "component_groups": [
+            "wilds:var_acaciathorn",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_boglight": {
+        "add": {
+          "component_groups": [
+            "wilds:var_boglight",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_cloverback": {
+        "add": {
+          "component_groups": [
+            "wilds:var_cloverback",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_frostglass": {
+        "add": {
+          "component_groups": [
+            "wilds:var_frostglass",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_lichenback": {
+        "add": {
+          "component_groups": [
+            "wilds:var_lichenback",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_patchsnout": {
+        "add": {
+          "component_groups": [
+            "wilds:var_patchsnout",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_pinecone": {
+        "add": {
+          "component_groups": [
+            "wilds:var_pinecone",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_red_mesa": {
+        "add": {
+          "component_groups": [
+            "wilds:var_red_mesa",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_snowdrift": {
+        "add": {
+          "component_groups": [
+            "wilds:var_snowdrift",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_sporecap": {
+        "add": {
+          "component_groups": [
+            "wilds:var_sporecap",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      },
+      "wilds:spawn_sunstripe": {
+        "add": {
+          "component_groups": [
+            "wilds:var_sunstripe",
+            "wilds:keep",
+            "wilds:ground"
+          ]
+        }
+      }
+    }
+  }
+}

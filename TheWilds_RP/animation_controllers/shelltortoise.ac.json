@@ -1,0 +1,294 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds.shelltortoise": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            {
+              "original.idle": "q.variant == 0"
+            },
+            {
+              "canopyback.idle": "q.variant == 1"
+            },
+            {
+              "canopyback.idle": "q.variant == 2"
+            },
+            {
+              "canopyback.idle": "q.variant == 3"
+            },
+            {
+              "canopyback.idle": "q.variant == 4"
+            },
+            {
+              "canopyback.idle": "q.variant == 5"
+            },
+            {
+              "canopyback.idle": "q.variant == 6"
+            },
+            {
+              "canopyback.idle": "q.variant == 7"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "mode1_in": "q.mark_variant == 1"
+            },
+            {
+              "walk": "q.modified_move_speed > 0.05"
+            }
+          ]
+        },
+        "walk": {
+          "animations": [
+            {
+              "original.walk": "q.variant == 0"
+            },
+            {
+              "canopyback.walk": "q.variant == 1"
+            },
+            {
+              "canopyback.walk": "q.variant == 2"
+            },
+            {
+              "canopyback.walk": "q.variant == 3"
+            },
+            {
+              "canopyback.walk": "q.variant == 4"
+            },
+            {
+              "canopyback.walk": "q.variant == 5"
+            },
+            {
+              "canopyback.walk": "q.variant == 6"
+            },
+            {
+              "canopyback.walk": "q.variant == 7"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "mode1_in": "q.mark_variant == 1"
+            },
+            {
+              "idle": "!(q.modified_move_speed > 0.05)"
+            }
+          ]
+        },
+        "hurt": {
+          "animations": [
+            {
+              "original.hurt": "q.variant == 0"
+            },
+            {
+              "canopyback.hurt": "q.variant == 1"
+            },
+            {
+              "canopyback.hurt": "q.variant == 2"
+            },
+            {
+              "canopyback.hurt": "q.variant == 3"
+            },
+            {
+              "canopyback.hurt": "q.variant == 4"
+            },
+            {
+              "canopyback.hurt": "q.variant == 5"
+            },
+            {
+              "canopyback.hurt": "q.variant == 6"
+            },
+            {
+              "canopyback.hurt": "q.variant == 7"
+            }
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "idle": "q.all_animations_finished || q.hurt_time <= 0"
+            }
+          ]
+        },
+        "dead": {
+          "animations": [
+            {
+              "original.death": "q.variant == 0"
+            },
+            {
+              "canopyback.death": "q.variant == 1"
+            },
+            {
+              "canopyback.death": "q.variant == 2"
+            },
+            {
+              "canopyback.death": "q.variant == 3"
+            },
+            {
+              "canopyback.death": "q.variant == 4"
+            },
+            {
+              "canopyback.death": "q.variant == 5"
+            },
+            {
+              "canopyback.death": "q.variant == 6"
+            },
+            {
+              "canopyback.death": "q.variant == 7"
+            }
+          ]
+        },
+        "mode1_in": {
+          "animations": [
+            {
+              "original.tuck_in": "q.variant == 0"
+            },
+            {
+              "canopyback.tuck_in": "q.variant == 1"
+            },
+            {
+              "canopyback.tuck_in": "q.variant == 2"
+            },
+            {
+              "canopyback.tuck_in": "q.variant == 3"
+            },
+            {
+              "canopyback.tuck_in": "q.variant == 4"
+            },
+            {
+              "canopyback.tuck_in": "q.variant == 5"
+            },
+            {
+              "canopyback.tuck_in": "q.variant == 6"
+            },
+            {
+              "canopyback.tuck_in": "q.variant == 7"
+            }
+          ],
+          "transitions": [
+            {
+              "mode1": "q.all_animations_finished"
+            },
+            {
+              "mode1_out": "q.mark_variant != 1"
+            }
+          ]
+        },
+        "mode1": {
+          "animations": [
+            {
+              "original.tucked": "q.variant == 0"
+            },
+            {
+              "canopyback.tucked": "q.variant == 1"
+            },
+            {
+              "canopyback.tucked": "q.variant == 2"
+            },
+            {
+              "canopyback.tucked": "q.variant == 3"
+            },
+            {
+              "canopyback.tucked": "q.variant == 4"
+            },
+            {
+              "canopyback.tucked": "q.variant == 5"
+            },
+            {
+              "canopyback.tucked": "q.variant == 6"
+            },
+            {
+              "canopyback.tucked": "q.variant == 7"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead_mode": "!q.is_alive"
+            },
+            {
+              "mode1_out": "q.mark_variant != 1"
+            }
+          ]
+        },
+        "mode1_out": {
+          "animations": [
+            {
+              "original.emerge": "q.variant == 0"
+            },
+            {
+              "canopyback.emerge": "q.variant == 1"
+            },
+            {
+              "canopyback.emerge": "q.variant == 2"
+            },
+            {
+              "canopyback.emerge": "q.variant == 3"
+            },
+            {
+              "canopyback.emerge": "q.variant == 4"
+            },
+            {
+              "canopyback.emerge": "q.variant == 5"
+            },
+            {
+              "canopyback.emerge": "q.variant == 6"
+            },
+            {
+              "canopyback.emerge": "q.variant == 7"
+            }
+          ],
+          "transitions": [
+            {
+              "idle": "q.all_animations_finished"
+            }
+          ]
+        },
+        "dead_mode": {
+          "animations": [
+            {
+              "original.death_mode": "q.variant == 0"
+            },
+            {
+              "canopyback.death_mode": "q.variant == 1"
+            },
+            {
+              "canopyback.death_mode": "q.variant == 2"
+            },
+            {
+              "canopyback.death_mode": "q.variant == 3"
+            },
+            {
+              "canopyback.death_mode": "q.variant == 4"
+            },
+            {
+              "canopyback.death_mode": "q.variant == 5"
+            },
+            {
+              "canopyback.death_mode": "q.variant == 6"
+            },
+            {
+              "canopyback.death_mode": "q.variant == 7"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

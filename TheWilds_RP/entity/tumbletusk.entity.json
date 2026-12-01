@@ -1,0 +1,67 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:tumbletusk",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "original": "textures/entity/tumbletusk/original",
+        "acaciathorn": "textures/entity/tumbletusk/acaciathorn",
+        "boglight": "textures/entity/tumbletusk/boglight",
+        "cloverback": "textures/entity/tumbletusk/cloverback",
+        "frostglass": "textures/entity/tumbletusk/frostglass",
+        "lichenback": "textures/entity/tumbletusk/lichenback",
+        "patchsnout": "textures/entity/tumbletusk/patchsnout",
+        "pinecone": "textures/entity/tumbletusk/pinecone",
+        "red_mesa": "textures/entity/tumbletusk/red_mesa",
+        "snowdrift": "textures/entity/tumbletusk/snowdrift",
+        "sporecap": "textures/entity/tumbletusk/sporecap",
+        "sunstripe": "textures/entity/tumbletusk/sunstripe"
+      },
+      "geometry": {
+        "original": "geometry.wilds_tumbletusk_original",
+        "acaciathorn": "geometry.wilds_tumbletusk_acaciathorn",
+        "boglight": "geometry.wilds_tumbletusk_boglight",
+        "cloverback": "geometry.wilds_tumbletusk_cloverback",
+        "frostglass": "geometry.wilds_tumbletusk_frostglass",
+        "lichenback": "geometry.wilds_tumbletusk_lichenback",
+        "patchsnout": "geometry.wilds_tumbletusk_patchsnout",
+        "pinecone": "geometry.wilds_tumbletusk_pinecone",
+        "red_mesa": "geometry.wilds_tumbletusk_red_mesa",
+        "snowdrift": "geometry.wilds_tumbletusk_snowdrift",
+        "sporecap": "geometry.wilds_tumbletusk_sporecap",
+        "sunstripe": "geometry.wilds_tumbletusk_sunstripe"
+      },
+      "animations": {
+        "original.idle": "animation.wilds_tumbletusk.original.idle",
+        "original.walk": "animation.wilds_tumbletusk.original.walk",
+        "original.run": "animation.wilds_tumbletusk.original.run",
+        "original.hurt": "animation.wilds_tumbletusk.original.hurt",
+        "original.death": "animation.wilds_tumbletusk.original.death",
+        "original.forage": "animation.wilds_tumbletusk.original.forage",
+        "original.rest_in": "animation.wilds_tumbletusk.original.lie_down",
+        "original.rest": "animation.wilds_tumbletusk.original.rest",
+        "original.rest_out": "animation.wilds_tumbletusk.original.get_up",
+        "original.hurt_mode": "animation.wilds_tumbletusk.original.hurt_resting",
+        "original.death_mode": "animation.wilds_tumbletusk.original.death_resting",
+        "ctrl": "controller.animation.wilds.tumbletusk"
+      },
+      "scripts": {
+        "scale": "1.8",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.tumbletusk"
+      ],
+      "spawn_egg": {
+        "base_color": "#7f923d",
+        "overlay_color": "#d5cb81"
+      }
+    }
+  }
+}

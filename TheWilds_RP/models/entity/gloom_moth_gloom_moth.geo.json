@@ -6,11 +6,11 @@
         "identifier": "geometry.wilds_gloom_moth_gloom_moth",
         "texture_width": 512,
         "texture_height": 512,
-        "visible_bounds_width": 8,
-        "visible_bounds_height": 11,
+        "visible_bounds_width": 9.4,
+        "visible_bounds_height": 5.1,
         "visible_bounds_offset": [
           0,
-          4.5,
+          2.6,
           0
         ]
       },

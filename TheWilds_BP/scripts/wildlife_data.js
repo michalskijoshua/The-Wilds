@@ -62,6 +62,60 @@ export const WILD = {
    "mossback"
   ]
  },
+ "cliffjaw": {
+  "clips": {
+   "air_idle": "glide",
+   "air_move": "fly",
+   "attack": "attack_ground",
+   "attack_air": "attack_air",
+   "death": "death_ground",
+   "death_air": "death_air",
+   "hurt": "hurt_ground",
+   "hurt_air": "hurt_air",
+   "idle": "idle",
+   "land": "land",
+   "launch": "cliff_launch",
+   "run": "run",
+   "takeoff": "takeoff",
+   "walk": "walk",
+   "warning": "warning"
+  },
+  "lengths": {
+   "attack_air": 1.3,
+   "attack_ground": 1.1,
+   "cliff_launch": 1.15,
+   "death_air": 0.85,
+   "death_ground": 0.95,
+   "fly": 1.2,
+   "glide": 2.2,
+   "hurt_air": 1.05,
+   "hurt_ground": 0.7,
+   "idle": 3.2,
+   "land": 1.3,
+   "run": 0.65,
+   "takeoff": 1.25,
+   "walk": 1.2,
+   "warning": 1.9
+  },
+  "names": [
+   "Cliffjaw",
+   "Acaciacrest",
+   "Cinderback",
+   "Sandveil"
+  ],
+  "sets": [
+   "original",
+   "original",
+   "original",
+   "original"
+  ],
+  "variants": [
+   "original",
+   "acaciacrest",
+   "cinderback",
+   "sandveil"
+  ]
+ },
  "gloom_moth": {
   "clips": {
    "air_idle": "hypnotic_hover",
@@ -95,6 +149,271 @@ export const WILD = {
   ],
   "variants": [
    "gloom_moth"
+  ]
+ },
+ "shelltortoise": {
+  "clips": {
+   "death": "death",
+   "death_mode": "death_tucked",
+   "emerge": "emerge",
+   "graze": "graze",
+   "hurt": "hurt",
+   "idle": "idle",
+   "tuck_in": "retreat",
+   "tucked": "tucked",
+   "walk": "walk"
+  },
+  "lengths": {
+   "death": 0.95,
+   "death_tucked": 0.95,
+   "emerge": 1.1,
+   "graze": 3.0,
+   "hurt": 0.35,
+   "idle": 3.6,
+   "retreat": 0.55,
+   "tucked": 2.0,
+   "walk": 1.65
+  },
+  "names": [
+   "Shelltortoise",
+   "Canopyback",
+   "Claycrest",
+   "Cragback",
+   "Duneback",
+   "Petalcap",
+   "Snowcap",
+   "Sporeback"
+  ],
+  "sets": [
+   "original",
+   "canopyback",
+   "canopyback",
+   "canopyback",
+   "canopyback",
+   "canopyback",
+   "canopyback",
+   "canopyback"
+  ],
+  "variants": [
+   "original",
+   "canopyback",
+   "claycrest",
+   "cragback",
+   "duneback",
+   "petalcap",
+   "snowcap",
+   "sporeback"
+  ]
+ },
+ "sprucewarden": {
+  "clips": {
+   "bite": "hunt_bite",
+   "death": "death_collapse",
+   "hurt": "hit_reaction",
+   "idle": "idle",
+   "rest": "resting",
+   "run": "hunt_trot",
+   "sniff": "snow_sniff",
+   "swipe": "paw_swipe",
+   "wake": "wake",
+   "walk": "walk",
+   "warning": "threat_bellow"
+  },
+  "lengths": {
+   "death_collapse": 3.25,
+   "hit_reaction": 0.875,
+   "hunt_bite": 1.5,
+   "hunt_trot": 1.125,
+   "idle": 4.0,
+   "paw_swipe": 1.5,
+   "resting": 1.0,
+   "snow_sniff": 2.5,
+   "threat_bellow": 2.25,
+   "wake": 2.5,
+   "walk": 2.0
+  },
+  "names": [
+   "Sprucewarden",
+   "Armoured Sprucewarden"
+  ],
+  "sets": [
+   "sprucewarden",
+   "armoured"
+  ],
+  "variants": [
+   "sprucewarden",
+   "armoured"
+  ]
+ },
+ "timberhorn": {
+  "clips": {
+   "brake": "charge_brake",
+   "charge": "charge_gallop",
+   "death": "death_collapse",
+   "graze": "graze",
+   "hurt": "hit_reaction",
+   "idle": "idle",
+   "look": "look_around",
+   "run": "charge_gallop",
+   "strip": "strip_bark",
+   "walk": "roam_walk",
+   "warning": "warning_stomp",
+   "windup": "charge_windup"
+  },
+  "lengths": {
+   "charge_brake": 1.375,
+   "charge_gallop": 0.833,
+   "charge_windup": 1.083,
+   "death_collapse": 2.958,
+   "graze": 3.917,
+   "hit_reaction": 0.958,
+   "idle": 4.0,
+   "look_around": 2.667,
+   "roam_walk": 1.833,
+   "strip_bark": 3.833,
+   "warning_stomp": 1.833
+  },
+  "names": [
+   "Timberhorn"
+  ],
+  "sets": [
+   "timberhorn"
+  ],
+  "variants": [
+   "timberhorn"
+  ]
+ },
+ "tumbletusk": {
+  "clips": {
+   "death": "death",
+   "death_mode": "death_resting",
+   "forage": "forage",
+   "hurt": "hurt",
+   "hurt_mode": "hurt_resting",
+   "idle": "idle",
+   "rest": "rest",
+   "rest_in": "lie_down",
+   "rest_out": "get_up",
+   "run": "run",
+   "walk": "walk"
+  },
+  "lengths": {
+   "death": 0.9,
+   "death_resting": 0.9,
+   "forage": 3.65,
+   "get_up": 0.9,
+   "hurt": 0.7,
+   "hurt_resting": 0.8,
+   "idle": 3.2,
+   "lie_down": 1.05,
+   "rest": 3.4,
+   "run": 0.55,
+   "walk": 1.05
+  },
+  "names": [
+   "Tumbletusk",
+   "Acaciathorn",
+   "Boglight",
+   "Cloverback",
+   "Frostglass",
+   "Lichenback",
+   "Patchsnout",
+   "Pinecone",
+   "Red Mesa",
+   "Snowdrift",
+   "Sporecap",
+   "Sunstripe"
+  ],
+  "sets": [
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original"
+  ],
+  "variants": [
+   "original",
+   "acaciathorn",
+   "boglight",
+   "cloverback",
+   "frostglass",
+   "lichenback",
+   "patchsnout",
+   "pinecone",
+   "red_mesa",
+   "snowdrift",
+   "sporecap",
+   "sunstripe"
+  ]
+ },
+ "vinecrawler": {
+  "clips": {
+   "awaken": "awakening",
+   "bite": "bite_lunge",
+   "death": "death_collapse",
+   "hurt": "hit_reaction",
+   "idle": "idle",
+   "slam": "root_slam",
+   "walk": "stalking_walk",
+   "warning": "threat_display"
+  },
+  "lengths": {
+   "awakening": 3.0,
+   "bite_lunge": 1.5,
+   "death_collapse": 3.75,
+   "hit_reaction": 0.875,
+   "idle": 4.0,
+   "root_slam": 2.25,
+   "stalking_walk": 1.75,
+   "threat_display": 2.25
+  },
+  "names": [
+   "Vinecrawler"
+  ],
+  "sets": [
+   "vinecrawler"
+  ],
+  "variants": [
+   "vinecrawler"
+  ]
+ },
+ "vinecrawler_broodling": {
+  "clips": {
+   "bite": "bite_snap",
+   "death": "wilt_collapse",
+   "freeze": "freeze",
+   "hurt": "hit_reaction",
+   "idle": "canopy_idle",
+   "pounce": "canopy_pounce",
+   "resume": "resume_stalk",
+   "run": "canopy_skitter",
+   "walk": "canopy_skitter"
+  },
+  "lengths": {
+   "bite_snap": 0.625,
+   "canopy_idle": 2.75,
+   "canopy_pounce": 1.75,
+   "canopy_skitter": 1.0,
+   "freeze": 0.375,
+   "hit_reaction": 0.625,
+   "resume_stalk": 0.625,
+   "wilt_collapse": 1.875
+  },
+  "names": [
+   "Broodling"
+  ],
+  "sets": [
+   "broodling"
+  ],
+  "variants": [
+   "broodling"
   ]
  }
 };

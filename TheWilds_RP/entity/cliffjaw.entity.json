@@ -1,0 +1,55 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:cliffjaw",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "original": "textures/entity/cliffjaw/original",
+        "acaciacrest": "textures/entity/cliffjaw/acaciacrest",
+        "cinderback": "textures/entity/cliffjaw/cinderback",
+        "sandveil": "textures/entity/cliffjaw/sandveil"
+      },
+      "geometry": {
+        "original": "geometry.wilds_cliffjaw_original",
+        "acaciacrest": "geometry.wilds_cliffjaw_acaciacrest",
+        "cinderback": "geometry.wilds_cliffjaw_cinderback",
+        "sandveil": "geometry.wilds_cliffjaw_sandveil"
+      },
+      "animations": {
+        "original.idle": "animation.wilds_cliffjaw.original.idle",
+        "original.walk": "animation.wilds_cliffjaw.original.walk",
+        "original.run": "animation.wilds_cliffjaw.original.run",
+        "original.air_idle": "animation.wilds_cliffjaw.original.glide",
+        "original.air_move": "animation.wilds_cliffjaw.original.fly",
+        "original.hurt": "animation.wilds_cliffjaw.original.hurt_ground",
+        "original.hurt_air": "animation.wilds_cliffjaw.original.hurt_air",
+        "original.death": "animation.wilds_cliffjaw.original.death_ground",
+        "original.death_air": "animation.wilds_cliffjaw.original.death_air",
+        "original.takeoff": "animation.wilds_cliffjaw.original.takeoff",
+        "original.land": "animation.wilds_cliffjaw.original.land",
+        "original.warning": "animation.wilds_cliffjaw.original.warning",
+        "original.attack": "animation.wilds_cliffjaw.original.attack_ground",
+        "original.attack_air": "animation.wilds_cliffjaw.original.attack_air",
+        "original.launch": "animation.wilds_cliffjaw.original.cliff_launch",
+        "ctrl": "controller.animation.wilds.cliffjaw"
+      },
+      "scripts": {
+        "scale": "0.45",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.cliffjaw"
+      ],
+      "spawn_egg": {
+        "base_color": "#43992f",
+        "overlay_color": "#939ded"
+      }
+    }
+  }
+}

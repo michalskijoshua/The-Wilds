@@ -1,0 +1,63 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:sprucewarden",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "sprucewarden": "textures/entity/sprucewarden/sprucewarden",
+        "armoured": "textures/entity/sprucewarden/armoured",
+        "armoured_l": "textures/entity/sprucewarden/armoured_layer1"
+      },
+      "geometry": {
+        "sprucewarden": "geometry.wilds_sprucewarden_sprucewarden",
+        "armoured": "geometry.wilds_sprucewarden_armoured",
+        "armoured_l": "geometry.wilds_sprucewarden_armoured_layer1"
+      },
+      "animations": {
+        "armoured.idle": "animation.wilds_sprucewarden.armoured.idle",
+        "armoured.walk": "animation.wilds_sprucewarden.armoured.walk",
+        "armoured.run": "animation.wilds_sprucewarden.armoured.hunt_trot",
+        "armoured.hurt": "animation.wilds_sprucewarden.armoured.hit_reaction",
+        "armoured.death": "animation.wilds_sprucewarden.armoured.death_collapse",
+        "armoured.sniff": "animation.wilds_sprucewarden.armoured.snow_sniff",
+        "armoured.rest": "animation.wilds_sprucewarden.armoured.resting",
+        "armoured.wake": "animation.wilds_sprucewarden.armoured.wake",
+        "armoured.warning": "animation.wilds_sprucewarden.armoured.threat_bellow",
+        "armoured.swipe": "animation.wilds_sprucewarden.armoured.paw_swipe",
+        "armoured.bite": "animation.wilds_sprucewarden.armoured.hunt_bite",
+        "sprucewarden.idle": "animation.wilds_sprucewarden.sprucewarden.idle",
+        "sprucewarden.walk": "animation.wilds_sprucewarden.sprucewarden.walk",
+        "sprucewarden.run": "animation.wilds_sprucewarden.sprucewarden.hunt_trot",
+        "sprucewarden.hurt": "animation.wilds_sprucewarden.sprucewarden.hit_reaction",
+        "sprucewarden.death": "animation.wilds_sprucewarden.sprucewarden.death_collapse",
+        "sprucewarden.sniff": "animation.wilds_sprucewarden.sprucewarden.snow_sniff",
+        "sprucewarden.rest": "animation.wilds_sprucewarden.sprucewarden.resting",
+        "sprucewarden.wake": "animation.wilds_sprucewarden.sprucewarden.wake",
+        "sprucewarden.warning": "animation.wilds_sprucewarden.sprucewarden.threat_bellow",
+        "sprucewarden.swipe": "animation.wilds_sprucewarden.sprucewarden.paw_swipe",
+        "sprucewarden.bite": "animation.wilds_sprucewarden.sprucewarden.hunt_bite",
+        "ctrl": "controller.animation.wilds.sprucewarden"
+      },
+      "scripts": {
+        "scale": "0.8",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.sprucewarden",
+        {
+          "controller.render.wilds.sprucewarden_layer": "q.variant < 2"
+        }
+      ],
+      "spawn_egg": {
+        "base_color": "#908288",
+        "overlay_color": "#7fbacf"
+      }
+    }
+  }
+}

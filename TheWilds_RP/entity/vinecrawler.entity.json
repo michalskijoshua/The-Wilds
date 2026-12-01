@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wilds:vinecrawler",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "vinecrawler": "textures/entity/vinecrawler/vinecrawler"
+      },
+      "geometry": {
+        "vinecrawler": "geometry.wilds_vinecrawler_vinecrawler"
+      },
+      "animations": {
+        "vinecrawler.idle": "animation.wilds_vinecrawler.vinecrawler.idle",
+        "vinecrawler.walk": "animation.wilds_vinecrawler.vinecrawler.stalking_walk",
+        "vinecrawler.hurt": "animation.wilds_vinecrawler.vinecrawler.hit_reaction",
+        "vinecrawler.death": "animation.wilds_vinecrawler.vinecrawler.death_collapse",
+        "vinecrawler.awaken": "animation.wilds_vinecrawler.vinecrawler.awakening",
+        "vinecrawler.warning": "animation.wilds_vinecrawler.vinecrawler.threat_display",
+        "vinecrawler.bite": "animation.wilds_vinecrawler.vinecrawler.bite_lunge",
+        "vinecrawler.slam": "animation.wilds_vinecrawler.vinecrawler.root_slam",
+        "ctrl": "controller.animation.wilds.vinecrawler"
+      },
+      "scripts": {
+        "scale": "0.45",
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wilds.vinecrawler"
+      ],
+      "spawn_egg": {
+        "base_color": "#9f394b",
+        "overlay_color": "#c8bcc0"
+      }
+    }
+  }
+}
