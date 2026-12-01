@@ -21,14 +21,25 @@ system.runInterval(guard("beings", () => {
     const p = players.find((x) => x.dimension.id === o.dimension.id && dist(x.location, o.location) < 10);
     if (p && now - (lastWarn.get(o.id) ?? 0) > 20000) { lastWarn.set(o.id, now); anim(o, "oni_cairn", "tree_warning"); beingStats.warnings++; }
   }
-  for (const c of all(COLOSSUS)) {
-    if (curledUntil.has(c.id)) {
-      if (now > curledUntil.get(c.id)) { curledUntil.delete(c.id); anim(c, "meadow_colossus", "uncurl"); system.runTimeout(() => { try { c.triggerEvent("wilds:uncurl"); } catch { /* */ } }, 54); }
-      continue;
-    }
-    if (Math.random() < 0.25) bless(c);
-  }
+  for (const c of all(COLOSSUS)) if (!curledUntil.has(c.id) && !c.getDynamicProperty("wilds:curl_until") && Math.random() < 0.25) bless(c);
 }), 400);   // every 20 s
+// TW33-16 (0.0.34): the curl's deadline is saved on the Colossus (wilds:curl_until, real time), so a Colossus saved or
+// unloaded while curled uncurls when it is back and its 30 s are over. Checked every second.
+function uncurl(c) {
+  curledUntil.delete(c.id);
+  try { c.setDynamicProperty("wilds:curl_until", undefined); } catch { /* */ }
+  anim(c, "meadow_colossus", "uncurl");
+  system.runTimeout(() => { try { if (c.isValid) c.triggerEvent("wilds:uncurl"); } catch { /* */ } }, 54);
+}
+system.runInterval(guard("colossus.curl", () => {
+  const now = Date.now();
+  for (const c of all(COLOSSUS)) {
+    const until = c.getDynamicProperty("wilds:curl_until");
+    if (until === undefined) { if (curledUntil.has(c.id)) curledUntil.delete(c.id); continue; }
+    curledUntil.set(c.id, until);
+    if (now > until) uncurl(c);
+  }
+}), 20);
 
 function bless(c) {
   anim(c, "meadow_colossus", "meadow_blessing"); beingStats.blessings++;
@@ -53,7 +64,7 @@ function bless(c) {
 
 world.afterEvents.entityHurt.subscribe(guard("colossus.hurt", (e) => {
   const c = e.hurtEntity; if (c?.typeId !== COLOSSUS || curledUntil.has(c.id)) return;
-  curledUntil.set(c.id, Date.now() + 30000); beingStats.curls++;
+  curledUntil.set(c.id, Date.now() + 30000); c.setDynamicProperty("wilds:curl_until", Date.now() + 30000); beingStats.curls++;
   anim(c, "meadow_colossus", "curl");
   system.runTimeout(() => { try { if (c.isValid) c.triggerEvent("wilds:curl"); } catch { /* */ } }, 40);
 }), { entityTypes: [COLOSSUS] });

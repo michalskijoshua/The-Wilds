@@ -69,28 +69,6 @@
         }
       }
     },
-    "controller.render.wilds.landmark_marker": {
-      "arrays": {
-        "textures": {
-          "Array.kinds": [
-            "Texture.oni",
-            "Texture.colossus",
-            "Texture.serpent",
-            "Texture.storm",
-            "Texture.herd"
-          ]
-        }
-      },
-      "geometry": "Geometry.default",
-      "materials": [
-        {
-          "*": "Material.default"
-        }
-      ],
-      "textures": [
-        "Array.kinds[query.property('wilds:kind')]"
-      ]
-    },
     "controller.render.wilds.tuskbeast": {
       "geometry": "Array.geos[q.mark_variant * 2 + q.variant]",
       "materials": [

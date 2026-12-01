@@ -4,7 +4,7 @@
 //   Invited:  Climb aboard with my guards
 //   Wild:     a hint on how to tame it
 // The chest and the tower only come with the howdah.
-import { world, system, guard } from "../core/util.js";
+import { world, system, guard, guildsPresent } from "../core/util.js";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ownerOf, ownerNameOf, mayRide, invites, toggleInvite, uninvite } from "./owners.js";
 import { boardCrew, dismountCrew, hasHowdah, isTame } from "./seats.js";
@@ -69,7 +69,8 @@ async function openMenu(p, beast) {
   const f = new ActionFormData().title("Tuskbeast").body(own ? "Your Tuskbeast." : `${ownerNameOf(beast)}'s Tuskbeast. You are invited.`);
   const acts = [];
   if (own && !howdah) { f.button(`§6Build a Howdah§r\n§8${costText()}`); acts.push(() => p.sendMessage(buildHowdah(beast, p))); }
-  if (howdah) { f.button("§2Climb aboard with my guards§r\n§8Your archers and crossbowmen nearby"); acts.push(() => boardCrew(beast, p)); }
+  // TW33-13: without Guilds+ there are no guards: the same button just seats the player
+  if (howdah) { if (guildsPresent()) f.button("§2Climb aboard with my guards§r\n§8Your archers and crossbowmen nearby"); else f.button("§2Climb aboard§r\n§8Take a seat on its back"); acts.push(() => boardCrew(beast, p)); }
   if (howdah && crewAboard) { f.button(`§9Send guards down§r\n§8${own ? "Every guard climbs down" : "Your own guards climb down"}`); acts.push(() => dismountCrew(beast, p)); }
   if (own) { f.button("§bRiders§r\n§8Invite or remove players"); acts.push(() => ridersMenu(p).catch(() => {})); }
   f.button("Close"); acts.push(() => {});

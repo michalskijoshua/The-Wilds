@@ -104,13 +104,19 @@ async function menu(p, k) {
   const f = new ActionFormData().title("Aetherseed Roost")
     .body(!homed ? "Empty. Bring an Original or Bloom Aetherseed close, then give it a home." : here ? "An Aetherseed lives here. It helps the plants around it." : "An Aetherseed lives here, but it is too far away to see right now.");
   const acts = [];
-  if (homed) { f.button("§6Let it go§r\n§8It wanders freely again"); acts.push(() => { freeRoost(k); p.sendMessage("§7The Aetherseed is free to wander."); }); }
+  // TW33-09 (0.0.34): the menu remembers which seed it showed; "Let it go" only frees that seed, and an empty Roost's
+  // choice only fills it if it is still empty (assign checks again).
+  if (homed) { const shown = o.seed; f.button("§6Let it go§r\n§8It wanders freely again"); acts.push(() => {
+    const now = STORE.get(k);
+    if (now?.seed !== shown) return p.sendMessage("§eSomeone changed this Roost while you were looking. Tap it again to see who lives here now.");
+    freeRoost(k); p.sendMessage("§7The Aetherseed is free to wander."); }); }
   else {                                                                  // TW-86: pick one by name, form and distance
     const list = candidates(k);
     if (!list.length) f.body("Empty. Bring an Original or Bloom Aetherseed within 8 blocks, then give it a home.\n§8(A Withered one needs bone meal first.)");
     for (const c of list.slice(0, 6)) {
       const d = Math.round(Math.hypot(c.location.x - o.x, c.location.z - o.z));
-      f.button(`§2${c.nameTag || `${FORM_NAME[formOf(c)]} Aetherseed`}§r\n§8${FORM_NAME[formOf(c)]}, ${d} blocks away`); acts.push(() => p.sendMessage(assign(k, c.id)));
+      f.button(`§2${c.nameTag || `${FORM_NAME[formOf(c)]} Aetherseed`}§r\n§8${FORM_NAME[formOf(c)]}, ${d} blocks away`);
+      acts.push(() => { if (STORE.get(k)?.seed) return p.sendMessage("§eSomeone gave this Roost a seed while you were choosing. Tap it again to see."); p.sendMessage(assign(k, c.id)); });
     }
   }
   f.button("Close"); acts.push(() => {});

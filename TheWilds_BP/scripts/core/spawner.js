@@ -73,13 +73,14 @@ export function squareSpawner(cfg) {
       } catch (err) { save(rk(cx, cz), { v: 2, s: "pending" }); spawnerStats.failed++; dbg(`${key}: spawn failed, will retry: ${err}`); }
     },
     /** Checks the live records of the squares around a player (TW-05). */
-    reconcile(p) {
+    reconcile(p, done) {
       if (p.dimension.id !== "minecraft:overworld") return;
       const c = squareOf(p.location.x, p.location.z), now = Date.now();
       for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
-        const cx = c.cx + dx, cz = c.cz + dz, rec = read(cx, cz);
+        const cx = c.cx + dx, cz = c.cz + dz, k = rk(cx, cz);
+        if (done?.has(k)) continue; done?.add(k);                                   // TW33-32: once per pass
+        const rec = read(cx, cz);
         if (rec?.s !== "live") continue;
-        const k = rk(cx, cz);
         if (!rec.id) { if (now - (rec.t ?? 0) > FAILED_MS) { save(k, { v: 2, s: "pending" }); spawnerStats.failed++; } continue; }
         const e = world.getEntity(rec.id);
         if (e?.isValid) {
@@ -96,7 +97,8 @@ export function squareSpawner(cfg) {
         // reload, or have wandered a little); found -> adopt it and carry on
         const found = dim.getEntities({ location: last, maxDistance: 96 }).find((x) => x.getDynamicProperty("wilds:sq") === `${key}|${cx},${cz}`);
         if (found) { Object.assign(rec, { id: found.id, seen: now, lx: found.location.x, ly: found.location.y, lz: found.location.z, miss: 0 }); save(k, rec); spawnerStats.adopted++; continue; }
-        rec.miss = (rec.miss ?? 0) + 1;
+        if (now - (rec.mt ?? 0) < (CHECK_TICKS / 20) * 1000 - 5000) continue;   // TW33-32: misses are separate checks
+        rec.miss = (rec.miss ?? 0) + 1; rec.mt = now;
         if (rec.miss >= LOST_AFTER) { save(k, { v: 2, s: "gone", t: now, lost: true }); spawnerStats.lost++; dbg(`${key}: square ${cx},${cz}: its creature is lost`); }
         else save(k, rec);
       }
@@ -137,6 +139,7 @@ system.runInterval(guard("squares", () => {
 }), 100);
 system.runInterval(guard("squares.check", () => {
   const players = world.getAllPlayers();
-  for (const s of spawners.values()) for (const p of players) { try { s.reconcile(p); } catch (err) { console.warn(`[wilds] ${s.key} check: ${err}`); } }
+  const done = new Set();
+  for (const s of spawners.values()) for (const p of players) { try { s.reconcile(p, done); } catch (err) { console.warn(`[wilds] ${s.key} check: ${err}`); } }
 }), CHECK_TICKS);
 export const allSpawners = () => [...spawners.values()];

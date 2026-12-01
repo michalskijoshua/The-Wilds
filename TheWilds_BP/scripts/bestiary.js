@@ -13,14 +13,17 @@ const PAGES = [
     "§lMeeting one:§r it is shy and runs from people. §eSneak§r and hold raw meat and it will let you come close.",
     "§lTaming:§r feed it raw meat (beef, pork, mutton, chicken or rabbit). It may take a few tries.",
     "§lA hurt lynx:§r sometimes you find one resting and limping. Feed it raw meat until it is better, and it will choose you as its friend.",
-    "§lYour lynx:§r tap it with an empty hand: Follow, Stay or Wander. Raw meat makes it do a trick: a spin, a paw, a listen, or it hides and pops back out. It protects you.",
+    "§lYour lynx:§r tap it with an empty hand: Follow, Stay or Wander. It protects you.",
+    "§lFeeding:§r raw meat heals your lynx by 2 hearts every time and makes it do a trick: a spin, a paw, a listen, or it hides and pops back out.",
     "§lIf it gets hurt:§r it never dies; it lies down knocked out. Feed it raw meat to help it up. It is saved from lava, water and falling out of the world.",
     "§lLost it?§r Use your Companion Whistle (bone + iron nugget) to call it back.",
     "§lGives:§r fur. It does not have babies."] },
   { name: "Kindlesprite", icon: "§6", text: [
     "§lWhere:§r drifting through forests at dusk and at night. Hearth in most forests, Autumn in birch and dark forests, Frost in the snow, Verdant in jungles and swamps, Umbral in the pale, cursed Pale Garden.",
-    "§lMaking friends:§r place a lantern near one (or tap a lantern you already have) and wait. A sprite floats over and flies inside. The lantern is now its home.",
-    "§lYour lantern:§r break it to carry it. Use it in the air to let the sprite out. Hold the lantern and the sprite follows you. Place or hang the lantern and it stays close by. Use the lantern again to call it back inside.",
+    "§lMaking friends:§r place a lantern near one and wait. A newly placed lantern calls for 20 minutes. Tap a lantern with an empty hand and it keeps calling until a sprite comes (or you break it). A sprite floats over and flies inside: the lantern is now its home.",
+    "§lYour lantern:§r break it to carry it. Use it in the air to let the sprite out. Hold the lantern and the sprite follows you, even through portals. Place or hang the lantern and it stays close by. Use the lantern again to call it back inside.",
+    "§lLost sprite?§r Use its lantern (or tap the placed lantern). If the sprite is far away, in another world or out of reach, the bond pulls it straight home into the lantern.",
+    "§lGifts:§r you can give a lantern to a friend. Whoever holds the lantern looks after the sprite.",
     "§lPowers (only when it is out):§r Hearth pushes monsters away. Autumn helps crops grow. Frost slows monsters down. Verdant heals players nearby.",
     "§cUmbral calls monsters to it from far away. Be ready to fight!",
     "§lSafe:§r a bonded sprite never dies; if it is hurt badly it hides back in its lantern."] },
@@ -36,6 +39,7 @@ const PAGES = [
   { name: "Pebble Mimic", icon: "§7", text: [
     "§lWhere:§r on stony ground and in caves. It looks like a little rock that wakes up.",
     "§lChanging:§r the first block it touches decides what it turns into: stone, moss, sand, clay, coal... and rarely copper, iron, gold, diamond or even netherite! It only changes once.",
+    "§lNot every Mimic can become rare:§r each one is born able to reach only some materials. Most can only turn common (stone, moss, sand, clay, coal); a few can reach copper or iron; very few gold, diamond or netherite. Touching a richer block does nothing if it can't.",
     "§lBreeding:§r feed two grown Mimics cobblestone. Babies grow up in 20 minutes; feeding a baby cobblestone helps it grow. Lead them with cobblestone in your hand.",
     "§lHarvesting:§r only a §epickaxe§r works. A Mimic mined with a pickaxe drops what it is made of. Hit with anything else, it drops nothing."] },
   { name: "Aetherseed", icon: "§d", text: [

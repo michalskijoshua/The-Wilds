@@ -47,6 +47,7 @@ const besideBeast = (beast, i) => onBeast(beast, i % 2 ? 3 : -3, 0.5, i < 2 ? 0 
 /** Guards climb down. TW-12 (0.0.19): the beast's owner sends down every guard; anyone else only their own guards
  *  (tag ih_merc:<their id>). The crew record drops them at once, so they are never pulled back on (TW-13). */
 export function dismountCrew(beast, player) {
+  boardRound.set(beast.id, (boardRound.get(beast.id) ?? 0) + 1);            // TW33-27: guards on their way stop
   const rd = rideable(beast), mine = !player || ownerOf(beast) === player.id;
   const crew = rd.getRiders().filter((m) => isCrewType(m) && (mine || m.hasTag(`ih_merc:${player.id}`)));
   crew.forEach((m, i) => { try { rd.ejectRider(m); m.teleport(besideBeast(beast, i)); } catch { /* */ } });
@@ -89,10 +90,14 @@ const playerFirst = arrange;
 
 /** Menu: "Climb aboard with my guards". The player takes a seat (the neck if free), then their own archers and
  *  crossbowmen within 24 blocks fill the free howdah seats. */
+// TW33-27 (0.0.34): each guard is committed on his own: the seat, the guard and the rider are checked again when he
+// sits, and only his id is merged into the crew record as it is at that moment (never an older copy). Sending guards
+// down (or the boarder leaving the beast) cancels guards still on their way (the per-beast boarding round).
+const boardRound = new Map();   // beast id -> round number; a new dismount bumps it
 export function boardCrew(beast, player) {
   const rd = rideable(beast);
   if (!mayRide(player, beast)) return player.sendMessage(`§eThis Tuskbeast belongs to ${ownerNameOf(beast)}. Ask them to invite you.`);
-  if (!hasHowdah(beast)) return player.sendMessage("§eGuards need a howdah to ride in. Build one from this menu first.");
+  if (!hasHowdah(beast)) return player.sendMessage(guildsPresent() ? "§eGuards need a howdah to ride in. Build one from this menu first." : "§eBuild a howdah first: then up to 4 riders fit on its back.");
   if (!rd.getRiders().some((r) => r.id === player.id)) {
     if (rd.getRiders().filter((r) => !isKeeper(r)).length >= SEATS) return player.sendMessage("§eEvery seat is taken.");
     const k = rd.getRiders().find(isKeeper); if (k) { try { rd.ejectRider(k); k.remove(); } catch { /* */ } }
@@ -107,12 +112,15 @@ export function boardCrew(beast, player) {
     .sort((a, b) => dist(a.location, beast.location) - dist(b.location, beast.location))
     .slice(0, free);
   if (!cands.length) return player.sendMessage("§7No archers or crossbowmen of yours within 24 blocks.");
-  const crew = crewOf(beast);
+  const round = boardRound.get(beast.id) ?? 0;
   cands.forEach((m, i) => {
     m.teleport(besideBeast(beast, i));
     system.runTimeout(guard("seat", () => {
-      if (!m.isValid || !beast.isValid) return;
-      if (rideable(beast).addRider(m)) { if (!crew.includes(m.id)) crew.push(m.id); setCrew(beast, crew); }
+      if (!m.isValid || !beast.isValid || (boardRound.get(beast.id) ?? 0) !== round) return;   // sent down meanwhile
+      if (!player.isValid || !mayRide(player, beast) || !m.hasTag(`ih_merc:${player.id}`) || ridingOn(m) || unfit(m)) return;
+      const r = rideable(beast);
+      if (r.getRiders().filter((x) => !isKeeper(x)).length >= SEATS) return player.sendMessage(`§e${m.nameTag || "A guard"} found no free seat.`);
+      if (r.addRider(m)) { const crew = crewOf(beast); if (!crew.includes(m.id)) { crew.push(m.id); setCrew(beast, crew); } }
       else player.sendMessage(`§e${m.nameTag || "A guard"} could not take a seat.`);
     }), 4 + i);
   });
