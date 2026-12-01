@@ -313,6 +313,87 @@
       "textures": [
         "Texture.glow"
       ]
+    },
+    "controller.render.wilds.carapex": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.original",
+            "Geometry.cloverwing",
+            "Geometry.duneglass",
+            "Geometry.sunband",
+            "Geometry.moonwing",
+            "Geometry.emberback",
+            "Geometry.mossback"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.original",
+            "Texture.cloverwing",
+            "Texture.duneglass",
+            "Texture.sunband",
+            "Texture.moonwing",
+            "Texture.emberback",
+            "Texture.mossback"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.gloom_moth": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.gloom_moth"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.gloom_moth"
+          ]
+        }
+      }
+    },
+    "controller.render.wilds.gloom_moth_layer": {
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ],
+      "arrays": {
+        "geometries": {
+          "Array.g": [
+            "Geometry.gloom_moth_l"
+          ]
+        },
+        "textures": {
+          "Array.t": [
+            "Texture.gloom_moth_l"
+          ]
+        }
+      }
     }
   }
 }

@@ -418,6 +418,9 @@
     },
     "wilds_thorn_druid_boots": {
       "textures": "textures/items/wilds/armour/thorn_druid_boots"
+    },
+    "wilds_oni_heart": {
+      "textures": "textures/items/wilds/oni_heart"
     }
   }
 }

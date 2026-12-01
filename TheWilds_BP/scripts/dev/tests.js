@@ -36,6 +36,8 @@ import { beingStats } from "../landmarks/beings.js";
 import { guidePages } from "../bestiary.js";
 import { animStats, testStomp, testCharge } from "../tusk/anim.js";
 import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock, ksMode, testDrawHome, testRec, ksClaims, testItem } from "../kindlesprite.js";
+import { wildStats, wildInfo as creatureInfo, wildEngage } from "../wildlife.js";
+import { fightStats, fightInfo } from "../core/fight.js";
 import { bloomVisit, looksAt, spawnBloomling, bloomStats, LOOKS as BLOOM_LOOKS } from "../bloomling.js";
 import { seedSpawner, spawnSeed, boneMeal, seedReport, summonZombie, snuff, villageCheck } from "../aether/life.js";
 
@@ -72,6 +74,9 @@ const TESTS = {
   ks_info: (p) => { for (const e of p.dimension.getEntities({ type: "wilds:kindlesprite", location: p.location, maxDistance: 32 })) p.sendMessage(ksInfo(e));
     const b = p.dimension.getBlock(p.location); p.sendMessage(`block ${b?.typeId} ${JSON.stringify(b?.permutation.getAllStates())} bond ${bondAtBlock(p.dimension.id, p.location)}`); p.sendMessage(`lures ${JSON.stringify(ksLures())} ${JSON.stringify(ksStats)}`); },
   ks_lure: (p, [keep]) => p.sendMessage(`lure ${testLure(p, p.location, keep === "keep")}`),
+  cr: (p, [type, look]) => { const e = p.dimension.spawnEntity(`wilds:${type}`, p.location, look ? { spawnEvent: `wilds:spawn_${look}` } : undefined); p.sendMessage(`spawned ${e.id}`); },
+  cr_info: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 24, families: ["wilds"] })) p.sendMessage(`${creatureInfo(e)} hp ${e.getComponent("minecraft:health")?.currentValue} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} fight ${fightInfo(e)}`); p.sendMessage(`wild ${JSON.stringify(wildStats)} fight ${JSON.stringify(fightStats)} armour ${JSON.stringify(armourStats)}`); },
+  cr_fight: (p, [type]) => { const e = p.dimension.getEntities({ type: `wilds:${type}`, location: p.location, maxDistance: 24, closest: 1 })[0]; const m = p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: 24 }).find((x) => !x.typeId.startsWith("wilds:")); p.sendMessage(`engage ${e?.id} -> ${m?.typeId}: ${e && m ? wildEngage(e, m) : "nothing"}`); },
   ks_home: (p, [bond]) => p.sendMessage(testDrawHome(bond)),
   ks_rec: (p, [bond]) => p.sendMessage(`rec ${JSON.stringify(testRec(bond))} claims ${JSON.stringify(ksClaims())} stats ${JSON.stringify(ksStats)}`),
   ks_drop: (p, [bond]) => { const it = testItem(bond); if (!it) return p.sendMessage("no record"); p.dimension.spawnItem(it, p.location); p.sendMessage(`dropped lantern item for ${bond}: bond property ${it.getDynamicProperty("wilds:bond")} lore ${JSON.stringify(it.getLore())}`); },

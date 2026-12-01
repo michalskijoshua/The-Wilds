@@ -1,0 +1,392 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wilds.carapex": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            {
+              "original.idle": "q.variant == 0"
+            },
+            {
+              "original.idle": "q.variant == 1"
+            },
+            {
+              "original.idle": "q.variant == 2"
+            },
+            {
+              "original.idle": "q.variant == 3"
+            },
+            {
+              "original.idle": "q.variant == 4"
+            },
+            {
+              "original.idle": "q.variant == 5"
+            },
+            {
+              "original.idle": "q.variant == 6"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "takeoff": "q.mark_variant == 1"
+            },
+            {
+              "walk": "q.modified_move_speed > 0.05"
+            }
+          ]
+        },
+        "walk": {
+          "animations": [
+            {
+              "original.walk": "q.variant == 0"
+            },
+            {
+              "original.walk": "q.variant == 1"
+            },
+            {
+              "original.walk": "q.variant == 2"
+            },
+            {
+              "original.walk": "q.variant == 3"
+            },
+            {
+              "original.walk": "q.variant == 4"
+            },
+            {
+              "original.walk": "q.variant == 5"
+            },
+            {
+              "original.walk": "q.variant == 6"
+            }
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "takeoff": "q.mark_variant == 1"
+            },
+            {
+              "run": "q.modified_move_speed > 0.6"
+            },
+            {
+              "idle": "!(q.modified_move_speed > 0.05)"
+            }
+          ]
+        },
+        "run": {
+          "animations": [
+            {
+              "original.run": "q.variant == 0"
+            },
+            {
+              "original.run": "q.variant == 1"
+            },
+            {
+              "original.run": "q.variant == 2"
+            },
+            {
+              "original.run": "q.variant == 3"
+            },
+            {
+              "original.run": "q.variant == 4"
+            },
+            {
+              "original.run": "q.variant == 5"
+            },
+            {
+              "original.run": "q.variant == 6"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "hurt": "q.hurt_time > 0"
+            },
+            {
+              "walk": "q.modified_move_speed <= 0.6"
+            }
+          ]
+        },
+        "hurt": {
+          "animations": [
+            {
+              "original.hurt": "q.variant == 0"
+            },
+            {
+              "original.hurt": "q.variant == 1"
+            },
+            {
+              "original.hurt": "q.variant == 2"
+            },
+            {
+              "original.hurt": "q.variant == 3"
+            },
+            {
+              "original.hurt": "q.variant == 4"
+            },
+            {
+              "original.hurt": "q.variant == 5"
+            },
+            {
+              "original.hurt": "q.variant == 6"
+            }
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "idle": "q.all_animations_finished || q.hurt_time <= 0"
+            }
+          ]
+        },
+        "dead": {
+          "animations": [
+            {
+              "original.death": "q.variant == 0"
+            },
+            {
+              "original.death": "q.variant == 1"
+            },
+            {
+              "original.death": "q.variant == 2"
+            },
+            {
+              "original.death": "q.variant == 3"
+            },
+            {
+              "original.death": "q.variant == 4"
+            },
+            {
+              "original.death": "q.variant == 5"
+            },
+            {
+              "original.death": "q.variant == 6"
+            }
+          ]
+        },
+        "air": {
+          "animations": [
+            {
+              "original.air_idle": "q.variant == 0"
+            },
+            {
+              "original.air_idle": "q.variant == 1"
+            },
+            {
+              "original.air_idle": "q.variant == 2"
+            },
+            {
+              "original.air_idle": "q.variant == 3"
+            },
+            {
+              "original.air_idle": "q.variant == 4"
+            },
+            {
+              "original.air_idle": "q.variant == 5"
+            },
+            {
+              "original.air_idle": "q.variant == 6"
+            }
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead_air": "!q.is_alive"
+            },
+            {
+              "hurt_air": "q.hurt_time > 0"
+            },
+            {
+              "land": "q.mark_variant == 0"
+            },
+            {
+              "air_move": "q.modified_move_speed > 0.08"
+            }
+          ]
+        },
+        "air_move": {
+          "animations": [
+            {
+              "original.air_move": "q.variant == 0"
+            },
+            {
+              "original.air_move": "q.variant == 1"
+            },
+            {
+              "original.air_move": "q.variant == 2"
+            },
+            {
+              "original.air_move": "q.variant == 3"
+            },
+            {
+              "original.air_move": "q.variant == 4"
+            },
+            {
+              "original.air_move": "q.variant == 5"
+            },
+            {
+              "original.air_move": "q.variant == 6"
+            }
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "dead_air": "!q.is_alive"
+            },
+            {
+              "hurt_air": "q.hurt_time > 0"
+            },
+            {
+              "land": "q.mark_variant == 0"
+            },
+            {
+              "air": "q.modified_move_speed <= 0.08"
+            }
+          ]
+        },
+        "hurt_air": {
+          "animations": [
+            {
+              "original.hurt_air": "q.variant == 0"
+            },
+            {
+              "original.hurt_air": "q.variant == 1"
+            },
+            {
+              "original.hurt_air": "q.variant == 2"
+            },
+            {
+              "original.hurt_air": "q.variant == 3"
+            },
+            {
+              "original.hurt_air": "q.variant == 4"
+            },
+            {
+              "original.hurt_air": "q.variant == 5"
+            },
+            {
+              "original.hurt_air": "q.variant == 6"
+            }
+          ],
+          "transitions": [
+            {
+              "dead_air": "!q.is_alive"
+            },
+            {
+              "air": "q.all_animations_finished || q.hurt_time <= 0"
+            }
+          ]
+        },
+        "dead_air": {
+          "animations": [
+            {
+              "original.death_air": "q.variant == 0"
+            },
+            {
+              "original.death_air": "q.variant == 1"
+            },
+            {
+              "original.death_air": "q.variant == 2"
+            },
+            {
+              "original.death_air": "q.variant == 3"
+            },
+            {
+              "original.death_air": "q.variant == 4"
+            },
+            {
+              "original.death_air": "q.variant == 5"
+            },
+            {
+              "original.death_air": "q.variant == 6"
+            }
+          ]
+        },
+        "takeoff": {
+          "animations": [
+            {
+              "original.takeoff": "q.variant == 0"
+            },
+            {
+              "original.takeoff": "q.variant == 1"
+            },
+            {
+              "original.takeoff": "q.variant == 2"
+            },
+            {
+              "original.takeoff": "q.variant == 3"
+            },
+            {
+              "original.takeoff": "q.variant == 4"
+            },
+            {
+              "original.takeoff": "q.variant == 5"
+            },
+            {
+              "original.takeoff": "q.variant == 6"
+            }
+          ],
+          "transitions": [
+            {
+              "dead_air": "!q.is_alive"
+            },
+            {
+              "air": "q.all_animations_finished"
+            }
+          ]
+        },
+        "land": {
+          "animations": [
+            {
+              "original.land": "q.variant == 0"
+            },
+            {
+              "original.land": "q.variant == 1"
+            },
+            {
+              "original.land": "q.variant == 2"
+            },
+            {
+              "original.land": "q.variant == 3"
+            },
+            {
+              "original.land": "q.variant == 4"
+            },
+            {
+              "original.land": "q.variant == 5"
+            },
+            {
+              "original.land": "q.variant == 6"
+            }
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "idle": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
