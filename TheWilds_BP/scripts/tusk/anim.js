@@ -13,6 +13,7 @@
 // Numbers are first-pass tuning (Director: not locked).
 import { world, system, EntityDamageCause } from "@minecraft/server";
 import { guard, dbg, dist, sfx } from "../core/util.js";
+import { sees } from "../core/fight.js";
 
 const TB = "wilds:tuskbeast";
 const KINDS = ["savanna", "badlands", "tundra"];
@@ -132,9 +133,10 @@ function charge(b, target) {
     const d = dist(b.location, target.location);
     if (!hit && d < 3.2) {                                                // contact: the ram, one hit
       hit = true; play(b, "ram"); animStats.rams++;
-      system.runTimeout(() => {
-        if (!b.isValid || !target.isValid || dist(b.location, target.location) > 4) return;
-        try { target.applyDamage(TUNE.ramDamage, { cause: EntityDamageCause.entityAttack, damagingEntity: b }); } catch { /* */ }
+      system.runTimeout(() => {                                           // TW34-30: still wild, same dimension, close, nothing solid between
+        if (!b.isValid || !target.isValid || isTame(b) || target.dimension.id !== b.dimension.id || dist(b.location, target.location) > 4 || !sees(b, target)) return;
+        let landed = false; try { landed = target.applyDamage(TUNE.ramDamage, { cause: EntityDamageCause.entityAttack, damagingEntity: b }) !== false; } catch { /* */ }
+        if (!landed) return;
         const dx = target.location.x - b.location.x, dz = target.location.z - b.location.z, n = Math.hypot(dx, dz) || 1;
         try { target.applyKnockback({ x: (dx / n) * TUNE.ramKnock, z: (dz / n) * TUNE.ramKnock }, 0.4); } catch { /* */ }
         sfx(b.dimension, "mob.ravager.bite", b.location);
@@ -166,24 +168,41 @@ system.runInterval(guard("tusk.stomp", () => {
       if (now - s.lastStomp < TUNE.stompCooldownMs || wounded(b)) continue;
       s.lastStomp = now; animStats.stomps++;
       play(b, "rear_stomp"); s.busyUntil = now + 2400;
-      system.runTimeout(guard("tusk.stomp.hit", () => stompImpact(b, rs.map((r) => r.id))), 30);   // front feet land at 1.5 s
+      const tok = s.stompTok = (s.stompTok ?? 0) + 1, dimId = b.dimension.id;
+      system.runTimeout(guard("tusk.stomp.hit", () => stompImpact(b, rs.map((r) => r.id), { tok, driver: driver.id, dimId })), 30);   // front feet land at 1.5 s
     }
   }
 }), 2);
-function stompImpact(b, riderIds) {
+// TW34-30 (0.0.35): the stomp lands only if it is still the same stomp, the same driver is still in the driver's seat,
+// the beast is in the same dimension and not wounded; each monster must be in reach and not behind solid blocks.
+// Targets are unchanged (monsters only; never riders, guards or tamed animals) and the Howdah's mode doesn't apply.
+function stompImpact(b, riderIds, chk) {
   if (!b.isValid) return;
+  if (chk) {
+    const s = state.get(b.id), d = riders(b)[0];
+    if (!s || s.stompTok !== chk.tok || d?.id !== chk.driver || b.dimension.id !== chk.dimId || wounded(b)) { animStats.stompVoid = (animStats.stompVoid ?? 0) + 1; return; }
+  }
   let r = 0; try { r = (b.getRotation().y * Math.PI) / 180; } catch { /* */ }
   const front = { x: b.location.x - Math.sin(r) * 2, y: b.location.y, z: b.location.z + Math.cos(r) * 2 };
   try { b.dimension.spawnParticle("minecraft:large_explosion", front); } catch { /* */ }
   sfx(b.dimension, "mob.ravager.stun", front);
   for (const m of b.dimension.getEntities({ location: front, maxDistance: TUNE.stompRadius, families: ["monster"] })) {
-    if (riderIds.includes(m.id) || isGuard(m) || m.getComponent("minecraft:is_tamed")) continue;
-    try { m.applyDamage(TUNE.stompDamage, { cause: EntityDamageCause.entityAttack, damagingEntity: b }); } catch { /* */ }
+    if (riderIds.includes(m.id) || isGuard(m) || m.getComponent("minecraft:is_tamed") || !seesFrom(b, front, m)) continue;
+    let landed = false; try { landed = m.applyDamage(TUNE.stompDamage, { cause: EntityDamageCause.entityAttack, damagingEntity: b }) !== false; } catch { /* */ }
+    if (!landed) continue;
     const dx = m.location.x - b.location.x, dz = m.location.z - b.location.z, n = Math.hypot(dx, dz) || 1;
     try { m.applyKnockback({ x: (dx / n) * TUNE.stompKnock, z: (dz / n) * TUNE.stompKnock }, TUNE.stompLift); } catch { /* */ }
     animStats.stompHits++;
   }
   dbg(`stomp: ${animStats.stompHits} hits so far`);
+}
+/** Nothing solid between the stomp's landing spot (a little above it) and the monster. */
+function seesFrom(b, front, m) {
+  try {
+    const from = { x: front.x, y: front.y + 1, z: front.z }, to = { x: m.location.x, y: m.location.y + 0.8, z: m.location.z };
+    const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, len = Math.hypot(d.x, d.y, d.z); if (len < 0.5) return true;
+    return !b.dimension.getBlockFromRay(from, { x: d.x / len, y: d.y / len, z: d.z / len }, { maxDistance: len, includeLiquidBlocks: false, includePassableBlocks: false });
+  } catch { return false; }
 }
 /** Test hook: a stomp as if the driver pressed jump. */
 export function testStomp(b) { const s = st(b); s.lastStomp = Date.now(); play(b, "rear_stomp"); system.runTimeout(() => stompImpact(b, riders(b).map((r) => r.id)), 30); }

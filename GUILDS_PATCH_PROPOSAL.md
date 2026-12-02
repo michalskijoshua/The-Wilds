@@ -112,3 +112,27 @@ The Wilds checks ownership itself (the player id must own the companion), never 
 4. Optional, for parts 4 and TW-55/56: answer the hello with `wilds:guilds_hello {"version":"0.9.x","caps":[...]}`
    listing what Guilds+ supports (for example `membership.v1` once the `guilds_member:<owner id>` tag exists,
    `alliances.v1`, `wounded.v1`). The Wilds will only use a feature Guilds+ says it has.
+
+## Part 6 (proposed 2 Dec 2026, The Wilds 0.0.35, not applied): guild relations and land for the Howdah's modes
+
+The Director approved two Howdah modes (Defensive / Attack). In Attack mode the Howdah's guards may shoot neutral and
+enemy guilds' players and hires, and never their own or allied guilds'. The Wilds can already see a player's guild (the
+badge `guilds_member:<Master id>`) and a guard's hirer (`ih_merc:<player id>`), but **not how two guilds stand** and
+**not where a guild's land is**. Until Guilds+ says so, The Wilds treats every other guild's players and hires as
+protected (unknown is never taken for neutral), so Attack mode only reaches players with no guild and creatures.
+
+**The Guilds+ side (small, read-only, no gameplay change in Guilds+):**
+1. Whenever a relation changes (Allied / Hostile / war starts or ends), a guild's table is placed, packed or moved, or a
+   guild is made or disbanded, and once 5 s after the world loads, send:
+   ```js
+   system.sendScriptEvent("wilds:guilds_diplomacy", JSON.stringify({
+     rel: { "<masterA>|<masterB>": "allied" | "hostile" | "war" },   // only pairs that are not Neutral
+     lands: [{ g: "<master id>", dim: "minecraft:overworld", x: table.x, z: table.z, r: TERRITORY }],   // g.table ?? g.packed
+   }));
+   ```
+2. Add `"diplomacy.v1"` to the caps of a `wilds:guilds_hello` reply (Part 5, item 4), if that reply is ever added.
+
+The Wilds side is done (0.0.35, `scripts/core/diplomacy.js`): it accepts the event only from another pack's script,
+keeps the last copy in memory, and uses it only to decide who the Howdah may shoot and which villagers and farm animals
+are inside a town. Workers that carry no hirer tag stay protected either way (their owner can't be read from outside
+Guilds+); a `ih_merc`-style tag on workers would let Attack mode tell them apart too.

@@ -1,6 +1,6 @@
 # The Wilds: rules of the house
 
-A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.34**.
+A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.35**.
 Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works alone; Guilds+ is detected at runtime.
 
 ## Who's who
@@ -27,7 +27,7 @@ Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works al
 ## Build and test
 ```bash
 python3 tools/kindlesprite_build.py      # (and lynx_build, armour_build, landmark_build, egg_build, wildlife_build ...)
-python3 tools/set_version.py 0.0.34      # bump for every build handed to the Director
+python3 tools/set_version.py 0.0.35      # bump for every build handed to the Director
 bash tools/package.sh                    # dist/TheWilds_v<ver>.mcaddon
 bash tools/tests/run.sh                  # unit tests
 python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE=1 python3 tools/combine.py
@@ -38,6 +38,10 @@ python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE
 - Codex's models face +Z; the tools turn them to Bedrock's -Z (`tools/armour_models.flipped`). Whole-body armour models are
   split into the four pieces by `tools/armour_models.py` (an assignment table per set in `tools/armour_build.py`).
 - Fights go through `scripts/core/fight.js` (warning, one hit per attack, cooldowns, leash); new creatures register there.
+  Queued hits carry the fight's token and re-check everything at impact; species pace with `gap`; `hold()` keeps one out.
+- Every Tuskbeast shot (tower, seated guards' own arrows, bolt bonus) asks `tusk/target.js` `mayShoot` (Howdah mode).
+  Guild relations/land come only from Guilds+'s `wilds:guilds_diplomacy` event (`core/diplomacy.js`); unknown = protected.
+- Unique rewards use `core/txn.js` `giveKept` (never dropped). Saved creature states use real-time deadlines (Colossus).
 - Decisions the Director delegated (1 Dec 2026) are logged in `docs/DECISIONS_v<ver>.md`; designs from scratch
   (unapproved armour builds, candidate weapons) need the Director before they are enabled.
 - Server: `bash tools/bds_install.sh -s <bds> -g <GuildsPlus>/build -f`, `bash tools/bds_run.sh <bds> 3000` (background),

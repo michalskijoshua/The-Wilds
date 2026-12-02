@@ -6,10 +6,12 @@
 //
 // The tower: guards can't aim well from inside the howdah, so the tower shoots for them. Every seated archer or
 // crossbowman adds shots: archer 1 arrow every 1.5 s; crossbowman 1 bolt every 2.5 s, faster and +2 damage on a hit.
-// Arrows leave from the top of the howdah at the nearest hostile mob in sight (24 blocks), and come out of the Howdah
-// chest (open your inventory while driving). The guards' own attacks are left alone.
+// Arrows leave from the top of the howdah at the nearest target in sight (24 blocks) that the beast's mode allows
+// (tusk/target.js: Defensive = hostile mobs, Attack = also enemies; 0.0.35), and come out of the Howdah chest (open your
+// inventory while driving). The guards' own arrows follow the same rule (tusk/crewguard.js).
 import { world, system, guard, dist, guildsPresent, dbg, entityById, each } from "../core/util.js";
 import { ownerOf, ownerNameOf, claim, mayRide } from "./owners.js";
+import { mayShoot, modeOf } from "./target.js";
 
 const BEAST = "wilds:tuskbeast";
 const RANGED = new Set(["guilds:merc_archer", "guilds:merc_crossbowman"]);
@@ -118,6 +120,7 @@ export function boardCrew(beast, player) {
     system.runTimeout(guard("seat", () => {
       if (!m.isValid || !beast.isValid || (boardRound.get(beast.id) ?? 0) !== round) return;   // sent down meanwhile
       if (!player.isValid || !mayRide(player, beast) || !m.hasTag(`ih_merc:${player.id}`) || ridingOn(m) || unfit(m)) return;
+      if (ridingOn(player)?.id !== beast.id) return;                                       // TW33-27: the boarder got off meanwhile
       const r = rideable(beast);
       if (r.getRiders().filter((x) => !isKeeper(x)).length >= SEATS) return player.sendMessage(`§e${m.nameTag || "A guard"} found no free seat.`);
       if (r.addRider(m)) { const crew = crewOf(beast); if (!crew.includes(m.id)) { crew.push(m.id); setCrew(beast, crew); } }
@@ -194,23 +197,27 @@ function takeArrow(beast) {
   }
   return false;
 }
-function validTarget(t) {
-  if (!t.isValid || isPlayer(t)) return false;
-  if (!t.matches({ families: ["monster"] })) return false;                    // hostile mobs only
-  if (t.matches({ families: ["ironhome_mercenary"] }) || t.matches({ families: ["wilds"] })) return false;
-  return !t.getTags().some((tag) => tag.startsWith("ih_merc:"));
-}
-function clearLine(dim, from, to) {
+// TW34-26 (0.0.35): one rule for every shot (tusk/target.js); The Wilds' own hostile creatures count now.
+function clearLine(beast, from, t) {
+  const dim = beast.dimension, to = { x: t.location.x, y: t.location.y + 1, z: t.location.z };
   const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, len = Math.hypot(d.x, d.y, d.z);
   const dir = { x: d.x / len, y: d.y / len, z: d.z / len };
   if (dim.getBlockFromRay(from, dir, { maxDistance: len, includeLiquidBlocks: false, includePassableBlocks: false })) return false;
-  try { return dim.getEntitiesFromRay(from, dir, { maxDistance: len, type: "minecraft:player" }).length === 0; } catch { return true; }  // never through a player
+  try {                                                                        // nobody protected in the way (as far as a ray can tell)
+    for (const h of dim.getEntitiesFromRay(from, dir, { maxDistance: len })) {
+      const x = h.entity; if (!x?.isValid || x.id === t.id || x.id === beast.id || h.distance > len - 0.5) continue;
+      if (rideable(beast).getRiders().some((r) => r.id === x.id)) continue;
+      if (!mayShoot(beast, x)) return false;
+    }
+  } catch { /* */ }
+  return true;
 }
 function towerTarget(beast, from) {
-  const dim = beast.dimension;
-  return dim.getEntities({ location: from, maxDistance: RANGE, families: ["monster"] }).filter(validTarget)
+  const dim = beast.dimension, mode = modeOf(beast);
+  const q = mode === "attack" ? { location: from, maxDistance: RANGE } : { location: from, maxDistance: RANGE, families: ["monster"] };
+  return dim.getEntities(q).filter((x) => mayShoot(beast, x, mode))
     .sort((a, b) => dist(a.location, from) - dist(b.location, from))
-    .find((x) => clearLine(dim, from, { x: x.location.x, y: x.location.y + 1, z: x.location.z }));
+    .find((x) => clearLine(beast, from, x));
 }
 function fire(beast, from, t, shooter, gun) {
   const dim = beast.dimension;
@@ -220,7 +227,7 @@ function fire(beast, from, t, shooter, gun) {
   const n = Math.hypot(aim.x, aim.y, aim.z), dir = { x: aim.x / n, y: aim.y / n, z: aim.z / n };
   const arrow = dim.spawnEntity("minecraft:arrow", { x: from.x + dir.x * 0.6, y: from.y + dir.y * 0.6, z: from.z + dir.z * 0.6 });
   arrow.setDynamicProperty("wilds:scripted", true);
-  if (gun.bonus) { bolts.set(arrow.id, [gun.bonus, system.currentTick]); stats.bolts++; }
+  if (gun.bonus) { bolts.set(arrow.id, [gun.bonus, system.currentTick, beast.id]); stats.bolts++; }
   const pr = arrow.getComponent("minecraft:projectile");
   pr.owner = shooter;                                                          // the guard: friendly-fire guard and Guilds+ know him
   pr.shoot({ x: dir.x * gun.speed, y: dir.y * gun.speed, z: dir.z * gun.speed }, { uncertainty: SPREAD });
@@ -234,7 +241,7 @@ system.runInterval(guard("tower", () => {
     const ready = crew.filter((m) => (nextShot.get(m.id) ?? 0) <= now);
     if (!ready.length) return;
     const from = onBeast(beast, ...TOWER), t = towerTarget(beast, from);
-    if (!t) return;
+    if (!t || !mayShoot(beast, t)) return;                                       // checked again as it fires
     for (const m of ready) {
       if (!takeArrow(beast)) {
         if (now - (lastOut.get(beast.id) ?? -9999) > 1200) {
@@ -250,15 +257,18 @@ system.runInterval(guard("tower", () => {
   });
 }), 5);
 system.runInterval(() => { const old = system.currentTick - 200; for (const [k, v] of bolts) if (v[1] < old) bolts.delete(k); }, 200);
-// crossbow bolts hit harder (+2), on top of their faster flight
-world.afterEvents.projectileHitEntity.subscribe(guard("bolt", (e) => {
-  let id; try { id = e.projectile.id; } catch { return; }
-  const b = bolts.get(id); if (!b) return;
+// crossbow bolts hit harder (+2), on top of their faster flight. TW34-27 (0.0.35): only when the bolt's own hit really
+// landed (an after-hurt event: a hit that was cancelled by any rule never gets here) on something the beast's mode
+// allows, checked again when the extra damage lands half a second later.
+world.afterEvents.entityHurt.subscribe(guard("bolt", (e) => {
+  let id; try { id = e.damageSource?.damagingProjectile?.id; } catch { return; }
+  const b = id && bolts.get(id); if (!b) return;
   bolts.delete(id);
-  const hit = e.getEntityHit()?.entity, src = e.source; if (!hit?.isValid || isPlayer(hit)) return;
+  const hit = e.hurtEntity, src = e.damageSource?.damagingEntity, beast = entityById(b[2]);
+  if (!beast?.isValid || !mayShoot(beast, hit)) return;
   // half a second later: a mob ignores most of a second hit inside its 0.5 s hurt cooldown
   system.runTimeout(guard("bolt2", () => {
-    if (!hit.isValid) return;
+    if (!hit.isValid || !beast.isValid || !mayShoot(beast, hit)) return;
     hit.applyDamage(b[0], src?.isValid ? { cause: "entityAttack", damagingEntity: src } : { cause: "entityAttack" });
     stats.boltHits++;
   }), 11);
@@ -303,5 +313,5 @@ export function seatReport() {
 
 // TW-50: forget guards and beasts that are gone, so these maps don't grow through a long Realm session
 system.runInterval(guard("tusk.tidy", () => {
-  for (const m of [nextShot, lastOut]) for (const id of m.keys()) if (!entityById(id)?.isValid) m.delete(id);
+  for (const m of [nextShot, lastOut, boardRound]) for (const id of m.keys()) if (!entityById(id)?.isValid) m.delete(id);
 }), 1200);

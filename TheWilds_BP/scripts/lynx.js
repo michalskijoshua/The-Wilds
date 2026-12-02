@@ -102,6 +102,7 @@ export function testRescueFeed(p, l) {
 export const lynxInjured = (l) => isInjured(l);
 
 export function setMode(l, mode) {
+  endHide(l, false);                                         // TW34-29: a new order ends a hiding trick first
   l.setDynamicProperty("wilds:mode", mode);
   if (isDown(l)) return;                                     // knocked out: it takes the mode when it gets up
   if (mode === "wander") {                                   // TW-32: home = where it is now (the entity file's home radius is 12)
@@ -123,23 +124,38 @@ async function menu(p, l) {
 // 3 s, then emerge_from_hiding. Purely a show: it isn't invisible or safe while hidden, and it doesn't move.
 // TW33-20 (0.0.34): while hiding it holds still (the stay group, its saved mode untouched) and no other trick starts;
 // afterwards its own mode comes back. Getting hurt or knocked out ends the trick at once.
+// TW34-29 (0.0.35): the trick is also marked on the lynx (wilds:hiding_until), so a lynx saved, unloaded or reloaded
+// mid-trick is put back in its own saved mode the next time it is seen (deliberate Stay and knocked out are kept).
 const hiding = new Map();   // lynx id -> run ids
 function endHide(l, emerge) {
   const h = hiding.get(l.id); if (!h) return;
   hiding.delete(l.id); for (const r of h) system.clearRun(r);
   if (!l.isValid) return;
+  try { l.setDynamicProperty("wilds:hiding_until", undefined); } catch { /* */ }
   if (emerge && !isDown(l)) anim(l, "emerge_from_hiding");
   if (!isDown(l)) { try { l.triggerEvent(`wilds:mode_${l.getDynamicProperty("wilds:mode") ?? "follow"}`); } catch { /* */ } }
 }
 function hideTrick(l) {
   anim(l, "slip_into_hiding");
-  try { l.triggerEvent("wilds:mode_stay"); } catch { /* */ }
+  try { l.setDynamicProperty("wilds:hiding_until", Date.now() + 6000); l.triggerEvent("wilds:mode_stay"); } catch { /* */ }
   hiding.set(l.id, [
     system.runTimeout(() => { if (l.isValid && !isDown(l)) anim(l, "hidden_idle"); }, 27),
     system.runTimeout(() => endHide(l, true), 27 + 70),
   ]);
 }
 world.afterEvents.entityHurt.subscribe((e) => { const l = e.hurtEntity; if (l?.typeId === LYNX && hiding.has(l.id)) endHide(l, false); }, { entityTypes: [LYNX] });
+/** Test hook: a lynx left mid-trick by a reload (marker set, stay group on, no timers). */
+export function testHideLeft(l) { l.setDynamicProperty("wilds:hiding_until", Date.now() + 6000); l.triggerEvent("wilds:mode_stay"); }
+/** A lynx marked as hiding with no trick running here (it was reloaded): back to its own mode. */
+function unhide(l) {
+  try {
+    if (!l?.isValid || hiding.has(l.id) || l.getDynamicProperty("wilds:hiding_until") === undefined) return;
+    l.setDynamicProperty("wilds:hiding_until", undefined);
+    if (!isDown(l) && isTamed(l)) l.triggerEvent(`wilds:mode_${l.getDynamicProperty("wilds:mode") ?? "follow"}`);
+    lynxStats.unhidden = (lynxStats.unhidden ?? 0) + 1;
+  } catch { /* */ }
+}
+world.afterEvents.entityLoad.subscribe(guard("lynx.load", (e) => { if (e.entity?.typeId === LYNX) system.runTimeout(() => unhide(e.entity), 10); }));
 export function reward(p, l) {
   const h = l.getComponent("minecraft:health"); if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 4));
   if (hiding.has(l.id)) { sfx(l.dimension, "wilds.frost_lynx.eat", l.location); return "eating"; }   // no trick on top of a trick
@@ -195,6 +211,7 @@ system.runInterval(guard("lynx.sounds", () => {
     let ls; try { ls = world.getDimension(d).getEntities({ type: LYNX }); } catch { continue; }
     for (const l of ls) {
       if (!l.isValid) continue;
+      unhide(l);
       if (!isTamed(l)) {
         const near = players.some((p) => p.dimension.id === l.dimension.id && !p.isSneaking && dist(p.location, l.location) <= 11);
         if (near && now - (lastHiss.get(l.id) ?? 0) > 12000) { lastHiss.set(l.id, now); sfx(l.dimension, "wilds.frost_lynx.flee", l.location); }

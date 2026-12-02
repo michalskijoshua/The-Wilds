@@ -10,14 +10,18 @@
 //     If every participant is dead, gone or outside the arena for 30 s, the trial resets (full health, calm again; the
 //     shard stays spent, no reward).
 //   Defeat: it never dies. The blow that would finish it is stopped at 1 HP; it sheathes its kanabo and rests for good
-//     (dormant). Exactly ONE Oni Heart, to the challenger if online, else the first participant who hurt it; a full
-//     inventory drops it at their feet, an offline winner gets it when they next join (core/txn.js give). Never again.
+//     (dormant). Exactly ONE Oni Heart, to the challenger if online, else the first participant who hurt it. It is never
+//     dropped on the ground: a full inventory or an offline winner keeps it owed until there is room (core/txn.js giveKept).
+// 0.0.35 (QA TW34-02/15): only a participant who is alive and inside the arena (32 blocks of its home, same dimension)
+//   can hurt it, by hand or by their own arrow; each trial has its start time as its id, so a late defeat or contributor
+//   note from an older trial is ignored. The trial remembers when it was last watched (seen); one that comes back after
+//   being unloaded longer than the reset time is reset before anything else happens.
 // State lives on the Oni itself (dynamic properties), so it survives saving, unloading and restarts.
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { guard, dist, dbg, sfx } from "../core/util.js";
 import { registerFighter, engage, disengage, fighting, play } from "../core/fight.js";
-import { pay, give } from "../core/txn.js";
+import { pay, giveKept } from "../core/txn.js";
 
 const ONI = "wilds:oni_cairn", SHARD = "minecraft:amethyst_shard", ARENA = 32, RESET_MS = 30000;
 export const oniStats = { started: 0, joined: 0, resets: 0, defeated: 0, hearts: 0, blocked: 0 };
@@ -26,13 +30,22 @@ const setJ = (e, k, v) => { try { e.setDynamicProperty(k, v === undefined ? unde
 export const oniState = (e) => getJ(e, "wilds:oni", { s: "calm" });
 const save = (e, st) => setJ(e, "wilds:oni", st);
 const anchorOf = (e) => { let a = getJ(e, "wilds:anchor", null); if (!a) { a = { x: e.location.x, y: e.location.y, z: e.location.z }; setJ(e, "wilds:anchor", a); } return a; };
+const anchorRead = (e) => getJ(e, "wilds:anchor", null) ?? e.location;     // read-only (safe inside a before event)
 const frac = (e) => { try { const h = e.getComponent("minecraft:health"); return h.currentValue / h.effectiveMax; } catch { return 1; } };
 const online = (id) => world.getAllPlayers().find((p) => p.id === id);
-const inArena = (e, p) => { try { return p.isValid && p.dimension.id === e.dimension.id && dist(p.location, anchorOf(e)) <= ARENA; } catch { return false; } };
+const inArena = (e, p) => { try { return p.isValid && p.dimension.id === e.dimension.id && dist(p.location, anchorRead(e)) <= ARENA; } catch { return false; } };
+/** TW34-15: a trial that was not watched (unloaded) for longer than the reset time is over. Returns true if it reset. */
+function stale(e) {
+  const st = oniState(e); if (st.s !== "trial") return false;
+  const last = st.seen ?? st.t ?? 0;
+  if (Date.now() - last <= RESET_MS) return false;
+  reset(e, "unloaded too long"); return true;
+}
 const alive = (p) => { try { return p.getComponent("minecraft:health").currentValue > 0; } catch { return false; } };
 const isPart = (e, p) => p?.typeId === "minecraft:player" && (oniState(e).p ?? []).includes(p.id);
 
 // ---- interaction: challenge, join, or a word about its state
+world.afterEvents.entityLoad.subscribe(guard("oni.load", (ev) => { if (ev.entity?.typeId === ONI) stale(ev.entity); }));
 world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   if (ev.target?.typeId !== ONI) return;
   ev.cancel = true;
@@ -40,6 +53,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   system.run(guard("oni.tap", () => tap(p, e, slot, holding).catch(() => {})));
 });
 async function tap(p, e, slot, holding) {
+  stale(e);
   const st = oniState(e);
   if (st.s === "dormant") return p.sendMessage("§7The Oni Cairn rests, its kanabo sheathed. Its heart has already been given.");
   if (st.s === "trial") {
@@ -47,7 +61,7 @@ async function tap(p, e, slot, holding) {
     const r = await new ActionFormData().title("Oni Cairn").body("A trial is under way. Join it? The guardian will fight you too.").button("§cJoin the trial").button("Not now").show(p);
     if (r.canceled || r.selection !== 0) return;
     const now = oniState(e);
-    if (!e.isValid || now.s !== "trial" || !inArena(e, p)) return p.sendMessage("§7The trial is over, or you are too far away.");
+    if (!e.isValid || stale(e) || now.s !== "trial" || !inArena(e, p)) return p.sendMessage("§7The trial is over, or you are too far away.");
     if (!now.p.includes(p.id)) { now.p.push(p.id); save(e, now); oniStats.joined++; }
     return p.sendMessage("§cYou join the trial!");
   }
@@ -62,7 +76,7 @@ async function tap(p, e, slot, holding) {
 }
 function start(e, p) {
   anchorOf(e);
-  save(e, { s: "trial", c: p.id, cn: p.name, p: [p.id], hit: [], t: Date.now(), away: 0 });
+  save(e, { s: "trial", c: p.id, cn: p.name, p: [p.id], hit: [], t: Date.now(), seen: Date.now(), away: 0 });
   try { e.triggerEvent("wilds:trial"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
   play(e, "oni_cairn", "tree_warning"); sfx(e.dimension, "mob.ravager.roar", e.location);
   oniStats.started++;
@@ -77,8 +91,8 @@ function reset(e, why) {
   for (const id of st.p ?? []) online(id)?.sendMessage("§7The Oni Cairn lowers its kanabo. The trial is over: the guardian waits for a new challenge.");
   oniStats.resets++; dbg(`oni reset: ${why}`);
 }
-function defeat(e) {
-  const st = oniState(e); if (st.s !== "trial") return;
+function defeat(e, tok) {
+  const st = oniState(e); if (st.s !== "trial" || (tok !== undefined && st.t !== tok)) return;
   st.s = "dormant"; st.won = Date.now();
   const winner = online(st.c) ?? (st.hit ?? []).map(online).find((x) => x && inArena(e, x));
   const to = winner?.id ?? st.c;
@@ -87,9 +101,11 @@ function defeat(e) {
   try { e.triggerEvent("wilds:dormant"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
   play(e, "oni_cairn", "sheathe");
   const heart = new ItemStack("wilds:oni_heart", 1);
-  if (winner) give(winner, heart); else give({ isValid: false, id: to }, heart, undefined, to);
+  const where = giveKept(winner ?? { isValid: false }, heart, to);
   oniStats.defeated++; oniStats.hearts++;
-  for (const id of st.p) online(id)?.sendMessage(`§6The Oni Cairn sheathes its kanabo and bows. ${winner ? `${winner.name} receives` : `${st.cn} will receive`} the Oni Heart.`);
+  const who = winner?.name ?? st.cn;
+  const msg = where === "inventory" ? `${who} receives the Oni Heart.` : winner ? `${who}'s Oni Heart waits until there is room in their inventory.` : `${who} will receive the Oni Heart when they return.`;
+  for (const id of st.p) online(id)?.sendMessage(`§6The Oni Cairn sheathes its kanabo and bows. ${msg}`);
 }
 
 // ---- only participants can hurt it; the finishing blow is stopped
@@ -97,11 +113,13 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   const e = ev.hurtEntity; if (e?.typeId !== ONI) return;
   const st = oniState(e);
   if (st.s !== "trial") { ev.cancel = true; return; }
+  // TW34-02: a participant, alive, in this dimension and inside the arena (their arrows count as theirs); TW34-15: not stale
   const a = ev.damageSource?.damagingEntity;
-  if (!isPart(e, a)) { ev.cancel = true; oniStats.blocked++; return; }
+  if (!isPart(e, a) || !alive(a) || !inArena(e, a) || Date.now() - (st.seen ?? st.t ?? 0) > RESET_MS) { ev.cancel = true; oniStats.blocked++; return; }
   let hp = 0; try { hp = e.getComponent("minecraft:health").currentValue; } catch { /* */ }
-  if (!(st.hit ?? []).includes(a.id)) system.run(() => { const n = oniState(e); if (n.s === "trial" && !n.hit.includes(a.id)) { n.hit.push(a.id); save(e, n); } });
-  if (hp - ev.damage <= 1) { ev.cancel = true; system.run(guard("oni.defeat", () => { try { e.getComponent("minecraft:health").setCurrentValue(1); } catch { /* */ } defeat(e); })); }
+  const tok = st.t, aid = a.id;
+  if (!(st.hit ?? []).includes(aid)) system.run(() => { const n = oniState(e); if (n.s === "trial" && n.t === tok && !n.hit.includes(aid)) { n.hit.push(aid); save(e, n); } });
+  if (hp - ev.damage <= 1) { ev.cancel = true; system.run(guard("oni.defeat", () => { const n = oniState(e); if (n.s !== "trial" || n.t !== tok) return; try { e.getComponent("minecraft:health").setCurrentValue(1); } catch { /* */ } defeat(e, tok); })); }
 });
 
 // ---- the fight
@@ -130,7 +148,9 @@ system.runInterval(guard("oni.trial", () => {
   for (const d of ["overworld", "nether", "the_end"]) {
     let list; try { list = world.getDimension(d).getEntities({ type: ONI }); } catch { continue; }
     for (const e of list) {
+      if (stale(e)) continue;                                                  // TW34-15: came back after too long away
       const st = oniState(e); if (st.s !== "trial") continue;
+      const nowMs = Date.now(); if (nowMs - (st.seen ?? 0) > 2000) { st.seen = nowMs; save(e, st); }
       const a = anchorOf(e);
       if (dist(e.location, a) > ARENA - 4) { try { e.teleport({ x: a.x, y: a.y, z: a.z }, { facingLocation: e.location }); } catch { /* */ } }   // never leaves its arena
       const here = st.p.map(online).filter((p) => p && alive(p) && inArena(e, p));

@@ -204,3 +204,41 @@ attacks by a player, armour on a player) is "awaiting device test". Decisions: `
 | Armour (18 sets) | Built and loaded; effects awaiting device | Recipes (incl. wool tag), repair items, family tags load with no content-log errors. Previews of the assembled pieces checked from the geometry. |
 | Field Guide Seen | Implemented, awaiting device | Needs a player. |
 | Guilds+ compatibility | Tested | `tools/guilds_compat.py`: 0 problems; both packs load with no errors. |
+
+## QA TW34 (The Wilds 0.0.35, 2 Dec 2026)
+
+Drive: "THE WILDS v0.0.34 | Claude Handoff — Phase II Stabilization & Regression QA". Server: BDS 1.26.65.1, alone and with
+Guilds+ 0.9.41 (test build). "Server-tested" = exercised with test hooks (`scripts/dev/tests.js`); no real players.
+
+| Id | Issue | Status | Notes |
+|---|---|---|---|
+| TW34-01 | Colossus defensive state can stick | Fixed and tested | One saved state machine (`wilds:colossus`: warning, striking, curling, curled, uncurling) with real-time deadlines and a token; the native group is matched to it on every pass and on load. Tested: hit -> warning -> curl; hits while curled change nothing; a strike whose timer was lost is dropped (strikesDropped), never replayed; ordinary recovery to calm. |
+| TW34-02 | Oni damage ignores arena boundary | Fixed, needs a device | Incoming damage needs a participant who is alive, in the same dimension and inside the arena (arrows count as their shooter); the finishing blow and contributor note carry the trial's id. Needs two real players (bows). |
+| TW34-03 | Recovered Kindlesprite loses its name | Fixed, needs a device | Name saved every follow pass (also a cleared name) and when the sprite unloads; lantern items' name line refreshed. |
+| TW34-04 | Species attack interval | Fixed and tested | Per-species `gap` between any two attacks; cooldowns kept outside the fight (survive re-engage). Tested: cooldown carried across disengage/re-engage. |
+| TW34-05 | Injured Broodlings re-engage | Fixed and tested | `hold()` blocks engage/look/queued hits for 8 s; runs to its parent. Tested: held, 13.6 -> 6.6 blocks from the parent in 3 s. |
+| TW34-06 | Gloom Moth gust cooldown resets | Fixed and tested | Same shared cooldown store as TW34-04. |
+| TW34-07 | Timberhorn strips unreachable logs | Fixed and tested | Reach + line checked at pick and at the bite, same trip token, same dimension, not fighting. Tested: ground log yes, log 4 up no, log behind stone no. |
+| TW34-08 | Dense canopy prevents Broodling spawn | Fixed and tested | Bounded search under the canopy; saved want/got/tries. Tested: 2 Broodlings on the floor under a 3-deep leaf roof; a second call adds none. |
+| TW34-09 | Thorn Druid misattributes food effects | Fixed, needs a device | Food id + 28-38 tick window + the food's effect kinds; one extension per kind per meal. Needs a player eating. |
+| TW34-10 | Unique Oni Heart lost or taken | Fixed and tested | `giveKept`: inventory or owed, never dropped; retried at join and every 30 s. Tested: offline winner -> owed. Full-inventory case needs a device. |
+| TW34-11 | Texture budget | Not started (device only) | Needs a Switch 2 measurement; no blanket reductions before it. |
+| TW34-12/13 | Repeated queries, synchronized scans | Fixed and tested | `entitiesOf(type, maxAge)` shares one query per type; scans spread by a hash of the whole id (`slotOf`). |
+| TW34-14 | Deferred hit vs obsolete target | Fixed and tested | Fight token; at impact: same fight, fair, species rule, Peaceful, range, sight; knockback only after a hit that landed. Tested: queued bite voided after a disengage/re-engage. |
+| TW34-15 | Unloaded Oni trial outlives reset | Fixed and tested | `seen` saved every 2 s while watched; reset on load/tap/hit when unwatched > 30 s. Tested: 10 s unwatched carries on; 45 s resets. |
+| TW34-16 | Colossus strike through cover | Fixed and tested | Shared line-of-sight check. Tested: wall between -> no damage; open, in reach -> 4 damage and push (husk 20 -> 16). |
+| TW34-17 | Lantern block state not reconciled | Fixed, needs a device | Loaded bonded lanterns are re-lit/emptied to match the bond every 10 s; held lantern items fixed within 2 s. Roost: an empty recorded Roost resets its look. |
+| TW34-18 | Carapex flight choice skipped | Fixed and tested | Air/ground chosen at engagement (`onStart`) for Carapex and Cliffjaw. |
+| TW34-19 | Long-lived maps | Fixed | litAt expires, bark/lastStrip/stripping cleared on removal, fight cooldowns and holds pruned, landmark lastWarn pruned; Colossus deadlines live on the entity. |
+| TW34-20 | Carapax knockback, Frost Lynx effects | Changed, needs a device | Carapax cuts only the hit's push (after minus before velocity) for landed hits; Lynx effects never override stronger/longer ones. |
+| TW34-21 | Companion registry drops owner and name | Fixed and tested | Properties restored; variant and owner name compared. Tested: tamed lynx "Snowball" listed under its owner (1 companion, name and owner saved). |
+| TW34-22 | Gloom Moth perching recovery | Fixed and tested | A perched moth with no timer (reloaded) flies on its first update/load. Tested: mode 1 -> 0 within 2 s. |
+| TW34-23 | Combat sets and active Oni | Fixed per Director | Universal Grave Sentinel / Sunforged curves; Briarward any melee attacker; the Oni's participant filter still decides. |
+| TW34-24 | Recall uses stale destination | Fixed and tested | Caller's place read at the teleport; a fixed spot must still be next to the caller. Tested: recalled to the caller; a spot 40 blocks off refused. |
+| TW34-25 | Carapex pollinates after interrupted visit | Fixed | Planting needs: not fighting, same dimension, beside the same flower, flower still there. |
+| TW34-26 | Mounted guards exclude Wilds hostiles | Fixed and tested | Replaced by the Director's two modes (`tusk/target.js`). Tested with Guilds+: Defensive shot a husk, not cows; Attack shot a cow outside town, not the cow by a bell, not the guild's guards or Steward. |
+| TW34-27 | Delayed bolt bonus eligibility | Fixed and tested | Bonus only from an after-hurt event (the hit landed) on an allowed target, re-checked at the delayed hit. Tested: boltHits counted on the husk only. |
+| TW34-28 | Autumn crop targets stale | Fixed, needs a device | At the cue: same bond and sprite, same dimension; moved > 1 block -> crops looked for again; crops must be inside the pulse. |
+| TW34-29 | Frost Lynx stuck after hiding | Fixed and tested | Marker `wilds:hiding_until`; a reload mid-trick restores the saved mode. Tested: stay -> follow within 2 s. |
+| TW34-30 | Stomp/ram without current checks | Fixed, needs a device | Stomp: same stomp token, same driver, dimension, not wounded, no wall per monster. Ram: still wild, same dimension, in reach, in sight; push only after a landed hit. |
+| TW33-27 residual | Boarding guard after the boarder left | Fixed | Seat commit requires the boarder still riding this beast. |

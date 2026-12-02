@@ -15,12 +15,12 @@
 // Natural spawning caps (handoff numbers): native spawn rules plus a local check: a newly spawned wild creature over its
 //   species cap within its radius is removed again at once (spawn eggs near a Creative player are left alone).
 import { world, system, BlockVolume, BlockPermutation } from "@minecraft/server";
-import { guard, dist, dbg } from "./core/util.js";
-import { registerFighter, engage, disengage, fighting, play, push, face } from "./core/fight.js";
+import { guard, dist, dbg, entitiesOf, slotOf } from "./core/util.js";
+import { registerFighter, engage, disengage, fighting, play, push, face, hold } from "./core/fight.js";
 import { glideToward } from "./core/move.js";
 
 export const wildStats = { capped: 0, visits: 0, planted: 0, mothLights: 0, perches: 0, gusts: 0 };
-const all = (type) => { const out = []; for (const d of ["overworld", "nether", "the_end"]) { try { out.push(...world.getDimension(d).getEntities({ type })); } catch { /* */ } } return out; };
+const all = (type) => entitiesOf(type, 10);          // TW34-12: one shared query per type (core/util.js)
 const mode = (e) => { try { return e.getComponent("minecraft:mark_variant")?.value ?? 0; } catch { return 0; } };
 const ev = (e, name) => { try { e.triggerEvent(name); return true; } catch { return false; } };
 const isDay = () => { try { const t = world.getTimeOfDay(); return t < 12500 || t > 23500; } catch { return true; } };
@@ -44,9 +44,10 @@ const CX = "wilds:carapex";
 const takeoff = (e) => { if (mode(e) !== 1) ev(e, "wilds:air"); };
 const land = (e) => { if (mode(e) === 1) ev(e, "wilds:ground"); };
 registerFighter(CX, {
-  sp: "carapex", warn: { clip: "warning", ticks: 20 }, leash: 16, forgetMs: 12000, push: 0.11,
+  sp: "carapex", warn: { clip: "warning", ticks: 20 }, leash: 16, forgetMs: 12000, push: 0.11, gap: 60,   // 3 s between attacks
   fly: (e, t, s) => s.air,
-  onStart: (e, t) => { visits.delete(e.id); },
+  // TW34-18: the air-or-ground choice is made when the fight starts (before any attack is picked); TW34-25: a visit stops
+  onStart: (e, t, s) => { visits.delete(e.id); s.air = t.location.y > e.location.y + 1.5 || Math.random() < 0.34; },
   onEnd: (e) => land(e),
   attacks: [
     { name: "air", clip: "attack_air", reach: 2.6, hit: 12, recover: 26, cd: 60, dmg: 6, knock: [0.5, 0.25],
@@ -82,12 +83,12 @@ system.runInterval(guard("carapex", () => {
     if (fighting(e)) continue;
     const v = visits.get(e.id);
     if (!v) {
-      if ((cxBeat + e.id.length) % 20 !== 0) continue;                      // each one looks about every 20 s
+      if ((cxBeat + slotOf(e.id, 20)) % 20 !== 0) continue;               // TW34-13: spread by the whole id                      // each one looks about every 20 s
       const found = findBlocks(e.dimension, e.location, 8, 3, FLOWERS);
       if (!found.length) { if (mode(e) === 1 && Math.random() < 0.5) land(e); else if (Math.random() < 0.15) play(e, "carapex", "groom"); continue; }
       const f = found[Math.floor(Math.random() * found.length)];
       let type; try { type = e.dimension.getBlock(f)?.typeId; } catch { continue; }
-      visits.set(e.id, { at: f, type, until: now + 15000, phase: "go" }); wildStats.visits++;
+      visits.set(e.id, { at: f, type, dim: e.dimension.id, until: now + 15000, phase: "go" }); wildStats.visits++;
       takeoff(e); continue;
     }
     if (now > v.until) { visits.delete(e.id); land(e); }
@@ -98,10 +99,11 @@ system.runInterval(guard("carapex.fly", () => {
   const now = Date.now();
   for (const [id, v] of visits) {
     if (v.phase !== "go") continue;
-    const e = world.getEntity(id); if (!e?.isValid || fighting(e)) continue;
+    const e = world.getEntity(id); if (!e?.isValid) { visits.delete(id); continue; }
+    if (fighting(e)) continue;
     const to = { x: v.at.x + 0.5, y: v.at.y + 0.6, z: v.at.z + 0.5 };
     if (dist(e.location, to) > 1.6) { if (mode(e) !== 1) takeoff(e); if (glideToward(e, to, 0.3, 1.2) === "blocked") v.until = Math.min(v.until, now + 3000); continue; }
-    v.phase = "rest"; v.until = now + 2000 + Math.random() * 2000; land(e); system.runTimeout(() => { if (e.isValid) play(e, "carapex", "groom"); }, 10);
+    v.phase = "rest"; v.restFrom = now; v.until = now + 2000 + Math.random() * 2000; land(e); system.runTimeout(() => { if (e.isValid) play(e, "carapex", "groom"); }, 10);
   }
 }), 4);
 world.afterEvents.entityRemove.subscribe((e) => { visits.delete(e.removedEntityId); lastPlant.delete(e.removedEntityId); }, { entityTypes: [CX] });
@@ -112,6 +114,10 @@ system.runInterval(guard("carapex.plant", () => {
     if (v.phase !== "rest" || now < v.until - 200) continue;
     visits.delete(id);
     const e = world.getEntity(id); if (!e?.isValid) continue;
+    // TW34-25: only a visit that really finished: not fighting, same dimension, still beside that same flower
+    if (fighting(e) || e.dimension.id !== v.dim || dist(e.location, { x: v.at.x + 0.5, y: v.at.y, z: v.at.z + 0.5 }) > 2.6) continue;
+    let fl; try { fl = e.dimension.getBlock(v.at)?.typeId; } catch { continue; }
+    if (fl !== v.type) continue;
     if (!isDay() || Math.random() >= 0.1 || now - (lastPlant.get(id) ?? 0) < 60000) continue;
     if (findBlocks(e.dimension, v.at, 6, 3, SETTLED).length) continue;
     for (let i = 0; i < 8; i++) {
@@ -152,8 +158,9 @@ system.runInterval(guard("gloom", () => {
     if (fighting(e)) continue;
     const m = moths.get(e.id);
     if (m?.perch) { if (now > m.until) { moths.delete(e.id); ev(e, "wilds:air"); } continue; }
+    if (!m && mode(e) === 1) { ev(e, "wilds:air"); wildStats.unperched = (wildStats.unperched ?? 0) + 1; continue; }   // TW34-22: perched with no timer (reloaded): fly
     if (!m) {
-      if ((gmBeat + e.id.length) % 15 !== 0) continue;                      // each one looks every ~15 s
+      if ((gmBeat + slotOf(e.id, 15)) % 15 !== 0) continue;                 // each one looks every ~15 s
       const lamps = findBlocks(e.dimension, e.location, 8, 4, LIGHTS).filter((l) => {
         const k = `${e.dimension.id}|${l.x},${l.y},${l.z}`; if (now - (litAt.get(k) ?? 0) < 60000) return false;
         try { const b = e.dimension.getBlock(l); return b.typeId !== "wilds:kindle_lantern" || b.permutation.getState("wilds:lit"); } catch { return false; }
@@ -170,7 +177,8 @@ system.runInterval(guard("gloom.fly", () => {
   const now = Date.now();
   for (const [id, m] of moths) {
     if (m.perch || m.phase !== "go") continue;
-    const e = world.getEntity(id); if (!e?.isValid || fighting(e)) continue;
+    const e = world.getEntity(id); if (!e?.isValid) { moths.delete(id); continue; }
+    if (fighting(e)) continue;
     const at = { x: m.light.x + 0.5, y: m.light.y + 1.6, z: m.light.z + 0.5 };
     if (dist(e.location, at) > 1.2) { if (glideToward(e, at, 0.22, 0.8) === "blocked") m.until = Math.min(m.until, now + 2000); }
     else { m.phase = "hover"; m.until = now + 3000 + Math.random() * 3000; }
@@ -183,6 +191,9 @@ function perch(e, now) {
   ev(e, "wilds:mode_1"); moths.set(e.id, { perch: true, until: now + 6000 + Math.random() * 6000 }); wildStats.perches++;
 }
 world.afterEvents.entityRemove.subscribe((e) => moths.delete(e.removedEntityId), { entityTypes: [GM] });
+world.afterEvents.entityLoad.subscribe(guard("gloom.load", (e) => { const m = e.entity; if (m?.typeId === GM && !moths.has(m.id) && mode(m) === 1) ev(m, "wilds:air"); }));   // TW34-22
+// TW34-19: a lantern's "left alone" mark expires after its 60 s
+system.runInterval(() => { const old = Date.now() - 60000; for (const [k, t] of litAt) if (t < old) litAt.delete(k); }, 1200);
 
 export function wildInfo(e) { return `${e.typeId} look ${e.getComponent("minecraft:variant")?.value} mode ${mode(e)} visit ${JSON.stringify(visits.get(e.id) ?? moths.get(e.id) ?? null)}`; }
 export { engage as wildEngage };
@@ -209,13 +220,13 @@ system.runInterval(guard("grazers", () => {
     const c = calmAt.get(t.id);
     if (c !== undefined) { if (now > c) { calmAt.delete(t.id); ev(t, "wilds:ground"); } continue; }
     if (mode(t) === 1 && !calmAt.has(t.id)) { ev(t, "wilds:ground"); continue; }      // tucked by a reload: come out
-    if ((grazeBeat + t.id.length) % 6 === 0 && Math.random() < 0.5) play(t, "shelltortoise", "graze");
+    if ((grazeBeat + slotOf(t.id, 6)) % 6 === 0 && Math.random() < 0.5) play(t, "shelltortoise", "graze");
   }
   for (const t of all(TT)) {
     const r = restUntil.get(t.id);
     if (r !== undefined) { if (now > r) { restUntil.delete(t.id); ev(t, "wilds:ground"); } continue; }
     if (mode(t) === 1) { ev(t, "wilds:ground"); continue; }
-    if ((grazeBeat + t.id.length) % 6 !== 0) continue;
+    if ((grazeBeat + slotOf(t.id, 6)) % 6 !== 0) continue;
     const roll = Math.random();
     if (roll < 0.12) { restUntil.set(t.id, now + 20000 + Math.random() * 20000); ev(t, "wilds:mode_1"); }
     else if (roll < 0.55) play(t, "tumbletusk", "forage");
@@ -230,9 +241,10 @@ world.afterEvents.entityRemove.subscribe((e) => { calmAt.delete(e.removedEntityI
 const CJ = "wilds:cliffjaw";
 const openSky = (p) => { try { const top = p.dimension.getTopmostBlock({ x: p.location.x, z: p.location.z }); return !top || top.location.y <= p.location.y + 1; } catch { return false; } };
 registerFighter(CJ, {
-  sp: "cliffjaw", hostile: true, acquire: 16, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20 },
+  sp: "cliffjaw", hostile: true, acquire: 16, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20 }, gap: 80,   // 4 s apart
   allow: (e, t) => t.typeId !== "minecraft:player" || openSky(t),
   valid: (e, p) => openSky(p),
+  onStart: (e, t, s) => { s.air = t.location.y > e.location.y + 1 || Math.random() < 0.5; },   // TW34-18
   onEnd: (e) => land(e),
   attacks: [
     { name: "air", clip: "attack_air", reach: 3, hit: 14, recover: 28, cd: 80, dmg: 7, knock: [0.6, 0.3], when: (e, t, s) => !!s.air },
@@ -258,7 +270,7 @@ system.runInterval(guard("cliffjaw.idle", () => {
 //   16 blocks or after 10 s. Never hunts players or pets. No drops.
 const SW = "wilds:sprucewarden";
 registerFighter(SW, {
-  sp: "sprucewarden", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20 }, push: 0.13,
+  sp: "sprucewarden", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20 }, push: 0.13, gap: 60,   // TW34-04: 3 s between any two
   attacks: [
     { name: "swipe", clip: "swipe", reach: 3.2, hit: 14, recover: 30, cd: 60, dmg: 6, knock: [0.7, 0.3], when: () => Math.random() < 0.6 },
     { name: "bite", clip: "bite", reach: 3, hit: 16, recover: 30, cd: 60, dmg: 5, knock: [0.4, 0.2] },
@@ -273,12 +285,26 @@ system.runInterval(guard("sprucewarden.idle", () => { for (const e of all(SW)) i
 const TH = "wilds:timberhorn";
 const LOGS = { "minecraft:oak_log": "minecraft:stripped_oak_log", "minecraft:spruce_log": "minecraft:stripped_spruce_log" };
 registerFighter(TH, {
-  sp: "timberhorn", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20 }, push: 0.16,
+  sp: "timberhorn", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20 }, push: 0.16, gap: 100,
   onStart: (e) => { bark.delete(e.id); },
   attacks: [{ name: "charge", clip: "charge", reach: 2.8, hit: 4, recover: 28, cd: 100, dmg: 6, knock: [1.2, 0.35], start: (e) => play(e, "timberhorn", "brake") }],
   move: (e, t, s) => { if (!s.wound) { s.wound = true; play(e, "timberhorn", "windup"); s.busy = system.currentTick + 20; return; } push(e, t.location, 0.18); },
 });
 const bark = new Map(), lastStrip = new Map();
+let barkTok = 0;
+// TW34-07 (0.0.35): only a log the Timberhorn can really reach: at most 2.5 blocks above its feet and none below, within
+// 3 blocks of its head, with nothing solid in between. Checked when it picks the log, and again when the bite lands
+// (same trip, same dimension, not fighting, the log still there and still reachable). Orientation is kept.
+const headOf = (e) => ({ x: e.location.x, y: e.location.y + 1.4, z: e.location.z });
+function reachLog(e, at) {
+  const c = { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, h = headOf(e);
+  if (at.y < Math.floor(e.location.y) || at.y > e.location.y + 2.5 || dist(h, c) > 3.2) return false;
+  const d = { x: c.x - h.x, y: c.y - h.y, z: c.z - h.z }, len = Math.hypot(d.x, d.y, d.z) || 1;
+  try {
+    const hit = e.dimension.getBlockFromRay(h, { x: d.x / len, y: d.y / len, z: d.z / len }, { maxDistance: len + 0.6, includeLiquidBlocks: false, includePassableBlocks: false });
+    const l = hit?.block?.location; return !!l && l.x === at.x && l.y === at.y && l.z === at.z;
+  } catch { return false; }
+}
 system.runInterval(guard("timberhorn", () => {
   const now = Date.now();
   for (const e of all(TH)) {
@@ -286,27 +312,38 @@ system.runInterval(guard("timberhorn", () => {
     const job = bark.get(e.id);
     if (!job) {
       if (now - (lastStrip.get(e.id) ?? 0) < 30000 || Math.random() > 0.5) { if (Math.random() < 0.2) play(e, "timberhorn", Math.random() < 0.5 ? "graze" : "look"); continue; }
-      const logs = findBlocks(e.dimension, e.location, 6, 2, Object.keys(LOGS)); if (!logs.length) continue;
-      bark.set(e.id, { at: logs[Math.floor(Math.random() * logs.length)], until: now + 12000 }); wildStats.barkTrips = (wildStats.barkTrips ?? 0) + 1; continue;
+      const fy = Math.floor(e.location.y);
+      const logs = findBlocks(e.dimension, e.location, 6, 2, Object.keys(LOGS)).filter((l) => l.y >= fy && l.y <= fy + 2); if (!logs.length) continue;
+      bark.set(e.id, { at: logs[Math.floor(Math.random() * logs.length)], dim: e.dimension.id, until: now + 12000, tok: ++barkTok }); wildStats.barkTrips = (wildStats.barkTrips ?? 0) + 1; continue;
     }
     if (now > job.until) { bark.delete(e.id); lastStrip.set(e.id, now); }
   }
 }), 20);
+const stripping = new Map();   // timberhorn id -> trip token whose bite is under way
 system.runInterval(guard("timberhorn.walk", () => {
   const now = Date.now();
   for (const [id, job] of bark) {
-    const e = world.getEntity(id); if (!e?.isValid || fighting(e)) continue;
+    const e = world.getEntity(id); if (!e?.isValid || e.dimension.id !== job.dim) { bark.delete(id); continue; }   // TW34-19: no stale trips
+    if (fighting(e)) { bark.delete(id); continue; }
     const c = { x: job.at.x + 0.5, y: e.location.y, z: job.at.z + 0.5 };
     if (Math.hypot(e.location.x - c.x, e.location.z - c.z) > 2.4) { push(e, c, 0.2); face(e, { location: c }); continue; }
-    face(e, { location: c }); play(e, "timberhorn", "strip"); bark.delete(e.id); lastStrip.set(e.id, now);
+    bark.delete(e.id); lastStrip.set(e.id, now);
+    if (!reachLog(e, job.at)) { wildStats.stripSkipped = (wildStats.stripSkipped ?? 0) + 1; continue; }   // too high or behind something
+    face(e, { location: c }); play(e, "timberhorn", "strip"); stripping.set(e.id, job.tok);
     system.runTimeout(guard("timberhorn.strip", () => {                       // the bite lands about halfway through the clip
-      if (!e.isValid) return;
+      const tok = stripping.get(id); stripping.delete(id);
+      if (!e.isValid || tok !== job.tok || fighting(e) || e.dimension.id !== job.dim || !reachLog(e, job.at)) return;
       let b; try { b = e.dimension.getBlock(job.at); } catch { return; }
       const to = LOGS[b?.typeId]; if (!to) return;                            // changed meanwhile: nothing happens
       try { const axis = b.permutation.getState("pillar_axis"); b.setPermutation(axis ? BlockPermutation.resolve(to, { pillar_axis: axis }) : BlockPermutation.resolve(to)); wildStats.stripped = (wildStats.stripped ?? 0) + 1; } catch { /* */ }
     }), 38);
   }
 }), 4);
+export const testReach = (e) => `at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} ` + findBlocks(e.dimension, e.location, 6, 6, Object.keys(LOGS)).map((l) => {
+  const c = { x: l.x + 0.5, y: l.y + 0.5, z: l.z + 0.5 }, h = headOf(e), d = { x: c.x - h.x, y: c.y - h.y, z: c.z - h.z }, len = Math.hypot(d.x, d.y, d.z);
+  let hit; try { hit = e.dimension.getBlockFromRay(h, { x: d.x / len, y: d.y / len, z: d.z / len }, { maxDistance: len + 0.6, includeLiquidBlocks: false, includePassableBlocks: false }); } catch (err) { hit = String(err); }
+  return `${l.x},${l.y},${l.z}:${reachLog(e, l)} (d ${len.toFixed(1)} hit ${typeof hit === "string" ? hit : hit?.block ? `${hit.block.typeId}@${hit.block.location.x},${hit.block.location.y},${hit.block.location.z}` : "none"})`; }).join(" ");
+world.afterEvents.entityRemove.subscribe((e) => { bark.delete(e.removedEntityId); lastStrip.delete(e.removedEntityId); stripping.delete(e.removedEntityId); }, { entityTypes: [TH] });   // TW34-19
 
 // Vinecrawler (40 HP) and its Broodlings (12 HP): jungle horror. Hostile within 12 blocks of a player it can see: the
 //   adult awakens and threatens (1 s), then bites with a lunge (6 HP, 4 s apart) or slams the roots (8 HP, 6 s apart);
@@ -315,7 +352,7 @@ system.runInterval(guard("timberhorn.walk", () => {
 //   hurt below half health it runs back toward its parent. They never target pets; none in Peaceful; no drops.
 const VC = "wilds:vinecrawler", VB = "wilds:vinecrawler_broodling";
 registerFighter(VC, {
-  sp: "vinecrawler", hostile: true, acquire: 12, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20 }, push: 0.12,
+  sp: "vinecrawler", hostile: true, acquire: 12, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20 }, push: 0.12, gap: 80,   // TW34-04: 4 s between any two
   onStart: (e) => play(e, "vinecrawler", "awaken"),
   attacks: [
     { name: "slam", clip: "slam", reach: 3, hit: 24, recover: 44, cd: 120, dmg: 8, knock: [0.9, 0.4], when: () => Math.random() < 0.5 },
@@ -323,26 +360,67 @@ registerFighter(VC, {
   ],
 });
 registerFighter(VB, {
-  sp: "vinecrawler_broodling", hostile: true, acquire: 10, leash: 16, forgetMs: 10000, warn: { clip: "freeze", ticks: 12 }, push: 0.12,
+  sp: "vinecrawler_broodling", hostile: true, acquire: 10, leash: 16, forgetMs: 10000, warn: { clip: "freeze", ticks: 12 }, push: 0.12, gap: 60,
   attacks: [{ name: "pounce", clip: "pounce", reach: 2.2, hit: 12, recover: 30, cd: 60, dmg: 3, knock: [0.3, 0.2] }],
-  onHurt: (e) => {
+  // TW34-05 (0.0.35): hurt below half health it stops fighting (no engaging, no looking for targets, queued bites
+  // void) for 8 s, renewed by every further hit, and runs to its parent in the same dimension; it stops when it gets
+  // there (3 blocks) or after 8 s. With no parent loaded nearby it runs away from whoever hurt it.
+  onHurt: (e, a) => {
     let f = 1; try { const h = e.getComponent("minecraft:health"); f = h.currentValue / h.effectiveMax; } catch { /* */ }
     if (f >= 0.5) return;
-    const parent = world.getEntity(e.getDynamicProperty("wilds:parent") ?? ""); if (!parent?.isValid) return;
-    disengage(e); push(e, parent.location, 0.4);
+    hold(e, 8000);
+    fleeing.set(e.id, { until: Date.now() + 8000, from: { x: a.location.x, z: a.location.z } });
+    wildStats.broodFled = (wildStats.broodFled ?? 0) + 1;
   },
 });
-world.afterEvents.entitySpawn.subscribe(guard("vine.brood", (ev) => {
-  const a = ev.entity; if (a?.typeId !== VC) return;
-  system.runTimeout(guard("vine.brood2", () => {
-    if (!a.isValid || a.getDynamicProperty("wilds:brood")) return;
-    a.setDynamicProperty("wilds:brood", true);                                  // once, ever
-    const n = 1 + (Math.random() < 0.5 ? 1 : 0);
-    for (let i = 0; i < n; i++) {
-      const ang = Math.random() * Math.PI * 2, x = a.location.x + Math.cos(ang) * 3, z = a.location.z + Math.sin(ang) * 3;
-      let y; try { const top = a.dimension.getTopmostBlock({ x, z }); y = top ? top.location.y + 1 : undefined; } catch { /* */ }
-      if (y === undefined || Math.abs(y - a.location.y) > 6) continue;
-      try { const b = a.dimension.spawnEntity(VB, { x, y, z }); b.setDynamicProperty("wilds:parent", a.id); wildStats.brood = (wildStats.brood ?? 0) + 1; } catch { /* */ }
+const fleeing = new Map();   // broodling id -> { until, from }
+system.runInterval(guard("brood.flee", () => {
+  const now = Date.now();
+  for (const [id, f] of fleeing) {
+    const e = world.getEntity(id); if (!e?.isValid || now > f.until) { fleeing.delete(id); continue; }
+    let parent; try { parent = world.getEntity(e.getDynamicProperty("wilds:parent") ?? ""); } catch { /* */ }
+    if (parent?.isValid && parent.dimension.id === e.dimension.id && dist(parent.location, e.location) < 48) {
+      if (dist(parent.location, e.location) <= 3) { fleeing.delete(id); continue; }
+      push(e, parent.location, 0.16); face(e, parent);
+    } else {
+      const away = { x: 2 * e.location.x - f.from.x, y: e.location.y, z: 2 * e.location.z - f.from.z };
+      push(e, away, 0.16); face(e, { location: away });
     }
-  }), 10);
-}));
+  }
+}), 4);
+world.afterEvents.entityRemove.subscribe((e) => fleeing.delete(e.removedEntityId), { entityTypes: [VB] });
+// TW34-08 (0.0.35): the brood is decided once (1 or 2) and saved with how many came and how many tries were used
+// (wilds:brood = { want, got, tries }). Each try looks at up to 16 spots 2-4 blocks around the adult, from 3 above its
+// feet to 4 below (the jungle floor under a canopy counts), and needs firm ground and two open blocks. A spot that
+// can't be found now is tried again when the adult next loads, at most 3 tries in all: never endless replacements.
+const OPEN_BROOD = /^minecraft:(air|short_grass|tall_grass|fern|large_fern|vine|.*_flower|poppy|dandelion|leaf_litter)$/;
+function broodSpot(a) {
+  const dim = a.dimension, fy = Math.floor(a.location.y);
+  for (let i = 0; i < 16; i++) {
+    const ang = Math.random() * Math.PI * 2, r = 2 + Math.random() * 2, x = Math.floor(a.location.x + Math.cos(ang) * r), z = Math.floor(a.location.z + Math.sin(ang) * r);
+    for (let y = fy + 3; y >= fy - 4; y--) {
+      try {
+        const g = dim.getBlock({ x, y: y - 1, z }), f = dim.getBlock({ x, y, z }), h = dim.getBlock({ x, y: y + 1, z });
+        if (!g || !f || !h) break;
+        if (g.isAir || g.isLiquid || OPEN_BROOD.test(g.typeId) || /leaves|sapling|torch|carpet|snow_layer|button|pressure_plate|_sign|rail|lantern|fence|wall$/.test(g.typeId)) continue;   // firm ground only
+        if ((f.isAir || OPEN_BROOD.test(f.typeId)) && (h.isAir || OPEN_BROOD.test(h.typeId))) return { x: x + 0.5, y, z: z + 0.5 };
+      } catch { break; }
+    }
+  }
+  return undefined;
+}
+function brood(a) {
+  if (!a?.isValid || a.typeId !== VC) return;
+  let st; try { const raw = a.getDynamicProperty("wilds:brood"); st = raw === true ? { want: 0, got: 0, tries: 3 } : raw ? JSON.parse(raw) : undefined; } catch { st = undefined; }
+  if (!st) st = { want: 1 + (Math.random() < 0.5 ? 1 : 0), got: 0, tries: 0 };
+  if (st.got >= st.want || st.tries >= 3) return;
+  st.tries++;
+  while (st.got < st.want) {
+    const at = broodSpot(a); if (!at) break;
+    try { const b = a.dimension.spawnEntity(VB, at); b.setDynamicProperty("wilds:parent", a.id); st.got++; wildStats.brood = (wildStats.brood ?? 0) + 1; } catch { break; }
+  }
+  try { a.setDynamicProperty("wilds:brood", JSON.stringify(st)); } catch { /* */ }
+}
+world.afterEvents.entitySpawn.subscribe(guard("vine.brood", (ev) => { const a = ev.entity; if (a?.typeId === VC) system.runTimeout(guard("vine.brood2", () => brood(a)), 10); }));
+world.afterEvents.entityLoad.subscribe(guard("vine.brood3", (ev) => { const a = ev.entity; if (a?.typeId === VC) system.runTimeout(guard("vine.brood4", () => brood(a)), 20); }));
+export const testBrood = (a) => { brood(a); return a.getDynamicProperty("wilds:brood"); };

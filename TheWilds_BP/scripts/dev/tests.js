@@ -32,7 +32,13 @@ import { dropsFor, DROPS } from "../mimic/drops.js";
 import { EGGS } from "../eggs_data.js";
 import { setMode, reward, lynxInfo, lynxStats, testRescueFeed, lynxInjured } from "../lynx.js";
 import { armourStats, fullSet } from "../armour.js";
-import { beingStats } from "../landmarks/beings.js";
+import { beingStats, colossusState } from "../landmarks/beings.js";
+import { mayShoot, setModeOf, modeOf, inTown } from "../tusk/target.js";
+import { testDiplomacy, diplomacyInfo } from "../core/diplomacy.js";
+import { testReach, testBrood } from "../wildlife.js";
+import { testHideLeft } from "../lynx.js";
+import { engage as fEngage, disengage as fDisengage } from "../core/fight.js";
+import { giveKept, owes } from "../core/txn.js";
 import { guidePages } from "../bestiary.js";
 import { animStats, testStomp, testCharge } from "../tusk/anim.js";
 import { ksStats, ksInfo, ksLures, testLure, testRelease, testRecapture, bondAtBlock, ksMode, testDrawHome, testRec, ksClaims, testItem } from "../kindlesprite.js";
@@ -79,6 +85,42 @@ const TESTS = {
   cr_info: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 24, families: ["wilds"] })) p.sendMessage(`${creatureInfo(e)} hp ${e.getComponent("minecraft:health")?.currentValue} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} fight ${fightInfo(e)}`); p.sendMessage(`wild ${JSON.stringify(wildStats)} fight ${JSON.stringify(fightStats)} armour ${JSON.stringify(armourStats)}`); },
   oni: (p, [what]) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!e) return p.sendMessage("no oni");
     const who = what === "start" || what === "join" ? { id: `stand_${Math.floor(Math.random() * 1e6)}`, name: "stand-in", sendMessage: () => {} } : p; p.sendMessage(testOni(e, who, what)); },
+  // ---- 0.0.35 (QA TW34)
+  oni_unwatched: (p, [sec]) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!e) return p.sendMessage("no oni");
+    const st = JSON.parse(e.getDynamicProperty("wilds:oni")); st.seen = Date.now() - (+sec || 60) * 1000; e.setDynamicProperty("wilds:oni", JSON.stringify(st)); p.sendMessage(`trial last watched ${sec || 60} s ago`);
+    system.runTimeout(() => p.sendMessage(`1 s later: ${e.getDynamicProperty("wilds:oni")}`), 20); },
+  hurt: (p, [type, dmg, by]) => { const e = p.dimension.getEntities({ type, location: p.location, maxDistance: 24, closest: 1 })[0], a = p.dimension.getEntities({ type: by, location: p.location, maxDistance: 32, closest: 1 })[0];
+    if (!e || !a) return p.sendMessage("need both"); e.applyDamage(+dmg, { cause: "entityAttack", damagingEntity: a });
+    const par = () => { const q = world.getEntity(e.getDynamicProperty("wilds:parent") ?? ""); return q ? q.location : undefined; }, d = () => { const q = par(); return q ? Math.hypot(q.x - e.location.x, q.z - e.location.z).toFixed(1) : "-"; };
+    p.sendMessage(`hurt: hp ${e.getComponent("minecraft:health").currentValue} fight ${fightInfo(e)} to parent ${d()}`);
+    system.runTimeout(() => p.sendMessage(`3 s later: fight ${fightInfo(e)} to parent ${d()} ${JSON.stringify(wildStats)}`), 60); },
+  hp: (p, [type]) => { for (const e of p.dimension.getEntities({ type: type.includes(":") ? type : `minecraft:${type}`, location: p.location, maxDistance: 32 })) p.sendMessage(`${e.typeId} ${e.nameTag ?? ""} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} hp ${e.getComponent("minecraft:health")?.currentValue}`); },
+  colossus_hit: (p) => { const c = p.dimension.getEntities({ type: "wilds:meadow_colossus", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!c) return p.sendMessage("no colossus");
+    let z = p.dimension.getEntities({ type: "minecraft:husk", location: c.location, maxDistance: 16, closest: 1 })[0]; if (!z) z = p.dimension.spawnEntity("minecraft:husk", { x: c.location.x + 3, y: c.location.y, z: c.location.z });
+    c.applyDamage(1, { cause: "entityAttack", damagingEntity: z }); system.runTimeout(() => p.sendMessage(`after a hit: ${colossusState(c)}`), 2); },
+  colossus_set: (p, [st, agoMs]) => { const c = p.dimension.getEntities({ type: "wilds:meadow_colossus", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!c) return p.sendMessage("no colossus");
+    const old = JSON.parse(c.getDynamicProperty("wilds:colossus") ?? "{}"); c.setDynamicProperty("wilds:colossus", JSON.stringify({ ...old, s: st, until: Date.now() - (+agoMs || 0), tok: -1 })); p.sendMessage(`set: ${colossusState(c)}`); },
+  colossus_state: (p) => { for (const c of p.dimension.getEntities({ type: "wilds:meadow_colossus", location: p.location, maxDistance: 48 })) p.sendMessage(`${colossusState(c)} ${JSON.stringify(beingStats)}`); },
+  fight_void: (p, [type]) => { const e = p.dimension.getEntities({ type: `wilds:${type}`, location: p.location, maxDistance: 24, closest: 1 })[0], m = p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: 24 }).find((x) => !x.typeId.startsWith("wilds:"));
+    if (!e || !m) return p.sendMessage("need the creature and a monster"); const v0 = fightStats.voided ?? 0; fEngage(e, m);
+    system.runTimeout(() => { fDisengage(e); fEngage(e, m); p.sendMessage(`re-engaged: ${fightInfo(e)}`); }, 26);
+    system.runTimeout(() => p.sendMessage(`voided hits ${(fightStats.voided ?? 0) - v0}, ${JSON.stringify(fightStats)}, ${fightInfo(e)}`), 70); },
+  mode: (p, [m]) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!b) return p.sendMessage("no beast"); if (m) setModeOf(b, m); p.sendMessage(`mode ${modeOf(b)}`); },
+  shoot_check: (p) => { const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!b) return p.sendMessage("no beast");
+    for (const x of p.dimension.getEntities({ location: b.location, maxDistance: 24 })) { if (x.id === b.id || !x.getComponent("minecraft:health")) continue;
+      p.sendMessage(`${x.typeId}${x.nameTag ? ` "${x.nameTag}"` : ""} at ${x.location.x.toFixed(0)},${x.location.z.toFixed(0)}: defend ${mayShoot(b, x, "defend")} attack ${mayShoot(b, x, "attack")} town ${inTown(x)}`); }
+    p.sendMessage(diplomacyInfo()); },
+  dipl: (p, a) => { testDiplomacy(a.join(" ")); system.runTimeout(() => p.sendMessage(diplomacyInfo()), 2); },
+  th_reach: (p) => { for (const e of p.dimension.getEntities({ type: "wilds:timberhorn", location: p.location, maxDistance: 16 })) p.sendMessage(`timberhorn reach: ${testReach(e)}`); },
+  brood: (p) => { const a = p.dimension.getEntities({ type: "wilds:vinecrawler", location: p.location, maxDistance: 24, closest: 1 })[0]; if (!a) return p.sendMessage("no vinecrawler");
+    const r = testBrood(a); system.runTimeout(() => p.sendMessage(`brood ${r}: broodlings ${p.dimension.getEntities({ type: "wilds:vinecrawler_broodling", location: a.location, maxDistance: 8 }).map((b) => `${b.location.x.toFixed(1)},${b.location.y.toFixed(1)},${b.location.z.toFixed(1)}`).join(" ")}`), 2); },
+  lynx_hide_left: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    testHideLeft(l); system.runTimeout(() => p.sendMessage(`left mid-trick: ${lynxInfo(l)}`), 2); system.runTimeout(() => p.sendMessage(`2 s later: ${lynxInfo(l)} marker ${l.getDynamicProperty("wilds:hiding_until")}`), 45); },
+  moth_perch: (p) => { const m = p.dimension.getEntities({ type: "wilds:gloom_moth", location: p.location, maxDistance: 16, closest: 1 })[0]; if (!m) return p.sendMessage("no moth");
+    m.triggerEvent("wilds:mode_1"); system.runTimeout(() => p.sendMessage(`perched: ${creatureInfo(m)}`), 2); system.runTimeout(() => p.sendMessage(`2 s later: ${creatureInfo(m)}`), 45); },
+  heart_full: (p) => { const r = giveKept({ isValid: false }, new ItemStack("wilds:oni_heart", 1), "T9"); p.sendMessage(`offline winner: ${r}, owed entries ${owes("T9")}`); },
+  comp_rec: (p, [owner]) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 16, closest: 1 })[0]; if (l) l.nameTag = "Snowball";
+    system.runTimeout(() => { const list = companionsOf(owner ?? "T1"); p.sendMessage(`companions of ${owner ?? "T1"}: ${list.length} ${JSON.stringify(list.map(([u, c]) => ({ u, name: c.name, owner: c.owner, variant: c.variant })))}`); }, 120); },
   colossus: (p) => { for (const c of p.dimension.getEntities({ type: "wilds:meadow_colossus", location: p.location, maxDistance: 48 })) p.sendMessage(`colossus curl_until ${c.getDynamicProperty("wilds:curl_until")} skin ${c.getComponent("minecraft:skin_id")?.value} move ${c.getComponent("minecraft:movement")?.currentValue} aggressor ${c.getDynamicProperty("wilds:aggressor")} ${JSON.stringify(beingStats)}`); },
   cr_fight: (p, [type]) => { const e = p.dimension.getEntities({ type: `wilds:${type}`, location: p.location, maxDistance: 24, closest: 1 })[0]; const m = p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: 24 }).find((x) => !x.typeId.startsWith("wilds:")); p.sendMessage(`engage ${e?.id} -> ${m?.typeId}: ${e && m ? wildEngage(e, m) : "nothing"}`); },
   ks_home: (p, [bond]) => p.sendMessage(testDrawHome(bond)),
@@ -129,7 +171,9 @@ const TESTS = {
   comp_feed: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 32, closest: 1 })[0]; const hp = healDown(l); system.runTimeout(() => p.sendMessage(`fed: hp ${hp}, down ${isDown(l)}, mode ${l.getDynamicProperty("wilds:mode")}, speed ${l.getComponent("minecraft:movement")?.currentValue}`), 2); },
   comp_list: (p, [owner]) => p.sendMessage(JSON.stringify(companionsOf(owner ?? "T1"))),
   comp_recall: (p, [owner]) => { const c = companionsOf(owner ?? "T1")[0]; if (!c) return p.sendMessage("none");
-    recallCompanion(c[0], { x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension, dimId: p.dimension.id }, { id: owner ?? "T1" }).then((r) => p.sendMessage(`recall: ${r}`)); },
+    const caller = { id: owner ?? "T1", isValid: true, location: p.location, dimension: p.dimension };
+    recallCompanion(c[0], undefined, caller).then((r) => p.sendMessage(`recall to caller: ${r}`));
+    system.runTimeout(() => recallCompanion(c[0], { x: p.location.x + 40, y: p.location.y, z: p.location.z, dim: p.dimension, dimId: p.dimension.id }, caller).then((r) => p.sendMessage(`recall to a spot 40 blocks from the caller: ${r}`)), 80); },
   comp_recall_other: (p) => { const c = companionsOf("T1")[0]; recallCompanion(c[0], { ...p.location, dim: p.dimension, dimId: p.dimension.id }, { id: "STRANGER" }).then((r) => p.sendMessage(`stranger recall: ${r}`)); },
   // Checkpoint B (0.0.20)
   mimic_ages: (p) => { const c = {}; for (const m of p.dimension.getEntities({ type: "wilds:pebble_mimic" })) { const k = `${m.getComponent("minecraft:is_baby") ? "baby" : "adult"} size${m.getProperty("wilds:size")} scale${m.getComponent("minecraft:scale")?.value}`; c[k] = (c[k] ?? 0) + 1; } p.sendMessage(JSON.stringify(c)); },

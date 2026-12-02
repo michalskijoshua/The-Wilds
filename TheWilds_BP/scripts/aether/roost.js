@@ -147,6 +147,7 @@ system.runInterval(guard("roost.home", () => {
     for (const [k, o] of Object.entries(r)) {
       let b; try { b = world.getDimension(o.dim).getBlock(o); } catch { continue; }
       if (b && b.typeId !== ROOST) { freeRoost(k, true); changed = true; }          // broken by something other than a player
+      else if (b && !o.seed) setLook(k, 0);                                      // TW34-17: an empty Roost freed while unloaded looks empty again
     }
     if (changed) return;
     for (const d of ["overworld", "nether", "the_end"]) {

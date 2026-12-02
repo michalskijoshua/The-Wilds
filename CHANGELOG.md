@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.0.35 (2 Dec 2026): QA TW34 stabilization, universal Last Stand, Howdah modes
+
+Drive: "THE WILDS v0.0.34 | Claude Handoff — Phase II Stabilization & Regression QA" (TW34-01 to 30 plus two Director
+directions). Calls Claude made: `docs/DECISIONS_v0.0.35.md`. Ticket by ticket: `AUDIT_TRACKER.md`. Clean install.
+- **Companions:** owned companions show in the Whistle and Guilds+ again (a comment had swallowed owner and name);
+  a recall goes to where you are when it arrives; a Lynx reloaded mid-hide gets up; Kindlesprite names stick; lantern
+  looks follow their sprite; Autumn grows only crops where the sprite is now.
+- **Fights:** a queued blow never lands in a newer fight or behind a wall; species keep their pace between attacks;
+  hurt Broodlings run home; Gloom Moth gust really waits 5 s; Carapex and Cliffjaw choose air or ground first.
+- **Meadow Colossus:** one saved defence routine: can't get stuck curled or mid-blow; its blow needs a clear line.
+- **Oni Cairn:** only participants inside the arena can hurt it; an unwatched trial resets; the Oni Heart is never
+  dropped (kept until there is room).
+- **Wildlife:** Timberhorn only peels logs it can reach; Broodlings appear under jungle canopy; perched moths fly on
+  after a reload; Carapex plants only after a finished visit; fewer repeated searches.
+- **Armour (Director):** Grave Sentinel cuts every kind of damage by 60% x (1 - health)^2; Sunforged hits anything up
+  to +100% the same way; Briarward pricks any melee attacker; Gloom Moth names its creatures (not the Wither); Thorn
+  Druid only lengthens the food you just ate; Frost Lynx never weakens a stronger potion; Carapax only cuts the hit.
+- **Howdah (Director):** Defensive (hostile mobs) and Attack (also enemies) modes in its menu; one rule for the tower,
+  the guards' own arrows and the bolt bonus; villagers and farm animals in towns are always safe. Guilds+ relations:
+  `GUILDS_PATCH_PROPOSAL.md` part 6. Stomp and charge check walls and riders at impact.
+- **Proposals:** revised armour and weapon designs in `docs/PROPOSALS_v0.0.35.md` (not in the game).
+
 ## 0.0.34 (1 Dec 2026): QA TW33 stabilization and every model-backed Phase II wave
 
 Drive: "THE WILDS v0.0.33 | Claude Handoff — Stabilization & Regression QA" (33 tickets + Part II mandate). The

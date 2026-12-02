@@ -32,26 +32,53 @@ export function heldAt(p, slot, typeId) {
 
 // ---- pending deliveries (a player who left, or nowhere to put it)
 const owedKey = (pid) => `wilds:owed:${pid}`;
-function owe(pid, stack) {
+function owe(pid, stack, keep = false) {
   if (!pid || !stack) return;
   let list; try { list = JSON.parse(world.getDynamicProperty(owedKey(pid)) ?? "[]"); } catch { list = []; }
   let lore = []; try { lore = stack.getLore(); } catch { /* */ }
-  list.push({ id: stack.typeId, n: stack.amount, name: stack.nameTag, lore });
+  list.push({ id: stack.typeId, n: stack.amount, name: stack.nameTag, lore, ...(keep ? { keep: true } : {}) });
   world.setDynamicProperty(owedKey(pid), JSON.stringify(list)); txnStats.owed++;
 }
-function deliverOwed(p) {
+// TW34-10 (0.0.35): "keep" entries (a unique reward such as the Oni Heart) are never dropped on the ground: they go
+// into a free inventory space or stay owed, and are tried again at every join and every 30 s while the player is online.
+function deliverOwed(p, quiet = false) {
   const raw = world.getDynamicProperty(owedKey(p.id)); if (!raw) return;
   world.setDynamicProperty(owedKey(p.id), undefined);                 // cleared first: a crash can't hand it out twice
   let list; try { list = JSON.parse(raw); } catch { return; }
-  const kept = [];
+  const kept = []; let gave = 0, waiting = 0;
   for (const o of list) {
-    try { const s = new ItemStack(o.id, o.n); if (o.name) s.nameTag = o.name; if (o.lore?.length) s.setLore(o.lore); give(p, s); txnStats.delivered++; }
-    catch { kept.push(o); }                                            // e.g. an item from a pack that is gone: keep it owed
+    try {
+      const s = new ItemStack(o.id, o.n); if (o.name) s.nameTag = o.name; if (o.lore?.length) s.setLore(o.lore);
+      if (o.keep) {
+        const left = p.getComponent("minecraft:inventory")?.container?.addItem(s);
+        if (left) { kept.push({ ...o, n: left.amount }); waiting++; continue; }
+      } else give(p, s);
+      txnStats.delivered++; gave++;
+    } catch { kept.push(o); }                                          // e.g. an item from a pack that is gone: keep it owed
   }
   if (kept.length) world.setDynamicProperty(owedKey(p.id), JSON.stringify(kept));
-  p.sendMessage("§7Items you were owed have been returned to you.");
+  if (gave) p.sendMessage("§7Items you were owed have been given to you.");
+  if (waiting && !quiet) p.sendMessage("§eSomething special is waiting for you: make room in your inventory and it will arrive.");
 }
+export const owes = (pid) => { try { return JSON.parse(world.getDynamicProperty(owedKey(pid)) ?? "[]").length; } catch { return 0; } };
 world.afterEvents.playerSpawn.subscribe((e) => { if (e.initialSpawn) system.runTimeout(() => { try { if (e.player.isValid) deliverOwed(e.player); } catch { /* */ } }, 40); });
+let owedBeat = 0;
+system.runInterval(() => {                                             // kept rewards: try again every 30 s (a reminder every 5 min)
+  owedBeat++;
+  for (const p of world.getAllPlayers()) { try { const raw = world.getDynamicProperty(owedKey(p.id)); if (raw && raw.includes('"keep":true')) deliverOwed(p, owedBeat % 10 !== 0); } catch { /* */ } }
+}, 600);
+/** A unique reward: straight into the inventory, or kept owed (never dropped). Returns "inventory" | "owed". */
+export function giveKept(p, item, pid) {
+  const id = pid ?? (() => { try { return p.id; } catch { return undefined; } })();
+  try {
+    if (p?.isValid) {
+      const left = p.getComponent("minecraft:inventory")?.container?.addItem(item);
+      if (!left) return "inventory";
+      owe(id, left, true); return "owed";
+    }
+  } catch { /* fall through */ }
+  owe(id, item, true); return "owed";
+}
 
 /** Gives an item: into the given slot if it is empty, else anywhere in the inventory, else at the player's feet.
  *  A player who is gone gets it later. Partial inventory fits are handled: only the leftover is dropped (TW-65). */

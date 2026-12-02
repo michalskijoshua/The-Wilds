@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "The Wilds (RP) 0.0.34",
+    "name": "The Wilds (RP) 0.0.35",
     "description": "The Wilds: creatures, companions and wonders. Works alone; Guilds+ support is optional.",
     "uuid": "eb9b2d9f-8189-4f9b-a3e4-7f95d0e78436",
     "version": [
       0,
       0,
-      34
+      35
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         0,
         0,
-        34
+        35
       ]
     }
   ]

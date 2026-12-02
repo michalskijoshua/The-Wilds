@@ -5,11 +5,12 @@
 //   Wild:     a hint on how to tame it
 // The chest and the tower only come with the howdah.
 import { world, system, guard, guildsPresent } from "../core/util.js";
-import { ActionFormData } from "@minecraft/server-ui";
+import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { ownerOf, ownerNameOf, mayRide, invites, toggleInvite, uninvite } from "./owners.js";
 import { boardCrew, dismountCrew, hasHowdah, isTame } from "./seats.js";
 import { lock, unlock, payAny } from "../core/txn.js";
 import { kneelOpen, kneelClose } from "./anim.js";
+import { modeOf, setModeOf, MODE_NAME } from "./target.js";
 
 // Howdah cost (Director 24 Nov 2026: emeralds only; it costs the same in Creative)
 export const HOWDAH_COST = [
@@ -61,6 +62,21 @@ async function ridersMenu(p) {
   if (!r.canceled && r.selection !== undefined) rows[r.selection]();
 }
 
+// The Howdah's two modes (tusk/target.js). Switching is confirmed, then checked again: same beast, still a howdah, the
+// player is still its owner or its driver. The choice is saved on the beast (kept through unloading and reboarding).
+async function modeMenu(p, beast, to) {
+  const text = to === "attack"
+    ? "§cAttack mode§r: the howdah's guards shoot every creature in reach and every player or guild hire who is not your friend: neutral and enemy guilds too, even in their towns. Your own guild, allied guilds, your riders, pets, and villagers and farm animals in a town are never targets.\n\nThis is not the world's Peaceful setting."
+    : "§2Defensive mode§r: the howdah's guards only shoot hostile mobs (zombies, skeletons, pillagers, Cliffjaws, Vinecrawlers...). Never players or anyone's hires.";
+  const r = await new MessageFormData().title(`${MODE_NAME[to]} mode?`).body(text).button1(`Switch to ${MODE_NAME[to]}`).button2("Keep it").show(p);
+  if (r.canceled || r.selection !== 0) return;
+  if (!p.isValid || !beast.isValid || !hasHowdah(beast)) return;
+  const own = ownerOf(beast) === p.id, driving = beast.getComponent("minecraft:rideable").getRiders()[0]?.id === p.id;
+  if (!own && !(driving && mayRide(p, beast))) return p.sendMessage("§eOnly its owner or its driver can change that.");
+  setModeOf(beast, to);
+  p.sendMessage(to === "attack" ? "§cAttack mode: the guards will fight anyone who is not your friend." : "§2Defensive mode: the guards only shoot hostile mobs.");
+}
+
 async function openMenu(p, beast) {
   if (!isTame(beast)) return p.sendMessage("§eThis Tuskbeast is wild. Ride it until it stops throwing you off, or feed it hay bales to calm it first.");
   const own = ownerOf(beast) === p.id;
@@ -72,6 +88,12 @@ async function openMenu(p, beast) {
   // TW33-13: without Guilds+ there are no guards: the same button just seats the player
   if (howdah) { if (guildsPresent()) f.button("§2Climb aboard with my guards§r\n§8Your archers and crossbowmen nearby"); else f.button("§2Climb aboard§r\n§8Take a seat on its back"); acts.push(() => boardCrew(beast, p)); }
   if (howdah && crewAboard) { f.button(`§9Send guards down§r\n§8${own ? "Every guard climbs down" : "Your own guards climb down"}`); acts.push(() => dismountCrew(beast, p)); }
+  // Howdah mode (Director 1 Dec 2026): the owner, or an invited player who is driving it, may switch it
+  const driving = beast.getComponent("minecraft:rideable").getRiders()[0]?.id === p.id;
+  if (howdah && (own || driving)) {
+    const m = modeOf(beast), other = m === "attack" ? "defend" : "attack";
+    f.button(`${m === "attack" ? "§cAttack" : "§2Defensive"} mode§r\n§8Tap for ${MODE_NAME[other]}`); acts.push(() => modeMenu(p, beast, other));
+  }
   if (own) { f.button("§bRiders§r\n§8Invite or remove players"); acts.push(() => ridersMenu(p).catch(() => {})); }
   f.button("Close"); acts.push(() => {});
   kneelOpen(beast, p);                                               // TW-88: kneels while the menu is open

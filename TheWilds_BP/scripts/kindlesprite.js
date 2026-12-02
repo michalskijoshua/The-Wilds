@@ -130,14 +130,25 @@ function swapBond(p, slot, bond, item) {
 }
 const hasBond = (p, bond) => { try { const c = p.getComponent("minecraft:inventory").container; for (let i = 0; i < c.size; i++) if (parseItem(c.getItem(i))?.bond === bond) return true; return parseItem(p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand))?.bond === bond; } catch { return false; } };
 /** Brings every copy of this bond's item, in every online player's inventory, in line with the record (TW33-03). */
-function syncAll(bond, rec) {
-  const lit = rec.state === "contained";
-  for (const p of world.getAllPlayers()) {
-    let c; try { c = p.getComponent("minecraft:inventory").container; } catch { continue; }
-    for (let i = 0; i < c.size; i++) { const info = parseItem(c.getItem(i)); if (info?.bond === bond && info.lit !== lit) c.setItem(i, makeItem(info.v, lit, bond, rec.name)); }
-    try { const eq = p.getComponent("minecraft:equippable"), info = parseItem(eq.getEquipment(EquipmentSlot.Offhand)); if (info?.bond === bond && info.lit !== lit) eq.setEquipment(EquipmentSlot.Offhand, makeItem(info.v, lit, bond, rec.name)); } catch { /* */ }
-  }
+function syncAll(bond, rec) { for (const p of world.getAllPlayers()) syncPlayer(p, (b) => (b === bond ? rec : undefined)); }
+/** TW34-03/17 (0.0.35): a lantern item whose look (lit or empty) or name line no longer matches its bond's record is
+ *  replaced by a fresh one in the same slot (one item, same bond: never a duplicate). Lanterns taken out of a chest or
+ *  picked up are put right within 2 s. */
+const loreName = (it) => { try { return it.getLore()[0] ?? ""; } catch { return ""; } };
+const wantLore = (v, name) => `§7${name ? `${name}, a ` : ""}${NAMES[v]} Kindlesprite`;
+function syncPlayer(p, recOf = getRec) {
+  let c; try { c = p.getComponent("minecraft:inventory").container; } catch { return; }
+  const fix = (it) => {
+    const info = parseItem(it); if (!info?.bond) return undefined;
+    const rec = recOf(info.bond); if (!rec) return undefined;
+    const lit = rec.state === "contained";
+    if (info.lit === lit && loreName(it) === wantLore(info.v, rec.name)) return undefined;
+    return makeItem(info.v, lit, info.bond, rec.name);
+  };
+  for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (!it?.typeId.startsWith("wilds:kindle_lantern_")) continue; const n = fix(it); if (n) c.setItem(i, n); }
+  try { const eq = p.getComponent("minecraft:equippable"), n = fix(eq.getEquipment(EquipmentSlot.Offhand)); if (n) eq.setEquipment(EquipmentSlot.Offhand, n); } catch { /* */ }
 }
+system.runInterval(guard("ks.items", () => { for (const p of world.getAllPlayers()) syncPlayer(p); }), 40);
 /** Who should hear about this sprite: whoever holds its lantern now, else its last bearer, else its finder. */
 function tell(bond, rec, msg) {
   const ps = world.getAllPlayers(), holder = ps.find((p) => hasBond(p, bond));
@@ -177,7 +188,7 @@ function release(bond, rec, dim, at, where) {
 /** The record turns "contained" at once (it is the truth); the sprite plays its entry clip and is removed at contact. */
 function recapture(bond, rec, e, lantern) {
   const dim = e.dimension, loc = { ...e.location };
-  try { if (e.nameTag) rec.name = e.nameTag; } catch { /* */ }
+  try { rec.name = e.nameTag || undefined; } catch { /* */ }
   Object.assign(rec, { state: "contained", eid: undefined }); putRec(bond, rec);
   enterLantern(e, lantern, () => { particles(dim, "minecraft:basic_flame_particle", lantern ?? loc, 8, 0.8); });
   if (rec.where === "block") { const b = blockAt(rec); if (b?.typeId === BLOCK) setLantern(b, rec.var, true, b.permutation.getState("wilds:hanging")); }
@@ -188,7 +199,7 @@ function recapture(bond, rec, e, lantern) {
  *  contained first; a loaded body sparkles away now, an unloaded one is removed the moment it loads (checkDupe). */
 function drawHome(bond, rec) {
   const e = rec.eid && world.getEntity(rec.eid);
-  if (e?.isValid) { try { if (e.nameTag) rec.name = e.nameTag; particles(e.dimension, "minecraft:basic_flame_particle", e.location, 8, 0.8); } catch { /* */ } }
+  if (e?.isValid) { try { rec.name = e.nameTag || undefined; particles(e.dimension, "minecraft:basic_flame_particle", e.location, 8, 0.8); } catch { /* */ } }
   Object.assign(rec, { state: "contained", eid: undefined }); putRec(bond, rec);
   if (e?.isValid) { transit.delete(e.id); try { e.remove(); } catch { /* */ } }
   if (rec.where === "block") { const b = blockAt(rec); if (b?.typeId === BLOCK) setLantern(b, rec.var, true, b.permutation.getState("wilds:hanging")); }
@@ -374,7 +385,11 @@ system.runInterval(guard("ks.lanterns", () => {
     if (!id.startsWith("wilds:ks:")) continue;
     const bond = id.slice(9), rec = getRec(bond); if (rec?.where !== "block" || !rec.dim) continue;
     let dim; try { dim = world.getDimension(rec.dim); } catch { continue; }
-    const b = blockAt(rec); if (!b || b.typeId === BLOCK) continue;
+    const b = blockAt(rec); if (!b) continue;
+    if (b.typeId === BLOCK) {                                              // TW34-17: its look follows the bond (lit = sprite inside)
+      try { const lit = rec.state === "contained"; if (b.permutation.getState("wilds:lit") !== lit || b.permutation.getState("wilds:variant") !== rec.var) { setLantern(b, rec.var, lit, b.permutation.getState("wilds:hanging")); ksStats.lanternsRelit = (ksStats.lanternsRelit ?? 0) + 1; } } catch { /* */ }
+      continue;
+    }
     let moved;
     for (const [ax, ay, az] of AXES) {
       for (let i = 1; i <= 12 && !moved; i++) {
@@ -463,9 +478,9 @@ world.afterEvents.entityLoad.subscribe(guard("ks.load", (e) => checkDupe(e.entit
 // TW33-01: the moment a released sprite unloads, its record keeps that spot and dimension
 world.beforeEvents.entityRemove.subscribe((ev) => {
   const e = ev.removedEntity; if (e?.typeId !== KS) return;
-  let bond, last, id; try { bond = e.getDynamicProperty("wilds:bond"); last = lastOf(e); id = e.id; } catch { return; }
+  let bond, last, id, name; try { bond = e.getDynamicProperty("wilds:bond"); last = lastOf(e); id = e.id; name = e.nameTag || undefined; } catch { return; }
   if (!bond) return;
-  system.run(() => { const rec = getRec(bond); if (rec?.state === "released" && rec.eid === id) { rec.last = last; putRec(bond, rec); } });
+  system.run(() => { const rec = getRec(bond); if (rec?.state === "released" && rec.eid === id) { rec.last = last; rec.name = name; putRec(bond, rec); } });   // TW34-03
 });
 
 // ---- follow, anchor and abilities
@@ -523,7 +538,9 @@ const ABILITY = [
       let n = 0;
       for (const b0 of found) {
         if (n >= 3) break;
-        let b; try { b = dim.getBlock(b0.location); } catch { continue; }
+        const l = b0.location, dx = l.x - Math.floor(c.x), dy = l.y - Math.floor(c.y), dz = l.z - Math.floor(c.z);
+        if (Math.abs(dx) > 3 || Math.abs(dz) > 3 || dy < -2 || dy > 1) continue;     // TW34-28: inside the pulse, around it now
+        let b; try { b = dim.getBlock(l); } catch { continue; }
         const key = `autumn:${dim.id}:${b0.location.x},${b0.location.y},${b0.location.z}`;
         if (!b || !canGrowUp(b, b.below(), true) || now - (tcool.get(key) ?? -1e12) < 8000) continue;
         tcool.set(key, now);
@@ -562,13 +579,19 @@ const ABILITY = [
       }
       ring(dim, "minecraft:soul_particle", c, 1.2, 6); } },
 ];
+// TW34-28 (0.0.35): at the cue the sprite must still be this bond's released sprite, in the dimension it started in;
+// if it moved (caught up with its holder, drifted) what it acts on is looked for again around where it is now.
 function useAbility(s, ab) {
-  const dim = s.dimension, c = { ...s.location }, found = ab.ready(dim, c);
+  const dim = s.dimension, c = { ...s.location }, found = ab.ready(dim, c), bond = bondOf(s);
   if (!found || (Array.isArray(found) && !found.length)) { ab.idle?.(dim, c); return false; }
   anim(s, ab.clip);
   system.runTimeout(guard("ks.ability", () => {
-    if (!s.isValid || transit.has(s.id)) return;
-    ab.act(s, s.dimension, { ...s.location }, Date.now(), found);
+    if (!s.isValid || transit.has(s.id) || s.dimension.id !== dim.id) return;
+    const rec = bond && getRec(bond); if (!rec || rec.state !== "released" || rec.eid !== s.id) return;
+    const nc = { ...s.location };
+    let f = found;
+    if (Array.isArray(found) && dist(nc, c) > 1) { f = ab.ready(s.dimension, nc); if (!f?.length) return; }
+    ab.act(s, s.dimension, nc, Date.now(), f);
   }), ab.cue);
   return true;
 }
@@ -614,6 +637,8 @@ system.runInterval(guard("ks.tick", () => {
       const a = { x: rec.x + 0.5, y: rec.y + 1.5, z: rec.z + 0.5 };
       if (dist(a, c) > ANCHOR_R) steer(s, a, 0.25);
     } else setMode(s, "free");
+    const nm = s.nameTag || undefined;                                    // TW34-03: a new name (or a cleared one) is saved at once
+    if (nm !== rec.name) { rec.name = nm; putRec(bond, rec); ksStats.renamed = (ksStats.renamed ?? 0) + 1; }
     if (!rec.last || rec.last.dim !== dim.id || Math.hypot(rec.last.x - c.x, rec.last.z - c.z) > 8) { rec.last = lastOf(s); putRec(bond, rec); }
     const ab = ABILITY[variantOf(s)];
     if (ab && now - (lastAbility.get(s.id) ?? 0) >= ab.every) {

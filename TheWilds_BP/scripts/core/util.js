@@ -2,7 +2,7 @@
 import { world, system, EntityTypes } from "@minecraft/server";
 
 export const NS = "wilds";
-export const VERSION = "0.0.34";
+export const VERSION = "0.0.35";
 
 /** Errors are always reported, but the same one at most once a minute (with a count), so a broken entity can't flood
  *  the log (TW-53/54). */
@@ -52,6 +52,20 @@ export function dbg(msg) {
 
 /** Plays one of The Wilds' sounds (TheWilds_RP/sounds/sound_definitions.json) at a spot; never throws. */
 export function sfx(dim, id, at, volume = 1) { try { dim.playSound(id, at, { volume, pitch: 0.92 + Math.random() * 0.16 }); } catch { /* */ } }
+
+/** TW34-12/13 (0.0.35): one entity query per type per dimension, shared by every loop that runs within `maxAge` ticks
+ *  of it (positions are live; callers still check isValid). Saves the same three-dimension scan being repeated. */
+const qCache = new Map();   // type -> { tick, list }
+export function entitiesOf(type, maxAge = 0) {
+  const c = qCache.get(type), t = system.currentTick;
+  if (c && t - c.tick <= maxAge) return c.list.filter((e) => e.isValid);
+  const list = [];
+  for (const d of ["overworld", "nether", "the_end"]) { try { list.push(...world.getDimension(d).getEntities({ type })); } catch { /* */ } }
+  qCache.set(type, { tick: t, list });
+  return list;
+}
+/** A stable spread of an entity id over 0..n-1 (the whole id, so ids of the same length don't all land together). */
+export function slotOf(id, n) { let h = 2166136261; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % n; }
 
 /** world.getEntity that never throws (ids from records may be stale or not entity ids at all). */
 export function entityById(id) { if (!id) return undefined; try { return world.getEntity(String(id)); } catch { return undefined; } }

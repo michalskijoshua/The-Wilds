@@ -118,12 +118,16 @@ export function note(e) {
   if (!SPECIES.has(e.typeId) || !isTame(e)) return;
   const u = uidOf(e), old = STORE.get(u) ?? {}, l = e.location;
   const hp = Math.round(e.getComponent("minecraft:health")?.currentValue ?? 0);
-  const rec = { sp: e.typeId, variant: (SPECIES.get(e.typeId).coat ?? ((x) => x.getComponent("minecraft:mark_variant")?.value ?? 0))(e),   // TW33-23 name: e.nameTag || undefined, owner: ownerOf(e),
+  // TW34-21 (0.0.35): name and owner are written again (a comment had swallowed them in 0.0.34). The owner is only ever
+  // the one saved on the creature itself (wilds:owner, set at taming): never guessed from a name or who is nearby.
+  const coat = SPECIES.get(e.typeId).coat ?? ((x) => x.getComponent("minecraft:mark_variant")?.value ?? 0);
+  const rec = { sp: e.typeId, variant: coat(e), name: e.nameTag || undefined, owner: ownerOf(e),
     ownerName: e.getDynamicProperty("wilds:owner_name"), hp, down: isDown(e), mode: e.getDynamicProperty("wilds:mode") ?? "follow",
     home: e.getDynamicProperty("wilds:home") ? JSON.parse(e.getDynamicProperty("wilds:home")) : undefined,
     last: { dim: e.dimension.id, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }, id: e.id, recall: old.recall };
   const moved = !old.last || old.last.dim !== rec.last.dim || Math.hypot(old.last.x - rec.last.x, old.last.z - rec.last.z) > 8;
-  if (!moved && old.hp === rec.hp && old.down === rec.down && old.mode === rec.mode && old.name === rec.name && old.owner === rec.owner && old.id === rec.id && JSON.stringify(old.home) === JSON.stringify(rec.home)) return;
+  if (!moved && old.hp === rec.hp && old.down === rec.down && old.mode === rec.mode && old.name === rec.name && old.owner === rec.owner && old.variant === rec.variant
+    && old.ownerName === rec.ownerName && old.id === rec.id && JSON.stringify(old.home) === JSON.stringify(rec.home)) return;
   STORE.set(u, { ...rec, seen: Date.now() }); compStats.writes++;
 }
 export const companionsOf = (ownerId) => STORE.entries().filter(([, c]) => c.owner === ownerId && !c.gone);
@@ -153,6 +157,9 @@ const setRecall = (u, q) => { const c = STORE.get(u); if (!c) return; if (q) c.r
 // TW33-17 (0.0.34): a waiting recall remembers WHO called (the owner), not where they stood. When the companion loads,
 // it goes to its owner's current safe spot, in the owner's current dimension; while the owner is offline it keeps waiting.
 const queue = (u, caller) => { setRecall(u, { pid: caller?.id ?? STORE.get(u)?.owner, t: Date.now() }); compStats.queued++; };
+// TW34-24 (0.0.35): `dest` undefined = "to the caller": their place and dimension are read again at the moment of the
+// teleport (they may have walked on or gone through a portal while it loaded). A fixed `dest` (Guilds+) must still be
+// next to the caller then, or the call fails with a clear message instead of sending the pet somewhere stale.
 async function bringTo(u, dest, caller) {
   const c0 = STORE.get(u); if (!c0) return "unknown companion";
   if (caller && c0.owner !== caller.id) return "not yours";
@@ -176,10 +183,19 @@ async function bringTo(u, dest, caller) {
     if (!e?.isValid) { queue(u, caller); return "it couldn't be reached; it will come to you the next time its area loads"; }
     // final check right before acting (TW-71): still that owner's, caller still here
     const c = STORE.get(u); if (!c) return "unknown companion";
-    if (caller && (c.owner !== caller.id || caller.isValid === false)) return "not yours";
+    if (caller && c.owner !== caller.id) return "not yours";
     if (ownerOf(e) !== c.owner) return "not yours";
-    const s = safeNear(dest.dim, dest, 6); if (!s) return "no safe ground there";
-    e.teleport(s, { dimension: dest.dim });
+    let to = dest;
+    if (caller) {
+      let ok = false; try { ok = caller.isValid !== false && !!caller.dimension; } catch { /* */ }
+      if (!ok) { queue(u, caller); return "you left; it will come to you when you are back"; }
+      const here = { x: caller.location.x, y: caller.location.y, z: caller.location.z, dim: caller.dimension, dimId: caller.dimension.id };
+      if (!to) to = here;
+      else if (to.dimId !== here.dimId || Math.hypot(to.x - here.x, to.y - here.y, to.z - here.z) > 8) return "you moved away from where you called it; call it again";
+    }
+    if (!to) return "nowhere to go";
+    const s = safeNear(to.dim, to, 6); if (!s) return "no safe ground there";
+    e.teleport(s, { dimension: to.dim });
     // TW-83 (0.0.28): a recalled companion forgets its old Wander home and follows its owner. A knocked-out one stays
     // down where it lands (no heal, no movement) and will follow once it gets up.
     try {
@@ -213,7 +229,7 @@ system.runInterval(guard("companions", () => {
         const u = e.getDynamicProperty("wilds:uid"), c = u && STORE.get(u), q = c?.recall;
         if (q) {
           const o = world.getAllPlayers().find((x) => x.id === (q.pid ?? c.owner));
-          if (o && o.id === c.owner) bringTo(u, { x: o.location.x, y: o.location.y, z: o.location.z, dim: o.dimension, dimId: o.dimension.id }, o)
+          if (o && o.id === c.owner) bringTo(u, undefined, o)
             .then((r) => { if (r === "recalled") o.sendMessage(`§a${c.name ?? SPECIES.get(c.sp)?.name ?? "Your companion"} found its way back to you.`); }).catch(() => {});
         }
       } catch (err) { dbg(`companion ${e.id}: ${err}`); }                         // TW-54: one bad companion never stops the rest
@@ -280,7 +296,7 @@ async function whistleMenu(p) {
   const acts = [];
   if (!c.gone) { g.button("§2Call it to me§r\n§8Safe ground next to you"); acts.push(async () => {
     p.sendMessage("§7Calling...");
-    const msg = await bringTo(u, { x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension, dimId: p.dimension.id }, p);
+    const msg = await bringTo(u, undefined, p);
     p.sendMessage(msg === "recalled" ? "§aIt's here!" : `§e${msg}`);
   }); }
   else { g.button("§cDismiss this record§r\n§8It is gone for good"); acts.push(async () => { const now = STORE.get(u); if (now?.gone && now.owner === p.id) { STORE.del(u); p.sendMessage("§7Record dismissed."); } }); }

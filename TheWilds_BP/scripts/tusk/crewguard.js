@@ -1,4 +1,7 @@
-// Crew on a Tuskbeast: no friendly fire on players, and keep mounted guards from trying to patrol.
+// Crew on a Tuskbeast: their own arrows follow the beast's mode, and keep mounted guards from trying to patrol.
+// 0.0.35 (TW34-26/27): a seated guard's own (native) shot, like the tower's, only hurts what tusk/target.js allows for
+// the beast's current mode (Defensive / Attack); anything else (the driver, protected players, own and allied hires,
+// pets, villagers and farm animals in a town, ...) is not hurt. Off the beast, the guard is a normal Guilds+ guard again.
 //
 // Friendly fire: archers stand behind the driver, so a native shot at a mob ahead can pass through the driver. We
 // cannot change the vanilla arrow or the player, so we stop the damage after the fact. If the game offers
@@ -11,6 +14,7 @@
 // edits nothing. The clean fix is a two-line Guilds+ change: see GUILDS_PATCH_PROPOSAL.md.
 import { world, system, guard, dbg } from "../core/util.js";
 import { allBeasts } from "./seats.js";
+import { mayShoot } from "./target.js";
 
 const BEAST = "wilds:tuskbeast";
 const RANGED = new Set(["guilds:merc_archer", "guilds:merc_crossbowman"]);
@@ -18,15 +22,18 @@ const isCrewType = (e) => RANGED.has(e?.typeId) || (e?.isValid && e.matches({ fa
 const mountedOn = (e) => { try { return e.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
 export const guardStats = { blocked: 0, refunded: 0, mode: "none" };
 
-function crewShot(src) {
+/** The beast a crew shooter sits on, if this damage came from a seated crew member. */
+function crewBeast(src) {
   const shooter = src?.damagingEntity;
-  return !!shooter && shooter.isValid && isCrewType(shooter) && mountedOn(shooter)?.typeId === BEAST;
+  if (!shooter?.isValid || !isCrewType(shooter)) return undefined;
+  const b = mountedOn(shooter); return b?.typeId === BEAST ? b : undefined;
 }
+const crewShot = (src) => !!crewBeast(src);
 
 if (world.beforeEvents.entityHurt) {
   guardStats.mode = "cancel";
   world.beforeEvents.entityHurt.subscribe((e) => {
-    try { if (e.hurtEntity?.typeId === "minecraft:player" && crewShot(e.damageSource)) { e.cancel = true; guardStats.blocked++; } } catch { /* */ }
+    try { const b = crewBeast(e.damageSource); if (b && !mayShoot(b, e.hurtEntity)) { e.cancel = true; guardStats.blocked++; } } catch { /* */ }
   });
 } else {
   guardStats.mode = "refund";
