@@ -68,7 +68,7 @@ Like part 1 it is generic (any mount, no Wilds name), and it changes nothing for
 A walk marker placed in the seconds before a guard boards stays until he gets off. Harmless, but it could be tidied in
 the patrol loop: before `continue` for a mounted guard, drop his marker (`const st = S.get(e.id); if (st?.m) { dropMarker(st.m); S.delete(e.id); }`).
 
-## Part 4 (proposed 24 Nov 2026; the badge tag is in Guilds+ since 0.9.2x, announced as `membership.v1` from 0.9.42): guild friends ride without invites
+## Part 4 (proposed 24 Nov 2026; the badge tag exists in Guilds+ and is announced as `membership.v1` from 0.9.42): guild friends ride without invites
 
 **Why:** the Director wants guild friends to hop on and off each other's Tuskbeasts without invites, and enemies kept
 off (for example two guilds at war).
