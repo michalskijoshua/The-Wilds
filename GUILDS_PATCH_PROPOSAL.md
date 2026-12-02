@@ -68,7 +68,7 @@ Like part 1 it is generic (any mount, no Wilds name), and it changes nothing for
 A walk marker placed in the seconds before a guard boards stays until he gets off. Harmless, but it could be tidied in
 the patrol loop: before `continue` for a mounted guard, drop his marker (`const st = S.get(e.id); if (st?.m) { dropMarker(st.m); S.delete(e.id); }`).
 
-## Part 4 (proposed 24 Nov 2026, not applied): guild friends ride without invites
+## Part 4 (proposed 24 Nov 2026; the badge tag exists in Guilds+ and is announced as `membership.v1` from 0.9.42): guild friends ride without invites
 
 **Why:** the Director wants guild friends to hop on and off each other's Tuskbeasts without invites, and enemies kept
 off (for example two guilds at war).
@@ -85,7 +85,14 @@ records, so The Wilds can't read Guilds+'s records even when a list exists.
 **The Wilds side is already built (0.0.7) and idle until the tag exists:** a player carrying `guilds_member:<owner id>`
 may ride that owner's Tuskbeasts with no invite. Everyone else still needs an invite, so a war enemy can't take a seat.
 
-## Part 5 (proposed 25 Nov 2026, The Wilds 0.0.21, not applied): Companions at the Guild Table, and an integration handshake
+## Part 5 (proposed 25 Nov 2026, The Wilds 0.0.21; APPLIED in Guilds+ 0.9.42, 2 Dec 2026): Companions at the Guild Table, and an integration handshake
+
+Applied as written: a **Companions** button at the Guild Table (the Master's menu, and members of that guild at its
+table), shown once `guilds:wilds_hello` has arrived; the list with name, species, health or "knocked out", mode and
+place; a call that sends the player's own spot (they must stand on their guild's land). Guilds+ answers the hello (and
+says hello itself 4 s after the world loads) with `{"version":"0.9.42","caps":["membership.v1","companions.table.v1"]}`.
+It listens only to messages from another pack's script. The optional extra (drop a mounted guard's walk marker) is in
+the same release. Checked: both packs load together on the server with no script errors; the menu itself needs a player.
 
 **Why (approved audit item TW-33):** players see their Wilds companions at the Guild Table and can call them home to
 the Guild Hall. The Wilds already keeps the companion records and does the recall; Guilds+ only needs a menu.
