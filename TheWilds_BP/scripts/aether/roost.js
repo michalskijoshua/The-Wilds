@@ -31,7 +31,14 @@ world.afterEvents.playerPlaceBlock.subscribe(guard("roost.place", (e) => { if (e
 /** A Roost block was placed: record it, or take it back (to the player) if it is too close to another. */
 export function placeRoost(b, player) {
   const r = reg(), k = keyOf(b.dimension.id, b.location);
-  const close = Object.values(r).find((o) => o.dim === b.dimension.id && Math.hypot(o.x - b.location.x, o.z - b.location.z) < ROOST_RULES.spacing);   // TW-66: horizontal, no stacking
+  // TW-66: horizontal spacing, no stacking. 0.0.37: a recorded Roost whose block is loaded and gone (an explosion just now)
+  // no longer counts: its record is dropped here instead of waiting for the 10 s check. Unloaded records always count.
+  const gone = (o) => { try { const ob = world.getDimension(o.dim).getBlock(o); return !!ob && ob.typeId !== ROOST; } catch { return false; } };
+  const close = Object.entries(r).find(([ok, o]) => {
+    if (o.dim !== b.dimension.id || Math.hypot(o.x - b.location.x, o.z - b.location.z) >= ROOST_RULES.spacing) return false;
+    if (ok !== k && gone(o)) { freeRoost(ok, true); return false; }
+    return true;
+  })?.[1];
   if (close) {
     b.setType("minecraft:air");
     if (player) give(player, new ItemStack(ROOST, 1)); else b.dimension.spawnItem(new ItemStack(ROOST, 1), b.location);   // TW-65: never lost

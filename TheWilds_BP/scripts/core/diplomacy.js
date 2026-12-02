@@ -57,6 +57,17 @@ export function onGuildLand(dimId, loc) {
   if (!announced) return undefined;
   return lands.some((l) => l.dim === dimId && Math.max(Math.abs(loc.x - l.x), Math.abs(loc.z - l.z)) <= l.r);
 }
+const has = (e, fam) => { try { return e.matches({ families: [fam] }); } catch { return false; } };
+/** Is this one of Guilds+'s hires (guards, workers, Steward)? */
+export const isHire = (e) => { try { return e.typeId.startsWith("guilds") || has(e, "ironhome_mercenary") || e.getTags().some((t) => t.startsWith("ih_merc:") || t.startsWith("ih_g:")); } catch { return false; } };
+/** TW36-05: may this player's side effects (splash damage) touch this hire? Only a neutral or enemy guild's, as far as
+ *  it can be known; own, allied and unknown hires are protected. Non-hires: true. */
+export function hireFairGame(player, e) {
+  if (!isHire(e)) return true;
+  const h = hireOf(e); if (h.hirer && h.hirer === player.id) return false;
+  const s = standing(guildOfPlayer(player), h.guild);
+  return s === "neutral" || s === "hostile";
+}
 export const diplomacyInfo = () => `announced ${announced}, relations ${rel.size}, lands ${lands.length}`;
 /** Test hook: pretend Guilds+ announced this. */
 export function testDiplomacy(json) { system.sendScriptEvent("wilds:guilds_diplomacy", json); }

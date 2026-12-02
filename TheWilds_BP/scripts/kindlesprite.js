@@ -26,6 +26,7 @@
 import { world, system, ItemStack, EquipmentSlot } from "@minecraft/server";
 import { guard, dbg, dist, jget, jset } from "./core/util.js";
 import { canGrowUp, growUp } from "./core/crops.js";
+import { onDamage } from "./core/damage.js";
 
 const KS = "wilds:kindlesprite", BLOCK = "wilds:kindle_lantern";
 export const VARIANTS = ["hearth", "autumn", "frost", "verdant", "umbral"];
@@ -451,9 +452,9 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
 });
 
 // a bonded sprite never dies: back into its lantern
-world.beforeEvents.entityHurt.subscribe((ev) => {
+onDamage("gate", "ks.transit", (ev) => { const s = ev.hurtEntity; if (s?.typeId === KS && transit.has(s.id)) ev.cancel = true; });   // in its lantern clip
+onDamage("final", "ks.save", (ev) => {                                    // TW36-09: on the final number
   const s = ev.hurtEntity; if (s?.typeId !== KS) return;
-  if (transit.has(s.id)) { ev.cancel = true; return; }                  // in its lantern clip: untouchable
   const bond = bondOf(s); if (!bond) return;
   let hp; try { hp = s.getComponent("minecraft:health").currentValue; } catch { return; }
   if (hp - ev.damage > 0) return;

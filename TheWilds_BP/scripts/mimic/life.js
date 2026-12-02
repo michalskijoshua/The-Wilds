@@ -9,7 +9,7 @@
 import { world, system } from "@minecraft/server";
 import { guard, dbg, naturalSpawning } from "../core/util.js";
 import { registerLife, born, isBaby } from "../core/lifecycle.js";
-import { groundAt } from "../core/spawner.js";
+import { groundAt, within3d } from "../core/spawner.js";
 
 const MIMIC = "wilds:pebble_mimic";
 registerLife(MIMIC, { breedItems: ["minecraft:cobblestone"], grow: 24000, rest: 6000 });
@@ -35,10 +35,14 @@ export function mimicVisit(p, force = false) {
   for (let i = 0; i < 8; i++) {
     const a = Math.random() * Math.PI * 2, r = MIMIC_SPAWN.minR + Math.random() * (MIMIC_SPAWN.maxR - MIMIC_SPAWN.minR);
     const x = Math.floor(p.location.x + Math.cos(a) * r), z = Math.floor(p.location.z + Math.sin(a) * r);
-    const cands = [];
-    const top = groundAt(dim, x, z); if (top !== undefined) cands.push(top);
-    if (p.location.y < 50) for (let dy = -6; dy <= 6; dy++) cands.push(Math.floor(p.location.y) + dy);   // a cave floor near the player
+    // TW36-19 (0.0.37): a cave floor near the player first when they are underground, the surface only when it is
+    // within reach; every spot must be inside the spawn radius in 3D (so it also counts towards the cap of 4 near them)
+    const cands = [], top = groundAt(dim, x, z), py = Math.floor(p.location.y);
+    const below = top !== undefined && top - py > 8;
+    if (below || p.location.y < 50) for (let dy = -6; dy <= 6; dy++) cands.push(py + dy);
+    if (top !== undefined) cands.push(top);
     for (const y of cands) {
+      if (!within3d({ x, y, z }, p.location, MIMIC_SPAWN.maxR + 4)) continue;
       let under; try { under = dim.getBlock({ x, y: y - 1, z }); } catch { continue; }
       if (!GROUND.test(under?.typeId ?? "") || !roomAt(dim, { x, y, z })) continue;
       dim.spawnEntity(MIMIC, { x: x + 0.5, y, z: z + 0.5 }); mimicLifeStats.spawned++;

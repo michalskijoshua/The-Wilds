@@ -15,7 +15,11 @@
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
       "minecraft:durability": {
-        "max_durability": 250
+        "max_durability": 250,
+        "damage_chance": {
+          "min": 0,
+          "max": 0
+        }
       },
       "minecraft:repairable": {
         "repair_items": [
@@ -33,7 +37,10 @@
           "wilds:weapon_gloomlantern_staff"
         ]
       },
-      "minecraft:damage": 2
+      "minecraft:damage": 2,
+      "minecraft:allow_off_hand": {
+        "value": true
+      }
     }
   }
 }

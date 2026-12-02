@@ -250,3 +250,32 @@ Guilds+ 0.9.41 (test build). "Server-tested" = exercised with test hooks (`scrip
 | Five armour sets | Built, server-loaded | 25 items registered; effects need a player wearing them. |
 | Nine weapons | Built, server-loaded | 9 items registered; light block id found (`minecraft:light_block_12`). Hits, durability, first-person look need a device. |
 | Guilds+ 0.9.42 | Tested together | `caps`: membership true, companionsTable true, guildsVersion 0.9.42; no errors. |
+
+## QA TW36 (The Wilds 0.0.37, 2 Dec 2026)
+
+Drive: "THE WILDS v0.0.36 | Claude Handoff — Release Stabilization & Player Acceptance" (TW36-01 to 19). Server: BDS
+1.26.65.1, alone and with Guilds+ 0.9.42 (test build). Player tests: Drive "THE WILDS v0.0.37 | Player Acceptance Testing".
+
+| Id | Change (where) | Server test | Remaining risk |
+|---|---|---|---|
+| TW36-09 | One damage pipeline: gate, modify, final (`core/damage.js`); companions, Kindlesprite, Oni, armour, weapons, Howdah, Tuskbeast all moved in | 8-health Lynx, 6 damage doubled by a modifier: knocked out at 1 health, not killed (cancelled in "final") | Other add-ons' before-hurt handlers can still run before/after ours (API can't order them) |
+| TW36-04 | Side effects from `onLanded` (after-hurt = damage applied): Petaljaw, Cleaver, Hoarfrost, Ridgeback, Briarward, Frostglass, weapon wear | Oni non-participant hit cancelled at "gate" (240 -> 240) | Needs players for each effect |
+| TW36-01 | Attack-mode notice when Guilds+ hasn't shared relations (`tusk/menu.js`); fail-closed kept | Guilds+ 0.9.42 hello: membership on, diplomacy off | Guilds+ part 6 not written yet (`GUILDS_PATCH_PROPOSAL.md`) |
+| TW36-02 | Every tower arrow carries its beast (`wilds:beast`); the crew rule uses it at impact, beast gone = blocked (`tusk/crewguard.js`, `seats.js`) | Tower shot the husk, bolt bonus once, town cow untouched | Native arrow flight with players aboard needs a device |
+| TW36-03 | Staff lights recorded before placing; registry loaded at world load; unreachable spots retried every 10 s and at start; shared holders (`weapons.js`) | Restart: loaded leftover removed, unloaded one kept on record | Real walking/portals need a player |
+| TW36-05 | Cleave skips own/allied/unknown Guilds+ hires (`core/diplomacy.js` `hireFairGame`) | - | Device |
+| TW36-06 | Town cache per 8x8x8 cell (`tusk/target.js`) | - | - |
+| TW36-07 | A seated guard's own arrows are removed as they appear: the tower is the one shot/ammo/rate rule | 0 native shots seen | Guilds+ ammo bookkeeping for a removed native shot unknown |
+| TW36-08 | Moth drops a light that is gone (`wildlife.js`) | - | - |
+| TW36-10 | Staff `minecraft:allow_off_hand` | Item registers | Device |
+| TW36-11 | Sickle replants with one seed from the harvester's bag (no ground drops taken) | - | Device |
+| TW36-12 | Moonbough never removes Night Vision (expires by itself) | - | - |
+| TW36-13 | Mooneye decided at release (`itemReleaseUse`), arrow matched within 3 ticks | - | Device |
+| TW36-14 | Native wear off (`damage_chance` 0); script is the one rule (hit, block, arrow), same item only | - | Device |
+| TW36-15 | Recall never uses the surface fallback (`safeNear(..., false)`); clear message | (TW34-24 recall test still passes) | - |
+| TW36-16 | `crewEligible` shared by boarding and reload re-seat (fit, same dimension, howdah, owner or invited hirer) | Seated 2 | Guilds+ "return to post" within 10 s of a load still looks like a reload |
+| TW36-17 | Mode confirm re-checks 3D range (or driving) and that the mode didn't change meanwhile | - | Device |
+| TW36-18 | Guards put down only on checked ground within 2 blocks; no spot: stay where the game put them; count only real dismounts | Walls on both sides: both guards in the open gap, not in stone | - |
+| TW36-19 | `groundNear`/`within3d` (`core/spawner.js`): cave Mimics, Bloomling groups, Withered zombies | Cave 40 below the surface: 3 Mimics and 2 zombies at the cave floor | Real terrain |
+| TW34-01 residual | Blessing cancelled if hit during its clip (`beings.js`) | - | - |
+| Roost note | A loaded, broken Roost no longer blocks a new one nearby (`aether/roost.js`) | - | - |

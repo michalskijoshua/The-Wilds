@@ -33,7 +33,7 @@ system.runInterval(guard("beings", () => {
 function bless(c) {
   anim(c, "meadow_colossus", "meadow_blessing"); beingStats.blessings++;
   system.runTimeout(guard("colossus.bless", () => {
-    if (!c.isValid) return;
+    if (!c.isValid || !calm(c)) { beingStats.blessCancelled = (beingStats.blessCancelled ?? 0) + 1; return; }   // hit during the clip: no flowers
     let n = 0;
     for (let i = 0; i < 24 && n < 6; i++) {
       const x = Math.floor(c.location.x + (Math.random() - 0.5) * 12), z = Math.floor(c.location.z + (Math.random() - 0.5) * 12);

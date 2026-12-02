@@ -11,6 +11,10 @@ import { boardCrew, dismountCrew, hasHowdah, isTame } from "./seats.js";
 import { lock, unlock, payAny } from "../core/txn.js";
 import { kneelOpen, kneelClose } from "./anim.js";
 import { modeOf, setModeOf, MODE_NAME } from "./target.js";
+import { diplomacyKnown } from "../core/diplomacy.js";
+// TW36-17 (0.0.37): one check for "still here" at every final step: same dimension, within 10 blocks (3D), or driving it
+const within = (p, b, r = 10) => { try { return p.isValid && b.isValid && p.dimension.id === b.dimension.id && Math.hypot(p.location.x - b.location.x, p.location.y - b.location.y, p.location.z - b.location.z) <= r; } catch { return false; } };
+const drives = (p, b) => { try { return b.getComponent("minecraft:rideable").getRiders()[0]?.id === p.id; } catch { return false; } };
 
 // Howdah cost (Director 24 Nov 2026: emeralds only; it costs the same in Creative)
 export const HOWDAH_COST = [
@@ -65,14 +69,19 @@ async function ridersMenu(p) {
 // The Howdah's two modes (tusk/target.js). Switching is confirmed, then checked again: same beast, still a howdah, the
 // player is still its owner or its driver. The choice is saved on the beast (kept through unloading and reboarding).
 async function modeMenu(p, beast, to) {
+  const shown = modeOf(beast);
+  // TW36-01: say plainly when other guilds can't be targeted (Guilds+ hasn't shared who is friend or enemy)
+  const limited = guildsPresent() && !diplomacyKnown() ? "\n\n§eRight now other guilds' players and hires are left alone: Guilds+ hasn't told The Wilds which guilds are your friends or enemies.§r" : "";
   const text = to === "attack"
-    ? "§cAttack mode§r: the howdah's guards shoot every creature in reach and every player or guild hire who is not your friend: neutral and enemy guilds too, even in their towns. Your own guild, allied guilds, your riders, pets, and villagers and farm animals in a town are never targets.\n\nThis is not the world's Peaceful setting."
+    ? `§cAttack mode§r: the howdah's guards shoot every creature in reach and every player or guild hire who is not your friend: neutral and enemy guilds too, even in their towns. Your own guild, allied guilds, your riders, pets, and villagers and farm animals in a town are never targets.${limited}\n\nThis is not the world's Peaceful setting.`
     : "§2Defensive mode§r: the howdah's guards only shoot hostile mobs (zombies, skeletons, pillagers, Cliffjaws, Vinecrawlers...). Never players or anyone's hires.";
   const r = await new MessageFormData().title(`${MODE_NAME[to]} mode?`).body(text).button1(`Switch to ${MODE_NAME[to]}`).button2("Keep it").show(p);
   if (r.canceled || r.selection !== 0) return;
   if (!p.isValid || !beast.isValid || !hasHowdah(beast)) return;
-  const own = ownerOf(beast) === p.id, driving = beast.getComponent("minecraft:rideable").getRiders()[0]?.id === p.id;
+  const own = ownerOf(beast) === p.id, driving = drives(p, beast);
   if (!own && !(driving && mayRide(p, beast))) return p.sendMessage("§eOnly its owner or its driver can change that.");
+  if (!driving && !within(p, beast)) return p.sendMessage("§eYou are too far from the Tuskbeast now. Go back to it and open its menu again.");
+  if (modeOf(beast) !== shown) return p.sendMessage(`§eSomeone already switched it: it is in ${MODE_NAME[modeOf(beast)]} mode now.`);
   setModeOf(beast, to);
   p.sendMessage(to === "attack" ? "§cAttack mode: the guards will fight anyone who is not your friend." : "§2Defensive mode: the guards only shoot hostile mobs.");
 }
@@ -101,7 +110,7 @@ async function openMenu(p, beast) {
   if (r.canceled || r.selection === undefined) return;
   // TW-15: the world may have changed while the menu was open; check again before acting
   if (!p.isValid || !beast.isValid || p.dimension.id !== beast.dimension.id) return;
-  if (Math.hypot(p.location.x - beast.location.x, p.location.z - beast.location.z) > 10) return p.sendMessage("§eYou walked too far from the Tuskbeast.");
+  if (!within(p, beast) && !drives(p, beast)) return p.sendMessage("§eYou walked too far from the Tuskbeast.");
   if (ownerOf(beast) !== p.id && (!own ? !mayRide(p, beast) : true)) return p.sendMessage("§eYou can't do that with this Tuskbeast any more.");
   acts[r.selection]();
 }

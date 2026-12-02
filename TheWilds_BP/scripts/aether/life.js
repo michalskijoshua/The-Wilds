@@ -7,7 +7,7 @@
 //         nearby (they pop off); summons zombies now and then (at most 2, long gaps) that vanish when it dies.
 //         It never attacks anyone itself.
 import { world, system, guard, jget, jset, dbg, dist, sfx, each, naturalSpawning, peaceful } from "../core/util.js";
-import { squareSpawner, biomeAt, groundAt } from "../core/spawner.js";
+import { squareSpawner, biomeAt, groundAt, groundNear } from "../core/spawner.js";
 import { near, lock, unlock, pay } from "../core/txn.js";
 import { glideToward } from "../core/move.js";
 
@@ -131,7 +131,7 @@ export function summonZombie(s) {
   if (!spell) { spell = `${s.id}:${now.toString(36)}`; s.setDynamicProperty("wilds:spell", spell); }
   for (let i = 0; i < 6; i++) {
     const a = Math.random() * Math.PI * 2, x = Math.floor(s.location.x + Math.cos(a) * 4), z = Math.floor(s.location.z + Math.sin(a) * 4);
-    const y = groundAt(s.dimension, x, z); if (y === undefined) continue;
+    const y = groundNear(s.dimension, x, z, s.location.y, 3, 4); if (y === undefined) continue;   // TW36-19: beside the seed, not the surface above a cave
     const zb = s.dimension.spawnEntity("minecraft:zombie", { x: x + 0.5, y, z: z + 0.5 });
     zb.setDynamicProperty("wilds:summoner", s.id); zb.setDynamicProperty("wilds:spell", spell);
     zs.push({ id: zb.id, t: now }); s.setDynamicProperty("wilds:zombies", JSON.stringify(zs)); lifeStats.zombies++;

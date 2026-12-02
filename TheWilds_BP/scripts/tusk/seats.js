@@ -12,6 +12,8 @@
 import { world, system, guard, dist, guildsPresent, dbg, entityById, each } from "../core/util.js";
 import { ownerOf, ownerNameOf, claim, mayRide } from "./owners.js";
 import { mayShoot, modeOf } from "./target.js";
+import { invites } from "./owners.js";
+import { safeNear } from "../companions.js";
 
 const BEAST = "wilds:tuskbeast";
 const RANGED = new Set(["guilds:merc_archer", "guilds:merc_crossbowman"]);
@@ -44,7 +46,19 @@ function onBeast(beast, ox, oy, oz) {
   return { x: l.x + ox * c - oz * s, y: l.y + oy, z: l.z + ox * s + oz * c };
 }
 
+// TW36-18 (0.0.37): a guard is only put down on checked ground (floor, two open blocks, no lava or fire) within 2 blocks
+// of his spot beside the beast; never inside a wall, never over a drop, never on the surface far away.
 const besideBeast = (beast, i) => onBeast(beast, i % 2 ? 3 : -3, 0.5, i < 2 ? 0 : -2);
+const landingBeside = (beast, i) => { try { return safeNear(beast.dimension, besideBeast(beast, i), 2, false); } catch { return undefined; } };
+/** TW36-16: one rule for seating a guard, when boarding and when re-seating after a reload: an archer or crossbowman,
+ *  fit, in the beast's dimension, on a beast that has its howdah, hired by its owner or by a player the owner invited. */
+export function crewEligible(beast, m) {
+  try {
+    if (!m?.isValid || !beast?.isValid || !isCrewType(m) || unfit(m) || !hasHowdah(beast) || m.dimension.id !== beast.dimension.id) return false;
+    const hirer = m.getTags().find((t) => t.startsWith("ih_merc:"))?.slice(8), owner = ownerOf(beast);
+    return !!hirer && (hirer === owner || invites(owner).some((i) => i.id === hirer));
+  } catch { return false; }
+}
 
 /** Guards climb down. TW-12 (0.0.19): the beast's owner sends down every guard; anyone else only their own guards
  *  (tag ih_merc:<their id>). The crew record drops them at once, so they are never pulled back on (TW-13). */
@@ -52,10 +66,18 @@ export function dismountCrew(beast, player) {
   boardRound.set(beast.id, (boardRound.get(beast.id) ?? 0) + 1);            // TW33-27: guards on their way stop
   const rd = rideable(beast), mine = !player || ownerOf(beast) === player.id;
   const crew = rd.getRiders().filter((m) => isCrewType(m) && (mine || m.hasTag(`ih_merc:${player.id}`)));
-  crew.forEach((m, i) => { try { rd.ejectRider(m); m.teleport(besideBeast(beast, i)); } catch { /* */ } });
-  const gone = new Set(crew.map((m) => m.id));
+  const down = [];
+  crew.forEach((m, i) => {
+    try { rd.ejectRider(m); } catch { /* */ }
+    if (ridingOn(m)?.id === beast.id) return;                                  // still aboard: his record stays
+    down.push(m.id);
+    const at = landingBeside(beast, i); if (at) { try { m.teleport(at); } catch { /* */ } }   // else he stays where the game put him
+  });
+  const gone = new Set(down);
   setCrew(beast, crewOf(beast).filter((id) => !gone.has(id)));
-  player?.sendMessage(crew.length ? `§7${crew.length} guard${crew.length === 1 ? "" : "s"} climbed down.` : "§7None of the guards aboard are yours to send down.");
+  if (!player) return;
+  if (!crew.length) player.sendMessage("§7None of the guards aboard are yours to send down.");
+  else player.sendMessage(down.length === crew.length ? `§7${down.length} guard${down.length === 1 ? "" : "s"} climbed down.` : `§e${down.length} of ${crew.length} guards climbed down; move the Tuskbeast into the open and try again.`);
 }
 
 /** The driver's seat (seat 0) is for players only (Director 24 Nov 2026). With a player aboard, a player sits there.
@@ -110,16 +132,16 @@ export function boardCrew(beast, player) {
   const free = SEATS - rd.getRiders().filter((r) => !isKeeper(r)).length - (rd.getRiders().some(isPlayer) ? 0 : 1);
   if (free <= 0) return player.sendMessage("§7The howdah is full.");
   const cands = beast.dimension.getEntities({ families: ["ironhome_mercenary"], location: beast.location, maxDistance: BOARD_RANGE })
-    .filter((m) => RANGED.has(m.typeId) && m.hasTag(`ih_merc:${player.id}`) && !ridingOn(m) && !unfit(m))
+    .filter((m) => RANGED.has(m.typeId) && m.hasTag(`ih_merc:${player.id}`) && !ridingOn(m) && crewEligible(beast, m))
     .sort((a, b) => dist(a.location, beast.location) - dist(b.location, beast.location))
     .slice(0, free);
   if (!cands.length) return player.sendMessage("§7No archers or crossbowmen of yours within 24 blocks.");
   const round = boardRound.get(beast.id) ?? 0;
   cands.forEach((m, i) => {
-    m.teleport(besideBeast(beast, i));
+    const at = landingBeside(beast, i); if (at) { try { m.teleport(at); } catch { /* */ } }   // no checked spot: seated from where he is
     system.runTimeout(guard("seat", () => {
       if (!m.isValid || !beast.isValid || (boardRound.get(beast.id) ?? 0) !== round) return;   // sent down meanwhile
-      if (!player.isValid || !mayRide(player, beast) || !m.hasTag(`ih_merc:${player.id}`) || ridingOn(m) || unfit(m)) return;
+      if (!player.isValid || !mayRide(player, beast) || !m.hasTag(`ih_merc:${player.id}`) || ridingOn(m) || !crewEligible(beast, m)) return;
       if (ridingOn(player)?.id !== beast.id) return;                                       // TW33-27: the boarder got off meanwhile
       const r = rideable(beast);
       if (r.getRiders().filter((x) => !isKeeper(x)).length >= SEATS) return player.sendMessage(`§e${m.nameTag || "A guard"} found no free seat.`);
@@ -163,7 +185,7 @@ system.runInterval(guard("crew", () => {
       if (!m.isValid) continue;
       const on = ridingOn(m);
       if (on?.id === beast.id) { keep.push(id); continue; }
-      if (fresh && !on && dist(m.location, beast.location) <= RESEAT_NEAR && rd.getRiders().length < SEATS) {
+      if (fresh && !on && crewEligible(beast, m) && dist(m.location, beast.location) <= RESEAT_NEAR && rd.getRiders().length < SEATS) {
         if (rd.addRider(m)) { keep.push(id); dbg(`re-seated ${m.nameTag || m.typeId} after reload`); }
       }
     }
@@ -226,7 +248,7 @@ function fire(beast, from, t, shooter, gun) {
   aim.y += len * 0.02;                                                         // arc for gravity
   const n = Math.hypot(aim.x, aim.y, aim.z), dir = { x: aim.x / n, y: aim.y / n, z: aim.z / n };
   const arrow = dim.spawnEntity("minecraft:arrow", { x: from.x + dir.x * 0.6, y: from.y + dir.y * 0.6, z: from.z + dir.z * 0.6 });
-  arrow.setDynamicProperty("wilds:scripted", true);
+  arrow.setDynamicProperty("wilds:scripted", true); arrow.setDynamicProperty("wilds:beast", beast.id);   // TW36-02: its rules travel with it
   if (gun.bonus) { bolts.set(arrow.id, [gun.bonus, system.currentTick, beast.id]); stats.bolts++; }
   const pr = arrow.getComponent("minecraft:projectile");
   pr.owner = shooter;                                                          // the guard: friendly-fire guard and Guilds+ know him

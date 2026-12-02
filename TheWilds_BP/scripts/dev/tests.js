@@ -8,7 +8,10 @@
 import { world, system, guard, guildsPresent } from "../core/util.js";
 import { caps } from "../core/integration.js";
 import { ItemStack, ItemTypes } from "@minecraft/server";
-import { weaponInfo } from "../weapons.js";
+import { weaponInfo, testLightRecord } from "../weapons.js";
+import { onDamage, damageStats } from "../core/damage.js";
+let boost = false;   // TW36-09 test: a stand-in "Sunforged" that doubles hits on Frost Lynxes, in the modify stage
+onDamage("modify", "test.boost", (ev) => { if (boost && ev.hurtEntity?.typeId === "wilds:frost_lynx") ev.damage *= 2; });
 import { seatReport, stats as seatStats, testSeat, allBeasts, towerReport, dismountCrew } from "../tusk/seats.js";
 import { invites, toggleInvite, uninvite, mayRide } from "../tusk/owners.js";
 import { durabilityTest, immunityStats } from "../tusk/durability.js";
@@ -86,6 +89,18 @@ const TESTS = {
   cr_info: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 24, families: ["wilds"] })) p.sendMessage(`${creatureInfo(e)} hp ${e.getComponent("minecraft:health")?.currentValue} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} fight ${fightInfo(e)}`); p.sendMessage(`wild ${JSON.stringify(wildStats)} fight ${JSON.stringify(fightStats)} armour ${JSON.stringify(armourStats)}`); },
   oni: (p, [what]) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!e) return p.sendMessage("no oni");
     const who = what === "start" || what === "join" ? { id: `stand_${Math.floor(Math.random() * 1e6)}`, name: "stand-in", sendMessage: () => {} } : p; p.sendMessage(testOni(e, who, what)); },
+  // ---- 0.0.37 (QA TW36)
+  pipe_lynx: (p) => { const l = p.dimension.getEntities({ type: "wilds:frost_lynx", location: p.location, maxDistance: 32, closest: 1 })[0]; if (!l) return p.sendMessage("no lynx");
+    l.getComponent("minecraft:health").setCurrentValue(8); boost = true;
+    try { l.applyDamage(6, { cause: "entityAttack" }); } finally { boost = false; }
+    system.runTimeout(() => p.sendMessage(`8 hp lynx, 6 damage doubled by a modifier: alive ${l.isValid}, hp ${l.isValid ? l.getComponent("minecraft:health").currentValue : "-"}, knocked out ${l.isValid && isDown(l)} | ${JSON.stringify(damageStats)}`), 4); },
+  pipe_oni: (p) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0], z = p.dimension.getEntities({ type: "minecraft:husk", location: p.location, maxDistance: 48, closest: 1 })[0];
+    if (!e || !z) return p.sendMessage("need oni and husk"); const hp = e.getComponent("minecraft:health").currentValue; e.applyDamage(5, { cause: "entityAttack", damagingEntity: z });
+    system.runTimeout(() => p.sendMessage(`non-participant hit on the Oni: hp ${hp} -> ${e.getComponent("minecraft:health").currentValue} | ${JSON.stringify(damageStats)}`), 2); },
+  lights_seed: (p) => { const k = `${p.dimension.id}|${Math.floor(p.location.x)}|${Math.floor(p.location.y)}|${Math.floor(p.location.z)}`;
+    p.dimension.getBlock(p.location).setType("minecraft:light_block_12"); world.setDynamicProperty("wilds:lights", JSON.stringify([k, "minecraft:overworld|5000|100|5000"])); p.sendMessage(`left a staff light at ${k} and one far away (unloaded)`); },
+  block_at: (p) => p.sendMessage(`block ${p.dimension.getBlock(p.location)?.typeId}`),
+  lights: (p) => p.sendMessage(`staff lights on record: ${JSON.stringify(testLightRecord())} ${weaponInfo()}`),
   // ---- 0.0.35 weapons and sets
   items: (p) => { const ids = ["carapex_saber", "crag_cleaver", "gloomlantern_staff", "hoarfrost_axe", "mandible_war_pick", "mooneye_recurve", "petaljaw_morning_star", "ridgeback_maul", "thornvine_sickle",
       ...["ossuary", "sunward", "moonbough", "frostglass", "stormbell"].flatMap((s) => ["helmet", "chestplate", "leggings", "boots"].map((x) => `${s}_${x}`)), "ossuary_plate", "sunward_weave", "moonbough_bark", "frostglass_shard", "stormbell_plate"];

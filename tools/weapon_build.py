@@ -118,13 +118,16 @@ def build():
         # item
         kind = w["kind"]
         comps = {"minecraft:icon": f"wilds_{key}", "minecraft:display_name": {"value": f"item.{iid}.name"}, "minecraft:max_stack_size": 1,
-                 "minecraft:hand_equipped": True, "minecraft:durability": {"max_durability": w["dur"]},
+                 "minecraft:hand_equipped": True,
+                 # TW36-14: the game takes no wear itself; scripts/weapons.js is the one durability rule
+                 "minecraft:durability": {"max_durability": w["dur"], "damage_chance": {"min": 0, "max": 0}},
                  "minecraft:repairable": {"repair_items": [{"items": w["repair"], "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"}]},
                  "minecraft:tags": {"tags": TAGS[kind] + ["wilds:weapon", f"wilds:weapon_{key}"]}}
         if kind != "bow": comps["minecraft:damage"] = w["dmg"] - 1
         if kind in ENCH: comps["minecraft:enchantable"] = {"slot": ENCH[kind][0], "value": ENCH[kind][1]}
         if kind in DIG: comps["minecraft:digger"] = {"use_efficiency": True, "destroy_speeds": [{"block": {"tags": t}, "speed": sp} for t, sp in DIG[kind]]}
         if kind in ("sword", "heavy"): comps["minecraft:can_destroy_in_creative"] = False
+        if kind == "staff": comps["minecraft:allow_off_hand"] = {"value": True}                   # TW36-10
         if kind == "bow":
             comps["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 0.35}
             comps["minecraft:use_animation"] = "bow"

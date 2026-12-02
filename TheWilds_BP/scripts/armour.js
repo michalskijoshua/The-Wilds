@@ -29,8 +29,8 @@
 //   0.0.35 sets (docs/PROPOSALS_v0.0.35.md, Director "up to you" 2 Dec 2026):
 //   Ossuary (II):        the Wither effect can't take hold (the Wither's hits and skulls still hurt).
 //   Sunward (II):        in daylight with open sky above, 1 health every 8 s (not while burning).
-//   Moonbough (I):       Night Vision at night or under cover (no sky above), refreshed above the flicker point; removed
-//                        within a second when the set comes off (only its own short effect, never a potion's).
+//   Moonbough (I):       Night Vision at night or under cover (no sky above), refreshed above the flicker point; it runs
+//                        out by itself (at most 15 s) when the set comes off or the condition ends.
 //   Frostglass (II):     anything that hits you with a direct melee blow gets Slowness I for 3 s (once per attacker / 4 s).
 //   Stormbell (III):     lightning can't hurt you or set you alight; in rain or thunder (Overworld) Speed I.
 // The zombies and skeletons (Gloom Moth's -25%, Sunforged's +3), an explicit list so nothing else slips in (the vanilla
@@ -38,6 +38,7 @@
 // wither skeleton. Their arrows and tridents count as theirs.
 import { world, system, EquipmentSlot } from "@minecraft/server";
 import { guard } from "./core/util.js";
+import { onDamage, onLanded } from "./core/damage.js";
 
 const SLOTS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
 export const armourStats = { fireBlocked: 0, lavaHalved: 0, extinguished: 0, freezeBlocked: 0, knockCut: 0, undeadCut: 0, lynxBoosts: 0,
@@ -73,7 +74,9 @@ const FIRE = new Set(["fire", "fireTick", "campfire", "soulCampfire"]);   // TW3
 const lastThorns = new Map(), knocked = new Set(), lastRime = new Map();
 
 const pre = new Map();          // Carapax: player id -> { v (velocity before the hit), tick }
-world.beforeEvents.entityHurt.subscribe((ev) => {
+// TW36-09/04 (0.0.37): every number is changed in the shared pipeline's "modify" stage (core/damage.js), before the
+// lethal protections look at it; thorns and Frostglass's slow only follow a hit that landed (onLanded below).
+onDamage("modify", "armour", (ev) => {
   const victim = ev.hurtEntity, src = ev.damageSource, cause = src?.cause, a = src?.damagingEntity;
   // ---- offence (the attacker wears the set): Sunforged Last Stand on any direct melee hit
   if (isPlayer(a) && melee(src) && a.id !== victim?.id && fullSet(a) === "sunforged_paladin") {
@@ -92,26 +95,27 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
     case "pilgrim": if (cause === "fall") { ev.damage = ev.damage * 0.65; armourStats.fallCut++; } return;
     case "gloom_moth": if (UNDEAD(a)) { ev.damage = ev.damage * 0.75; armourStats.undeadCut++; } return;
     case "carapax": if (a && cause !== "fall") { try { pre.set(victim.id, { v: victim.getVelocity(), tick: system.currentTick }); } catch { /* */ } } return;
-    case "briarward":
-      if (a && a.id !== victim.id && melee(src)) {
-        const now = Date.now(); if (now - (lastThorns.get(victim.id) ?? 0) < 2000) return;
-        lastThorns.set(victim.id, now);
-        system.run(() => { try { if (a.isValid && victim.isValid) { a.applyDamage(1, { cause: "thorns", damagingEntity: victim }); armourStats.thorns++; } } catch { /* */ } });
-      }
-      return;
     case "stormbell": if (cause === "lightning") { ev.cancel = true; armourStats.lightning = (armourStats.lightning ?? 0) + 1; system.run(() => { try { if (victim.isValid) victim.extinguishFire(false); } catch { /* */ } }); } return;
-    case "frostglass":
-      if (a && a.id !== victim.id && melee(src)) {
-        const now = Date.now(), k = `${victim.id}|${a.id}`; if (now - (lastRime.get(k) ?? 0) < 4000) return;
-        lastRime.set(k, now);
-        system.run(() => { try { if (a.isValid) { a.addEffect("slowness", 60, { amplifier: 0 }); armourStats.rime = (armourStats.rime ?? 0) + 1; } } catch { /* */ } });
-      }
-      return;
     case "grave_sentinel":
       if (FINAL.has(cause)) return;
       ev.damage = ev.damage * (1 - 0.6 * curve(healthFrac(victim))); armourStats.lastStand++;
       if (melee(src) && a && shieldUp(victim)) { ev.damage = ev.damage * 0.7; armourStats.shield++; }
       return;
+  }
+});
+// Briarward thorns and Frostglass rime: only after a direct melee hit that really landed (TW36-04)
+onLanded("armour.retaliate", (ev) => {
+  const victim = ev.hurtEntity, src = ev.damageSource, a = src?.damagingEntity;
+  if (!isPlayer(victim) || !a || a.id === victim.id || !melee(src)) return;
+  const fam = fullSet(victim), now = Date.now();
+  if (fam === "briarward") {
+    if (now - (lastThorns.get(victim.id) ?? 0) < 2000) return;
+    lastThorns.set(victim.id, now);
+    system.run(() => { try { if (a.isValid && victim.isValid) { a.applyDamage(1, { cause: "thorns", damagingEntity: victim }); armourStats.thorns++; } } catch { /* */ } });
+  } else if (fam === "frostglass") {
+    const k = `${victim.id}|${a.id}`; if (now - (lastRime.get(k) ?? 0) < 4000) return;
+    lastRime.set(k, now);
+    system.run(() => { try { if (a.isValid) { a.addEffect("slowness", 60, { amplifier: 0 }); armourStats.rime = (armourStats.rime ?? 0) + 1; } } catch { /* */ } });
   }
 });
 // Carapax (TW34-20, 0.0.35): only a hit that really landed counts, and only the push that hit added (velocity after
@@ -133,7 +137,9 @@ const mine = (p, type, ticks) => { try { const c = p.getEffect(type); return !c 
 const night = () => { try { const t = world.getTimeOfDay(); return t > 12800 && t < 23200; } catch { return false; } };
 const covered = (p) => { try { const top = p.dimension.getTopmostBlock({ x: p.location.x, z: p.location.z }); return !!top && top.location.y > p.location.y + 1.5; } catch { return false; } };
 const moonlit = new Set();     // players whose Night Vision is Moonbough's own
-function dropMoon(p) { moonlit.delete(p.id); try { const c = p.getEffect("night_vision"); if (c && c.amplifier === 0 && c.duration <= 300) p.removeEffect("night_vision"); } catch { /* */ } }
+// TW36-12 (0.0.37): Moonbough's Night Vision is never removed (a potion's last seconds look the same); it runs out by
+// itself within 15 s of the set coming off or day coming.
+function dropMoon(p) { moonlit.delete(p.id); }
 world.afterEvents.playerLeave.subscribe((e) => moonlit.delete(e.playerId));
 // lava contact sets the burning state each tick; clear it so nothing lingers after stepping out (Basalt)
 // Frost Lynx: Speed I while sprinting, Jump Boost I while worn (short refreshes, no particles)

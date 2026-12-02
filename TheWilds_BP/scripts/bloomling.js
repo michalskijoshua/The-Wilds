@@ -8,7 +8,7 @@
 // spawn-egg ones stay (wilds:keep).
 import { world, system } from "@minecraft/server";
 import { guard, dbg, sfx, naturalSpawning } from "./core/util.js";
-import { biomeAt, groundAt } from "./core/spawner.js";
+import { biomeAt, groundAt, within3d } from "./core/spawner.js";
 import { registerLife, born, isBaby } from "./core/lifecycle.js";
 
 export const FLOWERS = ["dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
@@ -89,7 +89,9 @@ export function bloomVisit(p, force = false) {
     const a = Math.random() * Math.PI * 2, r = SPAWN.minR + Math.random() * (SPAWN.maxR - SPAWN.minR);
     const x = Math.floor(p.location.x + Math.cos(a) * r), z = Math.floor(p.location.z + Math.sin(a) * r), y = groundAt(dim, x, z);
     if (y === undefined) continue;
-    const spot = { x, y, z }, here = looksAt(dim, spot);
+    const spot = { x, y, z };
+    if (!within3d(spot, p.location, SPAWN.maxR + 4)) continue;               // TW36-19: a visitor deep below the surface: skip
+    const here = looksAt(dim, spot);
     if (!here.looks.length) continue;
     const look = here.looks[Math.floor(Math.random() * here.looks.length)];
     const n = Math.min(SPAWN.cap - here0, SPAWN.group[0] + Math.floor(Math.random() * (SPAWN.group[1] - SPAWN.group[0] + 1)));   // TW33-10: never past the cap
@@ -100,6 +102,7 @@ export function bloomVisit(p, force = false) {
         const mx = x + Math.round((Math.random() - 0.5) * 6), mz = z + Math.round((Math.random() - 0.5) * 6), my = groundAt(dim, mx, mz);
         if (my === undefined || Math.abs(my - y) > 3) continue;
         const ms = { x: mx, y: my, z: mz };
+        if (!within3d(ms, p.location, SPAWN.capRange)) continue;               // every member inside the counted radius
         if (!openAt(dim, ms) || !looksAt(dim, ms).looks.includes(look)) continue;
         spawnBloomling(dim, { x: mx + 0.5, y: my, z: mz + 0.5 }, look); made++; break;
       }

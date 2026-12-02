@@ -12,11 +12,12 @@
 //     Colossus, Serpentwreath: their own rules decide), bonded Kindlesprites, and villagers and farm animals inside a
 //     town. Anyone whose guild standing can't be known is protected (see core/diplomacy.js).
 //   A town: Guilds+ guild land (when Guilds+ announces it), or a settled spot: a bed, bell or village work block within
-//     12 blocks (checked per 8x8 area, remembered 30 s). The script can't recognise every building or other add-ons' farm
+//     12 blocks and 6 up or down (checked per 8x8x8 cell, remembered 30 s; a bell on the surface doesn't make a cave 40
+//     blocks below a town). The script can't recognise every building or other add-ons' farm
 //     animals; those it can't recognise are treated as wild.
 import { world, system, BlockVolume } from "@minecraft/server";
 import { guildsPresent } from "../core/util.js";
-import { guildOfPlayer, hireOf, standing, onGuildLand } from "../core/diplomacy.js";
+import { guildOfPlayer, hireOf, standing, onGuildLand, isHire } from "../core/diplomacy.js";
 import { ownerOf, mayRide } from "./owners.js";
 
 export const MODES = ["defend", "attack"];
@@ -39,7 +40,6 @@ const has = (e, fam) => { try { return e.matches({ families: [fam] }); } catch {
 const alive = (e) => { try { const h = e.getComponent("minecraft:health"); return !!h && h.currentValue > 0; } catch { return false; } };
 const playable = (p) => { try { const m = String(p.getGameMode()).toLowerCase(); return m !== "creative" && m !== "spectator"; } catch { return false; } };
 const pvp = () => { try { return world.gameRules.pvp !== false; } catch { return true; } };
-const isHire = (e) => e.typeId.startsWith("guilds") || has(e, "ironhome_mercenary") || (() => { try { return e.getTags().some((t) => t.startsWith("ih_merc:") || t.startsWith("ih_g:")); } catch { return false; } })();
 const ridersOf = (b) => { try { return b.getComponent("minecraft:rideable")?.getRiders() ?? []; } catch { return []; } };
 
 // ---- towns (bounded: one small block search per 8x8 area, remembered 30 s)
@@ -47,7 +47,7 @@ const townCache = new Map();   // "dim|cx|cz" -> { t, yes }
 export function inTown(e) {
   const l = e.location, dimId = e.dimension.id;
   if (onGuildLand(dimId, l)) return true;
-  const k = `${dimId}|${Math.floor(l.x / 8)}|${Math.floor(l.z / 8)}`, c = townCache.get(k), now = Date.now();
+  const k = `${dimId}|${Math.floor(l.x / 8)}|${Math.floor(l.y / 8)}|${Math.floor(l.z / 8)}`, c = townCache.get(k), now = Date.now();   // TW36-06: 3D
   if (c && now - c.t < 30000) return c.yes;
   let yes = false;
   try {

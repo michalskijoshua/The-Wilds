@@ -16,6 +16,7 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { guard, dbg, VERSION } from "./core/util.js";
 import { recordStore } from "./core/store.js";
+import { onDamage } from "./core/damage.js";
 import { entityById } from "./core/util.js";
 
 const STORE = recordStore("comp");   // TW-62: one record per companion (core/store.js)
@@ -41,13 +42,15 @@ function safeAt(dim, x, y, z) {
     return true;
   } catch { return false; }
 }
-/** The nearest safe spot around a point (radius r), or undefined. */
-export function safeNear(dim, at, r = 8) {
+/** The nearest safe spot around a point (radius r, 4 up or down), or undefined. `surface`: as a last resort, the top of
+ *  that column (emergency rescue from the void or deep water only; never for an ordinary recall: TW36-15). */
+export function safeNear(dim, at, r = 8, surface = true) {
   const cx = Math.floor(at.x), cy = Math.floor(at.y), cz = Math.floor(at.z);
   for (let d = 0; d <= r; d++) for (let dx = -d; dx <= d; dx++) for (let dz = -d; dz <= d; dz++) {
     if (Math.max(Math.abs(dx), Math.abs(dz)) !== d) continue;
     for (const dy of [0, 1, -1, 2, -2, 3, -3, 4, -4]) if (safeAt(dim, cx + dx, cy + dy, cz + dz)) return { x: cx + dx + 0.5, y: cy + dy, z: cz + dz + 0.5 };
   }
+  if (!surface) return undefined;
   // the void or deep water: try straight above, up to the top
   try { const top = dim.getTopmostBlock({ x: cx, z: cz }); if (top && !top.isLiquid && safeAt(dim, cx, top.location.y + 1, cz)) return { x: cx + 0.5, y: top.location.y + 1, z: cz + 0.5 }; } catch { /* */ }
   return undefined;
@@ -96,7 +99,7 @@ export function rescue(e, why) {
 // before-event); every further hit in the same tick or before the knock-out lands is cancelled too, so it is knocked
 // out exactly once, never dies, drops nothing and gives no XP. A hazard rescue is still tried once per cause.
 const goingDown = new Map();   // entity id -> tick
-world.beforeEvents.entityHurt.subscribe((ev) => {
+onDamage("final", "companion.knockout", (ev) => {                          // TW36-09: on the final number
   const e = ev.hurtEntity; if (!SPECIES.has(e?.typeId) || !isTame(e)) return;
   const cause = ev.damageSource?.cause, down = isDown(e), pending = goingDown.has(e.id);
   let hp; try { hp = e.getComponent("minecraft:health").currentValue; } catch { return; }
@@ -194,7 +197,7 @@ async function bringTo(u, dest, caller) {
       else if (to.dimId !== here.dimId || Math.hypot(to.x - here.x, to.y - here.y, to.z - here.z) > 8) return "you moved away from where you called it; call it again";
     }
     if (!to) return "nowhere to go";
-    const s = safeNear(to.dim, to, 6); if (!s) return "no safe ground there";
+    const s = safeNear(to.dim, to, 6, false); if (!s) return "there is no safe ground right next to you; step into the open and call again";
     e.teleport(s, { dimension: to.dim });
     // TW-83 (0.0.28): a recalled companion forgets its old Wander home and follows its owner. A knocked-out one stays
     // down where it lands (no heal, no movement) and will follow once it gets up.

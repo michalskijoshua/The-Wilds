@@ -3,6 +3,7 @@
 // no fall or suffocation damage. Its OWN riders can't hurt it (below, TW-09/TW-10): anyone else can, mounted or not,
 // Guilds+ guards included.
 // Here: slow out-of-combat healing and the Wounded state.
+import { onDamage } from "../core/damage.js";
 import { world, system, guard, dbg } from "../core/util.js";
 import { allBeasts } from "./seats.js";
 
@@ -18,7 +19,7 @@ export const immunityStats = { blocked: 0 };
 // TW-09/TW-10 (0.0.19): only someone riding THIS beast (a driver, a passenger, its seated crew, or an arrow they shot)
 // is stopped from hurting it. Riders of other mounts, boats, other Tuskbeasts and guards on foot do normal damage.
 const ridingOn = (e) => { try { return e?.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
-world.beforeEvents.entityHurt.subscribe((e) => {
+onDamage("gate", "tusk.riders", (e) => {
   const b = e.hurtEntity; if (b?.typeId !== "wilds:tuskbeast") return;
   const a = e.damageSource?.damagingEntity;
   if (a && ridingOn(a)?.id === b.id) { e.cancel = true; immunityStats.blocked++; }

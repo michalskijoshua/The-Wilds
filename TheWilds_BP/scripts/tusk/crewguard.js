@@ -15,6 +15,8 @@
 import { world, system, guard, dbg } from "../core/util.js";
 import { allBeasts } from "./seats.js";
 import { mayShoot } from "./target.js";
+import { onDamage } from "../core/damage.js";
+import { entityById } from "../core/util.js";
 
 const BEAST = "wilds:tuskbeast";
 const RANGED = new Set(["guilds:merc_archer", "guilds:merc_crossbowman"]);
@@ -22,30 +24,34 @@ const isCrewType = (e) => RANGED.has(e?.typeId) || (e?.isValid && e.matches({ fa
 const mountedOn = (e) => { try { return e.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
 export const guardStats = { blocked: 0, refunded: 0, mode: "none" };
 
-/** The beast a crew shooter sits on, if this damage came from a seated crew member. */
+/** The beast a shot belongs to. TW36-02 (0.0.37): an arrow carries its beast from the moment it is fired
+ *  (wilds:beast), so it still follows the Howdah's rules if the guard gets off while it flies. Melee: the beast the
+ *  attacker sits on now. */
 function crewBeast(src) {
+  try { const id = src?.damagingProjectile?.getDynamicProperty("wilds:beast"); if (id) return entityById(id) ?? { gone: true }; } catch { /* */ }
   const shooter = src?.damagingEntity;
   if (!shooter?.isValid || !isCrewType(shooter)) return undefined;
   const b = mountedOn(shooter); return b?.typeId === BEAST ? b : undefined;
 }
-const crewShot = (src) => !!crewBeast(src);
-
-if (world.beforeEvents.entityHurt) {
-  guardStats.mode = "cancel";
-  world.beforeEvents.entityHurt.subscribe((e) => {
-    try { const b = crewBeast(e.damageSource); if (b && !mayShoot(b, e.hurtEntity)) { e.cancel = true; guardStats.blocked++; } } catch { /* */ }
+guardStats.mode = "cancel";
+onDamage("gate", "howdah.rules", (e) => {
+  const b = crewBeast(e.damageSource); if (!b) return;
+  if (b.gone || !mayShoot(b, e.hurtEntity)) { e.cancel = true; guardStats.blocked++; }         // beast unloaded: fail safe
+});
+// TW36-07 (0.0.37): while seated, a guard's own bow is not used: the tower is the one shot, ammunition and rate rule for
+// every seated archer and crossbowman (tusk/seats.js). An arrow a seated guard fires himself is taken away as it appears
+// (counted in nativeShots); off the beast he is an ordinary Guilds+ guard again.
+world.afterEvents.entitySpawn.subscribe(guard("crew.native", (ev) => {
+  const ar = ev.entity; if (ar?.typeId !== "minecraft:arrow") return;
+  system.run(() => {
+    try {
+      if (!ar.isValid || ar.getDynamicProperty("wilds:scripted")) return;
+      const owner = ar.getComponent("minecraft:projectile")?.owner;
+      if (!owner || !isCrewType(owner) || mountedOn(owner)?.typeId !== BEAST) return;
+      ar.remove(); guardStats.nativeRemoved = (guardStats.nativeRemoved ?? 0) + 1;
+    } catch { /* */ }
   });
-} else {
-  guardStats.mode = "refund";
-  world.afterEvents.entityHurt.subscribe(guard("ff", (e) => {
-    if (!crewShot(e.damageSource)) return;
-    const h = e.hurtEntity.getComponent("minecraft:health");
-    if (!h || h.currentValue <= 0) return;                      // too late if the hit was lethal (an arrow almost never is)
-    h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + e.damage));
-    guardStats.refunded++;
-    dbg(`crew arrow hit ${e.hurtEntity.name}; ${e.damage.toFixed(1)} health given back`);
-  }), { entityTypes: ["minecraft:player"] });
-}
+}));
 
 system.runInterval(guard("crew.still", () => {
   for (const b of allBeasts()) {

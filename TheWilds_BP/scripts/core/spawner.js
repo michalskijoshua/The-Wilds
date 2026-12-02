@@ -21,6 +21,21 @@ export const biomeAt = (dim, loc) => { try { return dim.getBiome(loc)?.id?.repla
 export function groundAt(dim, x, z) {
   try { const b = dim.getTopmostBlock({ x, z }); if (!b || b.isLiquid || b.typeId.includes("leaves")) return undefined; return b.location.y + 1; } catch { return undefined; }
 }
+/** TW36-19 (0.0.37): firm ground with two open blocks above it near height y0 (from y0 + up down to y0 - down), or
+ *  undefined. For spawns and summons that belong next to someone (a cave, a ledge), never the surface far above. */
+const OPEN = /^minecraft:(air|short_grass|tall_grass|fern|large_fern|snow_layer|.*_flower|poppy|dandelion|.*tulip|leaf_litter)$/;
+export function groundNear(dim, x, z, y0, up = 3, down = 4) {
+  for (let y = Math.floor(y0) + up; y >= Math.floor(y0) - down; y--) {
+    try {
+      const g = dim.getBlock({ x, y: y - 1, z }), f = dim.getBlock({ x, y, z }), h = dim.getBlock({ x, y: y + 1, z });
+      if (!g || !f || !h) return undefined;                                     // not loaded
+      if (g.isAir || g.isLiquid || OPEN.test(g.typeId) || /leaves|lava|fire|magma/.test(g.typeId)) continue;
+      if ((f.isAir || OPEN.test(f.typeId)) && (h.isAir || OPEN.test(h.typeId))) return y;
+    } catch { return undefined; }
+  }
+  return undefined;
+}
+export const within3d = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= r;
 const spawners = new Map();                              // key -> spawner
 export const spawnerStats = { writes: 0, lost: 0, failed: 0, adopted: 0 };
 const save = (k, rec) => { jset(k, rec); spawnerStats.writes++; };

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.0.37 (2 Dec 2026): QA TW36 release stabilization
+
+Drive: "THE WILDS v0.0.36 | Claude Handoff — Release Stabilization & Player Acceptance". No new content. Ticket detail:
+`AUDIT_TRACKER.md`; player tests: Drive "THE WILDS v0.0.37 | Player Acceptance Testing".
+- **Damage:** one pipeline decides every hit in a fixed order (who may hit, then every bonus, then knockouts and the Oni's
+  defeat), so a Sunforged or Mooneye bonus can't kill a protected pet or skip the Oni Heart; heals, slows, thorns and the
+  Cleaver's splash only happen after a hit that landed.
+- **Howdah:** arrows keep the Howdah's rules even if the guard gets off; seated guards' own arrows give way to the tower;
+  guards climb on and off only onto safe ground; the mode switch needs you nearby; a notice says when other guilds can't
+  be targeted yet. Re-seating after a reload uses the same rules as boarding.
+- **Weapons:** the staff's light is always cleaned up (also after a crash or in unloaded places) and the staff works in
+  the off hand; one durability rule; Mooneye arrows decided when loosed; the Sickle replants with a seed from your bag.
+- **Other:** Whistle recall never puts a pet on the surface far above you; cave Mimics, Bloomling groups and Withered
+  zombies appear near you, not on the surface above; Moonbough never removes a potion's Night Vision; moths stop following
+  a light that went out; a Colossus hit mid-blessing grows no flowers; Field Guide shows tiers, damage, uses and repairs.
+
 ## 0.0.36 (2 Dec 2026): Codex's sounds, sprites and particles; five armour sets and nine creature weapons
 
 - **Codex delivery (Drive Deliveries/v0.0.34):** 78 inventory sprites replace the interim icons; 106 sounds (53 cues):

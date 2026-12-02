@@ -188,6 +188,9 @@ system.runInterval(guard("gloom.fly", () => {
     if (m.perch || m.phase !== "go") continue;
     const e = world.getEntity(id); if (!e?.isValid) { moths.delete(id); continue; }
     if (fighting(e)) continue;
+    // TW36-08: the light must still be there (a Gloomlantern Staff's light moves on; a lantern can be broken)
+    let lit = false; try { const b = e.dimension.getBlock(m.light); lit = !!b && LIGHTS.includes(b.typeId) && (b.typeId !== "wilds:kindle_lantern" || !!b.permutation.getState("wilds:lit")); } catch { /* */ }
+    if (!lit) { moths.delete(id); wildStats.lightLost = (wildStats.lightLost ?? 0) + 1; continue; }
     const at = { x: m.light.x + 0.5, y: m.light.y + 1.6, z: m.light.z + 0.5 };
     if (dist(e.location, at) > 1.2) { if (glideToward(e, at, 0.22, 0.8) === "blocked") m.until = Math.min(m.until, now + 2000); }
     else { m.phase = "hover"; m.until = now + 3000 + Math.random() * 3000; }

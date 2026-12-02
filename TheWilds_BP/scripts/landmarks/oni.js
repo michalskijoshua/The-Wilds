@@ -22,6 +22,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { guard, dist, dbg, sfx } from "../core/util.js";
 import { registerFighter, engage, disengage, fighting, play } from "../core/fight.js";
 import { pay, giveKept } from "../core/txn.js";
+import { onDamage } from "../core/damage.js";
 
 const ONI = "wilds:oni_cairn", SHARD = "minecraft:amethyst_shard", ARENA = 32, RESET_MS = 30000;
 export const oniStats = { started: 0, joined: 0, resets: 0, defeated: 0, hearts: 0, blocked: 0 };
@@ -108,14 +109,19 @@ function defeat(e, tok) {
   for (const id of st.p) online(id)?.sendMessage(`§6The Oni Cairn sheathes its kanabo and bows. ${msg}`);
 }
 
-// ---- only participants can hurt it; the finishing blow is stopped
-world.beforeEvents.entityHurt.subscribe((ev) => {
+// ---- only participants can hurt it (gate); the finishing blow, on the final number after every armour and weapon
+// bonus, becomes its defeat (final stage, TW36-09)
+onDamage("gate", "oni.participants", (ev) => {
   const e = ev.hurtEntity; if (e?.typeId !== ONI) return;
   const st = oniState(e);
   if (st.s !== "trial") { ev.cancel = true; return; }
   // TW34-02: a participant, alive, in this dimension and inside the arena (their arrows count as theirs); TW34-15: not stale
   const a = ev.damageSource?.damagingEntity;
-  if (!isPart(e, a) || !alive(a) || !inArena(e, a) || Date.now() - (st.seen ?? st.t ?? 0) > RESET_MS) { ev.cancel = true; oniStats.blocked++; return; }
+  if (!isPart(e, a) || !alive(a) || !inArena(e, a) || Date.now() - (st.seen ?? st.t ?? 0) > RESET_MS) { ev.cancel = true; oniStats.blocked++; }
+});
+onDamage("final", "oni.defeat", (ev) => {
+  const e = ev.hurtEntity; if (e?.typeId !== ONI) return;
+  const st = oniState(e), a = ev.damageSource?.damagingEntity; if (st.s !== "trial" || !a) return;
   let hp = 0; try { hp = e.getComponent("minecraft:health").currentValue; } catch { /* */ }
   const tok = st.t, aid = a.id;
   if (!(st.hit ?? []).includes(aid)) system.run(() => { const n = oniState(e); if (n.s === "trial" && n.t === tok && !n.hit.includes(aid)) { n.hit.push(aid); save(e, n); } });
