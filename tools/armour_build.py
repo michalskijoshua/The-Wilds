@@ -142,28 +142,24 @@ ICON = {
 }
 
 # ---- 0.0.35: the five briarforge sets (Codex's whole-body models, Director "up to you" 2 Dec 2026; docs/PROPOSALS_v0.0.35.md)
-SETS["ossuary"] = dict(name="Ossuary", tier=2, family="ossuary", texture="ossuary_armour",
-    bb=dict(file="ossuary/ossuary_armor.bbmodel", assign=BRIAR),
+SETS["ossuary"] = dict(name="Ossuary", tier=2, family="ossuary", texture="ossuary_atlas",   # Codex's rebuilt pieces (2 Dec 2026) and opaque atlas
     material=dict(id="ossuary_plate", name="Ossuary Plate",
                   recipe=dict(ingredients=[("minecraft:bone_block", 1), ("minecraft:soul_sand", 1), ("minecraft:nether_wart", 1)], count=2)),
     palette=dict(o=(40, 34, 28), d=(110, 100, 86), m=(190, 180, 160), l=(230, 224, 205), c=(90, 60, 120), r=(245, 240, 225)))
-SETS["sunward"] = dict(name="Sunward", tier=2, family="sunward", texture="sunward_armour",
-    bb=dict(file="sunward/sunward_armor.bbmodel", assign=BRIAR),
+SETS["sunward"] = dict(name="Sunward", tier=2, family="sunward", texture="sunward_atlas",   # Codex's rebuilt pieces (2 Dec 2026) and opaque atlas
     material=dict(id="sunward_weave", name="Sunward Weave",
                   recipe=dict(ingredients=[("minecraft:gold_ingot", 1), ("minecraft:honeycomb", 1), ("minecraft:sunflower", 1)], count=2)),
     palette=dict(o=(60, 40, 10), d=(150, 100, 30), m=(220, 170, 50), l=(250, 220, 110), c=(240, 140, 40), r=(255, 245, 200)))
-SETS["moonbough"] = dict(name="Moonbough", tier=1, family="moonbough", texture="moonbough_armour",
-    bb=dict(file="moonbough/moonbough_armor.bbmodel", assign=BRIAR),
+SETS["moonbough"] = dict(name="Moonbough", tier=1, family="moonbough", texture="moonbough_atlas",   # Codex's rebuilt pieces (2 Dec 2026) and opaque atlas
     material=dict(id="moonbough_bark", name="Moonbough Bark",
                   recipe=dict(ingredients=[("minecraft:stripped_birch_log", 2), ("minecraft:amethyst_shard", 1)], count=4)),
     palette=dict(o=(30, 28, 44), d=(70, 66, 100), m=(150, 146, 180), l=(215, 212, 230), c=(170, 110, 220), r=(240, 240, 250)))
-SETS["frostglass"] = dict(name="Frostglass", tier=2, family="frostglass", texture="frostglass_armour",
-    bb=dict(file="frostglass/frostglass_armor.bbmodel", assign=BRIAR),
+SETS["frostglass"] = dict(name="Frostglass", tier=2, family="frostglass", texture="frostglass_atlas",   # Codex's rebuilt pieces (2 Dec 2026) and opaque atlas
     material=dict(id="frostglass_shard", name="Frostglass Shard",
                   recipe=dict(ingredients=[("minecraft:packed_ice", 2), ("minecraft:iron_ingot", 1)], count=2)),
     palette=dict(o=(24, 40, 60), d=(60, 100, 140), m=(130, 180, 220), l=(200, 230, 250), c=(150, 220, 255), r=(240, 250, 255)))
-SETS["stormbell"] = dict(name="Stormbell", tier=3, family="stormbell", texture="stormbell_armour",
-    bb=dict(file="stormbell/stormbell_armor.bbmodel", assign=BRIAR),
+SETS["stormbell"] = dict(name="Stormbell", tier=3, family="stormbell", texture="stormbell_atlas",   # Codex's rebuilt pieces (2 Dec 2026) and opaque atlas
+    anim=dict(file="stormbell/stormbell.animation.json", slot="helmet", particles={"stormbell_spark": "stormbell/stormbell_spark.particle.json"}),
     material=dict(id="stormbell_plate", name="Stormbell Plate",
                   recipe=dict(ingredients=[("minecraft:copper_ingot", 3), ("minecraft:lightning_rod", 1)], count=2)),
     palette=dict(o=(50, 26, 16), d=(120, 66, 40), m=(190, 110, 70), l=(230, 170, 120), c=(90, 190, 170), r=(250, 230, 200)))
@@ -310,6 +306,23 @@ def build(key, s):
         if glow:                                                   # a glow layer (Grave Sentinel's soul fire)
             desc["materials"]["glow"] = "entity_emissive_alpha"; desc["textures"]["glow"] = f"textures/models/armour/{key}_glow"
             desc["geometry"]["glow"] = glow; desc["render_controllers"].append("controller.render.wilds_armour_glow")
+        an = s.get("anim")
+        if an and an["slot"] == slot:                               # a looping effect on one piece (Stormbell's helmet arc)
+            src_a = json.load(open(f"{ROOT}/assets/armour/{an['file']}"))["animations"]
+            desc["animations"], desc["scripts"]["animate"] = {}, []
+            for aid, a in src_a.items():
+                short = aid.rsplit(".", 1)[-1]; nid = f"animation.wilds_armour.{key}.{short}"
+                ANIMS[nid] = {**a, "bones": {(BONE_MAP.get(b) or f"wilds_{b}"): v for b, v in a.get("bones", {}).items()}}
+                desc["animations"][short] = nid; desc["scripts"]["animate"].append(short)
+            desc["particle_effects"] = {}
+            for alias, pf in an.get("particles", {}).items():
+                pj = json.load(open(f"{ROOT}/assets/armour/{pf}")); pid = f"wilds:{alias}"
+                pj["particle_effect"]["description"]["identifier"] = pid
+                tex_src = f"{ROOT}/assets/armour/{os.path.dirname(pf)}/{alias}.png"
+                if os.path.exists(tex_src):
+                    os.makedirs(f"{RP}/textures/particle/wilds", exist_ok=True); shutil.copy(tex_src, f"{RP}/textures/particle/wilds/{alias}.png")
+                    pj["particle_effect"]["description"].setdefault("basic_render_parameters", {})["texture"] = f"textures/particle/wilds/{alias}"
+                wj(f"{RP}/particles/{alias}.particle.json", pj); desc["particle_effects"][alias] = pid
         if cape and cape["anims"].get(slot):                       # capes and wings move (only their own bones)
             desc["animations"] = {**{f"c_{k}": v for k, v in cape["anims"][slot].items()}, "ctrl": f"controller.animation.wilds_armour.{cape['ac']}_{slot}"}
             desc["scripts"]["animate"] = ["ctrl"]

@@ -1,6 +1,6 @@
 # The Wilds: rules of the house
 
-A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.37**.
+A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.38**.
 Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works alone; Guilds+ is detected at runtime.
 
 ## Who's who
@@ -27,7 +27,7 @@ Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works al
 ## Build and test
 ```bash
 python3 tools/kindlesprite_build.py      # (and lynx_build, armour_build, landmark_build, egg_build, wildlife_build ...)
-python3 tools/set_version.py 0.0.37      # bump for every build handed to the Director
+python3 tools/set_version.py 0.0.38      # bump for every build handed to the Director
 bash tools/package.sh                    # dist/TheWilds_v<ver>.mcaddon
 bash tools/tests/run.sh                  # unit tests
 python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE=1 python3 tools/combine.py

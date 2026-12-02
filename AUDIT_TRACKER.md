@@ -279,3 +279,10 @@ Drive: "THE WILDS v0.0.36 | Claude Handoff — Release Stabilization & Player Ac
 | TW36-19 | `groundNear`/`within3d` (`core/spawner.js`): cave Mimics, Bloomling groups, Withered zombies | Cave 40 below the surface: 3 Mimics and 2 zombies at the cave floor | Real terrain |
 | TW34-01 residual | Blessing cancelled if hit during its clip (`beings.js`) | - | - |
 | Roost note | A loaded, broken Roost no longer blocks a new one nearby (`aether/roost.js`) | - | - |
+
+## 0.0.38 (2 Dec 2026)
+| Item | Status | Notes |
+|---|---|---|
+| Rebuilt armour (5 sets) | Wired, server-loaded | Codex's per-piece geometry, same bone pattern as Basalt; Stormbell helmet animation + particle. Needs a device look. |
+| Codex v0.0.36 icons | Done | 34/34 byte-identical in the pack. |
+| Weapon sounds | Wired | 3 cues; needs a device listen. |

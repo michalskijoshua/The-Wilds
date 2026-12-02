@@ -1,0 +1,26 @@
+{
+  "wilds.gloomlantern_staff.light_hum": {
+    "sounds": [
+      "sounds/wilds/weapons/gloomlantern_staff/light_hum_01",
+      "sounds/wilds/weapons/gloomlantern_staff/light_hum_02"
+    ],
+    "suggested_max_distance": 12,
+    "suggested_trigger": "Light appears when the staff is equipped or activated"
+  },
+  "wilds.ridgeback_maul.heavy_impact": {
+    "sounds": [
+      "sounds/wilds/weapons/ridgeback_maul/heavy_impact_01",
+      "sounds/wilds/weapons/ridgeback_maul/heavy_impact_02"
+    ],
+    "suggested_max_distance": 20,
+    "suggested_trigger": "First frame of a confirmed heavy hit"
+  },
+  "wilds.petaljaw_morning_star.petal_burst": {
+    "sounds": [
+      "sounds/wilds/weapons/petaljaw_morning_star/petal_burst_01",
+      "sounds/wilds/weapons/petaljaw_morning_star/petal_burst_02"
+    ],
+    "suggested_max_distance": 16,
+    "suggested_trigger": "At the confirmed hit, as the petals burst"
+  }
+}

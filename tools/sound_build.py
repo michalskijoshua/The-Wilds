@@ -33,6 +33,11 @@ for cue, c in sorted(CUES.items()):
     sp = cue.split(".")[1]
     sd[cue] = {"category": "hostile" if sp in HOSTILE else "neutral", "max_distance": float(c["recommended_range_blocks"]), "min_distance": 1.0,
                "sounds": [{"name": f["sound_name"], "volume": round(c["recommended_volume"], 2), "pitch": 1.0} for f in c["files"]]}
+# Codex's weapon sounds (v0.0.36 delivery, 2 Dec 2026): docs/codex/weapon-sound-cues.json; played by scripts/weapons.js
+WCUES = jload(os.path.join(ROOT, "docs", "codex", "weapon-sound-cues.json"), {})
+for cue, c in sorted(WCUES.items()):
+    sd[cue] = {"category": "player", "max_distance": float(c.get("suggested_max_distance", 16)), "min_distance": 1.0,
+               "sounds": [{"name": n, "volume": 0.8, "pitch": 1.0} for n in c["sounds"]]}
 jsave(defs_p, defs)
 
 snd_p = os.path.join(RP, "sounds.json")
@@ -47,4 +52,4 @@ for sp, eid in ENTITY.items():
         if kind in STEP: ev["step"] = {"sound": cue, "volume": STEP[kind]}
     if ev: ents[eid] = {"volume": 1.0, "pitch": [0.96, 1.04], "events": ev}
 jsave(snd_p, snd)
-print(f"{len(CUES)} cues; entity sounds for {', '.join(ENTITY)}")
+print(f"{len(CUES)} creature cues, {len(WCUES)} weapon cues; entity sounds for {', '.join(ENTITY)}")

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.38 (2 Dec 2026): Codex's rebuilt armour, new icons and weapon sounds
+
+- **Ossuary, Sunward, Moonbough, Frostglass, Stormbell:** Codex's rebuilt models (Drive "Armour Blockbench Assets.zip"),
+  used as Codex exported them (per-piece Bedrock geometry, opaque atlas; `tools/armour_build.py`). The Stormbell helmet
+  plays Codex's lightning arc with sparks at the rod (`wilds:stormbell_spark`). Set powers unchanged.
+- **Icons (Drive Deliveries/v0.0.36):** 25 armour icons and 9 weapon icons replace the interim ones.
+- **Weapon sounds:** Gloomlantern Staff hum when it lights, Ridgeback Maul heavy impact, Petaljaw petal burst
+  (`docs/codex/weapon-sound-cues.json` via `tools/sound_build.py`).
+- Note: Codex's armour README lists different set powers (old proposal wording); the game keeps the approved ones
+  (`docs/PROPOSALS_v0.0.35.md`) until the Director says otherwise.
+
 ## 0.0.37 (2 Dec 2026): QA TW36 release stabilization
 
 Drive: "THE WILDS v0.0.36 | Claude Handoff — Release Stabilization & Player Acceptance". No new content. Ticket detail:

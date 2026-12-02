@@ -15,11 +15,20 @@
         "default": "geometry.wilds.stormbell_helmet"
       },
       "scripts": {
-        "parent_setup": "variable.helmet_layer_visible = 0.0;"
+        "parent_setup": "variable.helmet_layer_visible = 0.0;",
+        "animate": [
+          "helmet_arc"
+        ]
       },
       "render_controllers": [
         "controller.render.armor"
-      ]
+      ],
+      "animations": {
+        "helmet_arc": "animation.wilds_armour.stormbell.helmet_arc"
+      },
+      "particle_effects": {
+        "stormbell_spark": "wilds:stormbell_spark"
+      }
     }
   }
 }

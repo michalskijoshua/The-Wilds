@@ -1232,6 +1232,57 @@
           "pitch": 1.0
         }
       ]
+    },
+    "wilds.gloomlantern_staff.light_hum": {
+      "category": "player",
+      "max_distance": 12.0,
+      "min_distance": 1.0,
+      "sounds": [
+        {
+          "name": "sounds/wilds/weapons/gloomlantern_staff/light_hum_01",
+          "volume": 0.8,
+          "pitch": 1.0
+        },
+        {
+          "name": "sounds/wilds/weapons/gloomlantern_staff/light_hum_02",
+          "volume": 0.8,
+          "pitch": 1.0
+        }
+      ]
+    },
+    "wilds.petaljaw_morning_star.petal_burst": {
+      "category": "player",
+      "max_distance": 16.0,
+      "min_distance": 1.0,
+      "sounds": [
+        {
+          "name": "sounds/wilds/weapons/petaljaw_morning_star/petal_burst_01",
+          "volume": 0.8,
+          "pitch": 1.0
+        },
+        {
+          "name": "sounds/wilds/weapons/petaljaw_morning_star/petal_burst_02",
+          "volume": 0.8,
+          "pitch": 1.0
+        }
+      ]
+    },
+    "wilds.ridgeback_maul.heavy_impact": {
+      "category": "player",
+      "max_distance": 20.0,
+      "min_distance": 1.0,
+      "sounds": [
+        {
+          "name": "sounds/wilds/weapons/ridgeback_maul/heavy_impact_01",
+          "volume": 0.8,
+          "pitch": 1.0
+        },
+        {
+          "name": "sounds/wilds/weapons/ridgeback_maul/heavy_impact_02",
+          "volume": 0.8,
+          "pitch": 1.0
+        }
+      ]
     }
   }
 }

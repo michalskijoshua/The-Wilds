@@ -1,5 +1,7 @@
 # The Wilds 0.0.36: Codex asset handoff
 
+**0.0.38: DELIVERED and wired** (Drive Deliveries/v0.0.36: 34 icons, 6 weapon sounds; "Armour Blockbench Assets.zip": the five rebuilt sets with the Stormbell helmet arc and sparks). Looks and sounds still need a device.
+
 The v0.0.34 delivery (Drive Deliveries/v0.0.34) is all in the game: 78 sprites, 106 sounds, 3 particles. VERIFIED on the
 server (files load, cues wired); looks and sounds still need the Director's device.
 

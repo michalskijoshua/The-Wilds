@@ -21,7 +21,7 @@
 // this script is the one rule: 1 per landed hit, per block broken and per arrow loosed, Unbreaking respected, never in
 // Creative, and only on the very item that did it.
 import { world, system, EquipmentSlot, BlockPermutation, BlockTypes } from "@minecraft/server";
-import { guard } from "./core/util.js";
+import { guard, sfx } from "./core/util.js";
 import { onDamage, onLanded } from "./core/damage.js";
 import { hireFairGame } from "./core/diplomacy.js";
 
@@ -87,12 +87,13 @@ onLanded("weapons", (ev) => {
   switch (id) {
     case W("hoarfrost_axe"): system.run(() => { try { if (v.isValid) { v.addEffect("slowness", 40, { amplifier: 0 }); weaponStats.chill++; } } catch { /* */ } }); return;
     case W("ridgeback_maul"): system.run(() => {
-      try { if (!v.isValid) return; v.addEffect("slowness", 20, { amplifier: 1 }); const dx = v.location.x - a.location.x, dz = v.location.z - a.location.z, n = Math.hypot(dx, dz) || 1;
+      try { if (!v.isValid) return; sfx(v.dimension, "wilds.ridgeback_maul.heavy_impact", v.location); v.addEffect("slowness", 20, { amplifier: 1 }); const dx = v.location.x - a.location.x, dz = v.location.z - a.location.z, n = Math.hypot(dx, dz) || 1;
         v.applyKnockback({ x: (dx / n) * 1.2, z: (dz / n) * 1.2 }, 0.3); weaponStats.stagger++; } catch { /* */ } }); return;
     case W("petaljaw_morning_star"): {
       const now = Date.now(); if (now - (lastBloom.get(a.id) ?? 0) < 2000) return;
       lastBloom.set(a.id, now);
       system.run(() => { try { const h = a.getComponent("minecraft:health"); if (h.currentValue > 0) { h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 1)); weaponStats.blossom++;
+        sfx(v.dimension, "wilds.petaljaw_morning_star.petal_burst", v.location);
         a.dimension.spawnParticle("minecraft:cherry_leaves_particle", { x: v.location.x, y: v.location.y + 1, z: v.location.z }); } } catch { /* */ } });
       return;
     }
@@ -172,6 +173,7 @@ const parse = (k) => { const [dim, x, y, z] = k.split("|"); return { dim, x: +x,
 let placed = new Set();            // keys of lights the staff placed and has not yet removed
 const holders = new Map();         // key -> Set(player id)
 const holderAt = new Map();        // player id -> key
+const lit = new Set();             // players whose staff is lit (the hum plays once when it lights up)
 let ready = false;
 const saveLights = () => { try { world.setDynamicProperty("wilds:lights", placed.size ? JSON.stringify([...placed].slice(0, 256)) : undefined); } catch { /* */ } };
 /** Try to take the light at k away; true when it is gone (or not ours any more). */
@@ -206,7 +208,7 @@ system.runInterval(guard("weapons.held", () => {
       try { const c = p.getEffect("haste"); if (!c || (c.amplifier === 0 && c.duration <= 30)) p.addEffect("haste", 30, { amplifier: 0, showParticles: false }); } catch { /* */ }
     }
     const staff = main === W("gloomlantern_staff") || off === W("gloomlantern_staff");
-    if (!ready || !staff || !lightId()) { release(p.id); continue; }
+    if (!ready || !staff || !lightId()) { release(p.id); lit.delete(p.id); continue; }
     const k = keyOf(p.dimension.id, { x: Math.floor(p.location.x), y: Math.floor(p.location.y + 1), z: Math.floor(p.location.z) });
     if (holderAt.get(p.id) === k) continue;
     release(p.id);
@@ -215,9 +217,10 @@ system.runInterval(guard("weapons.held", () => {
     if (!b?.isAir) continue;                                                     // only into air (never water, never a block)
     const perm = lightPerm(); if (!perm) continue;
     placed.add(k); saveLights();                                                 // recorded before it exists: never an unknown light
-    try { b.setPermutation(perm); holderAt.set(p.id, k); holders.set(k, new Set([p.id])); weaponStats.lights++; } catch { placed.delete(k); saveLights(); }
+    const first = !lit.has(p.id);
+    try { b.setPermutation(perm); holderAt.set(p.id, k); holders.set(k, new Set([p.id])); weaponStats.lights++; lit.add(p.id); if (first) sfx(p.dimension, "wilds.gloomlantern_staff.light_hum", p.location, 0.7); } catch { placed.delete(k); saveLights(); }
   }
 }), 4);
-world.afterEvents.playerLeave.subscribe((e) => release(e.playerId));
+world.afterEvents.playerLeave.subscribe((e) => { release(e.playerId); lit.delete(e.playerId); });
 export const weaponInfo = () => JSON.stringify({ ...weaponStats, light: lightId() ?? "none", held: holderAt.size, placed: placed.size });
 export const testLightRecord = () => [...placed];
