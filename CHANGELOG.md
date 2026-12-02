@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.36 (2 Dec 2026): Codex's sounds, sprites and particles; five armour sets and nine creature weapons
+
+- **Codex delivery (Drive Deliveries/v0.0.34):** 78 inventory sprites replace the interim icons; 106 sounds (53 cues):
+  hurt, death, idle and footstep sounds play by themselves, warnings, bites, swipes, slams, charges, dives, bark peeling,
+  shell tucks, Oni challenge/sweep/slam/petals/defeat and Colossus rumble/smash play at their animation moments
+  (`tools/sound_build.py`); Oni petals, Gloom Moth gust and Colossus dust particles replace the vanilla stand-ins.
+- **Armour (Director: "up to you"):** Ossuary (no Wither effect), Sunward (heals in sunlight), Moonbough (sees in the
+  dark), Frostglass (slows melee attackers), Stormbell (no lightning damage, faster in rain). Interim icons.
+- **Weapons:** Carapex Saber, Crag Cleaver, Gloomlantern Staff (a light that follows you), Hoarfrost Axe, Mandible War
+  Pick, Mooneye Recurve (bow), Petaljaw Morning Star, Ridgeback Maul, Thornvine Sickle (`tools/weapon_build.py`,
+  `scripts/weapons.js`). Field Guide "Weapons" page. Icons rendered from Codex's models until Codex's sprites arrive.
+- Tested next to Guilds+ 0.9.42: its hello switches on membership and the Companions list at the Guild Table.
+- Decisions: Sunforged keeps its +3 (Director); villagers rule explained in `docs/DECISIONS_v0.0.35.md`.
+
 ## 0.0.35 (2 Dec 2026): QA TW34 stabilization, universal Last Stand, Howdah modes
 
 Drive: "THE WILDS v0.0.34 | Claude Handoff — Phase II Stabilization & Regression QA" (TW34-01 to 30 plus two Director

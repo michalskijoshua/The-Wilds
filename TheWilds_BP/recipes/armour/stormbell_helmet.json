@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:stormbell_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:stormbell_plate"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:stormbell_plate"
+      }
+    ],
+    "result": {
+      "item": "wilds:stormbell_helmet",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:sunward_chestplate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M M",
+      "MMM",
+      "MMM"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:sunward_weave"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:sunward_weave"
+      }
+    ],
+    "result": {
+      "item": "wilds:sunward_chestplate",
+      "count": 1
+    }
+  }
+}

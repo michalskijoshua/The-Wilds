@@ -5,6 +5,8 @@ queue (still valid for its open items): https://docs.google.com/document/d/17QxI
 This document only lists what 0.0.34 needs. **No new models or clips are needed**: every creature and armour set uses
 the delivered .bbmodel files and clips as they are. Claude does the gameplay and wiring; Codex delivers files only.
 
+**0.0.36: DELIVERED and wired** (Drive Deliveries/v0.0.34: 78 sprites, 106 sounds, 3 particles). Next: `docs/CODEX_HANDOFF_v0.0.36.md`.
+
 Status words: READY (asked now, the game uses an interim stand-in), BLOCKING (the feature can't work without it: none
 this time), OPTIONAL (nice to have), DELIVERED / VERIFIED (filled in when they arrive and are checked).
 

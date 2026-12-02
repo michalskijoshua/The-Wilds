@@ -1,5 +1,8 @@
 # The Wilds 0.0.35: revised armour and weapon proposals (2 Dec 2026)
 
+**Status (0.0.36): BUILT.** The Director answered "up to you" (2 Dec 2026); every armour set and weapon below is in the
+game as written, plus a swing time for the two heavy weapons (Bedrock has no attack cooldown). Ivory Tusk Lance: held.
+
 The Director asked (2 Dec 2026): "Review the recipes and effects for weapon and armour proposals. Evaluate and change as
 you see fit." This replaces the one-line proposals in `docs/DECISIONS_v0.0.34.md` ("Needs the Director"). Nothing here is
 in the game yet: these are new designs, so they wait for a yes (Director rule: designs from scratch need approval).

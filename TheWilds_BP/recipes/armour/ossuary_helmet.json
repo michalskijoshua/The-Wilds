@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:ossuary_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:ossuary_plate"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:ossuary_plate"
+      }
+    ],
+    "result": {
+      "item": "wilds:ossuary_helmet",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:thornvine_sickle"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BI",
+      "/ "
+    ],
+    "key": {
+      "B": {
+        "item": "wilds:briar_plate"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "/": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:briar_plate"
+      }
+    ],
+    "result": {
+      "item": "wilds:thornvine_sickle",
+      "count": 1
+    }
+  }
+}

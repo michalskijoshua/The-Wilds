@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "wilds:hoarfrost_axe",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/models/weapons/hoarfrost_axe",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.wilds.weapon.hoarfrost_axe"
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ],
+      "animations": {
+        "first": "animation.wilds_weapon.first_person"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "c.is_first_person"
+          }
+        ]
+      }
+    }
+  }
+}

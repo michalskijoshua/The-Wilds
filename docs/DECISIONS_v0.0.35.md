@@ -32,3 +32,12 @@ and filler decisions (1 Dec 2026); each is one rule or number in the code and ca
 - New armour and weapons: revised proposals in `docs/PROPOSALS_v0.0.35.md` (designs from scratch: they need a yes).
 - The Guilds+ half of the Howdah modes (relations and land): a written proposal, per the house rules.
 - TW34-11 (texture memory on Switch 2) and the device halves of TW34-20: measurements only a device can make.
+
+## Director's answers (2 Dec 2026) and what 0.0.36 did with them
+| Question | Director | Done |
+|---|---|---|
+| Sunforged +3 vs undead | "Keep it." | Kept (Last Stand curve + the +3 specialty on the listed zombies and skeletons). |
+| Attack mode, villagers and animals outside towns | "Up to you. I just don't want other add-ons who play with villager scripts to make them immune to damage." | Kept as built: outside a town they are Attack targets. The Wilds' protection is narrow on purpose: it only stops the **Howdah's own shots**, only for vanilla villagers, wandering traders, golems and farm animals, and only inside a town. It never makes a villager (or anything) immune to other damage, and other add-ons' villager-like characters are not on the list. |
+| Revised armour and weapon proposals | "Up to you." | Built all of them (5 sets, 9 weapons) exactly as in `docs/PROPOSALS_v0.0.35.md`, except: Bedrock has no attack cooldown, so the two heavy weapons get a swing time (hits sooner than 0.8 s Morning Star / 1.2 s Maul do half damage and no specialty); the Crag Cleaver's extra hit never touches players at all (simpler than "unless PvP"). Ivory Tusk Lance still held. |
+| Guilds+ "should be modified" | | Guilds+ 0.9.42 (branch `ccr-e3f16f4b-u2xsz3`, not yet merged) has part 5 (Companions at the Guild Table, the hello). Tested together: Guilds+ announces membership and the companions table; The Wilds switches both on. Part 6 (relations and land for the Howdah) is **not** in it yet. |
+| Codex delivery (Drive Deliveries/v0.0.34) | "Check Drive." | All in: 78 inventory sprites, 106 sounds (53 cues) wired to their moments, 3 particles (Oni petals, Gloom gust, Colossus dust) replacing the vanilla stand-ins. |

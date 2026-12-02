@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:frostglass_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:frostglass_shard"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:frostglass_shard"
+      }
+    ],
+    "result": {
+      "item": "wilds:frostglass_helmet",
+      "count": 1
+    }
+  }
+}

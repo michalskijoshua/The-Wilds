@@ -1,0 +1,39 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:hoarfrost_axe_fur_copperwood"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "II ",
+      "F/P",
+      " / "
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "F": {
+        "item": "wilds:fur_copperwood"
+      },
+      "P": {
+        "item": "minecraft:packed_ice"
+      },
+      "/": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "result": {
+      "item": "wilds:hoarfrost_axe",
+      "count": 1
+    }
+  }
+}

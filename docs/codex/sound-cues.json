@@ -1,0 +1,1221 @@
+{
+  "wilds.carapex.ambient": {
+    "trigger": "Idle, use sparingly",
+    "recommended_volume": 0.37,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 11,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/ambient_01.ogg",
+        "sound_name": "sounds/wilds/carapex/ambient_01",
+        "seconds": 0.595,
+        "peak_dbfs": -2.4
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/ambient_02.ogg",
+        "sound_name": "sounds/wilds/carapex/ambient_02",
+        "seconds": 0.625,
+        "peak_dbfs": -2.5
+      }
+    ]
+  },
+  "wilds.carapex.wings": {
+    "trigger": "Takeoff, as folded wings open",
+    "recommended_volume": 0.54,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 15,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/wings_01.ogg",
+        "sound_name": "sounds/wilds/carapex/wings_01",
+        "seconds": 0.839,
+        "peak_dbfs": -3.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/wings_02.ogg",
+        "sound_name": "sounds/wilds/carapex/wings_02",
+        "seconds": 0.881,
+        "peak_dbfs": -3.0
+      }
+    ]
+  },
+  "wilds.carapex.warn": {
+    "trigger": "Warning clip start",
+    "recommended_volume": 0.59,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 15,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/warn_01.ogg",
+        "sound_name": "sounds/wilds/carapex/warn_01",
+        "seconds": 0.712,
+        "peak_dbfs": -3.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/warn_02.ogg",
+        "sound_name": "sounds/wilds/carapex/warn_02",
+        "seconds": 0.748,
+        "peak_dbfs": -2.9
+      }
+    ]
+  },
+  "wilds.carapex.bite": {
+    "trigger": "Bite contact",
+    "recommended_volume": 0.61,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 13,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/bite_01.ogg",
+        "sound_name": "sounds/wilds/carapex/bite_01",
+        "seconds": 0.4,
+        "peak_dbfs": -2.4
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/bite_02.ogg",
+        "sound_name": "sounds/wilds/carapex/bite_02",
+        "seconds": 0.42,
+        "peak_dbfs": -2.5
+      }
+    ]
+  },
+  "wilds.carapex.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.63,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 13,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/hurt_01.ogg",
+        "sound_name": "sounds/wilds/carapex/hurt_01",
+        "seconds": 0.37,
+        "peak_dbfs": -2.5
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/hurt_02.ogg",
+        "sound_name": "sounds/wilds/carapex/hurt_02",
+        "seconds": 0.39,
+        "peak_dbfs": -2.6
+      }
+    ]
+  },
+  "wilds.carapex.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.61,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 15,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/death_01.ogg",
+        "sound_name": "sounds/wilds/carapex/death_01",
+        "seconds": 0.897,
+        "peak_dbfs": -2.9
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/carapex/death_02.ogg",
+        "sound_name": "sounds/wilds/carapex/death_02",
+        "seconds": 0.943,
+        "peak_dbfs": -2.6
+      }
+    ]
+  },
+  "wilds.gloom_moth.ambient": {
+    "trigger": "Quiet airborne idle",
+    "recommended_volume": 0.29,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 9,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/ambient_01.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/ambient_01",
+        "seconds": 0.721,
+        "peak_dbfs": -5.0
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/ambient_02.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/ambient_02",
+        "seconds": 0.759,
+        "peak_dbfs": -4.0
+      }
+    ]
+  },
+  "wilds.gloom_moth.gust": {
+    "trigger": "0.80 s after the gust clip begins",
+    "recommended_volume": 0.52,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 14,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/gust_01.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/gust_01",
+        "seconds": 0.76,
+        "peak_dbfs": -2.6
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/gust_02.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/gust_02",
+        "seconds": 0.8,
+        "peak_dbfs": -4.0
+      }
+    ]
+  },
+  "wilds.gloom_moth.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.44,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 11,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/hurt_01.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/hurt_01",
+        "seconds": 0.39,
+        "peak_dbfs": -2.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/hurt_02.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/hurt_02",
+        "seconds": 0.41,
+        "peak_dbfs": -3.0
+      }
+    ]
+  },
+  "wilds.gloom_moth.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.46,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 12,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/death_01.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/death_01",
+        "seconds": 0.829,
+        "peak_dbfs": -2.4
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/gloom_moth/death_02.ogg",
+        "sound_name": "sounds/wilds/gloom_moth/death_02",
+        "seconds": 0.871,
+        "peak_dbfs": -3.1
+      }
+    ]
+  },
+  "wilds.shelltortoise.ambient": {
+    "trigger": "Occasional idle breath",
+    "recommended_volume": 0.34,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 10,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/ambient_01.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/ambient_01",
+        "seconds": 0.673,
+        "peak_dbfs": -7.6
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/ambient_02.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/ambient_02",
+        "seconds": 0.707,
+        "peak_dbfs": -6.4
+      }
+    ]
+  },
+  "wilds.shelltortoise.tuck": {
+    "trigger": "Shell settles during tuck",
+    "recommended_volume": 0.56,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 13,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/tuck_01.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/tuck_01",
+        "seconds": 0.507,
+        "peak_dbfs": -2.4
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/tuck_02.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/tuck_02",
+        "seconds": 0.533,
+        "peak_dbfs": -2.5
+      }
+    ]
+  },
+  "wilds.shelltortoise.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.55,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 13,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/hurt_01.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/hurt_01",
+        "seconds": 0.429,
+        "peak_dbfs": -5.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/hurt_02.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/hurt_02",
+        "seconds": 0.451,
+        "peak_dbfs": -4.4
+      }
+    ]
+  },
+  "wilds.shelltortoise.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.59,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 14,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/death_01.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/death_01",
+        "seconds": 0.936,
+        "peak_dbfs": -4.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/shelltortoise/death_02.ogg",
+        "sound_name": "sounds/wilds/shelltortoise/death_02",
+        "seconds": 0.984,
+        "peak_dbfs": -4.3
+      }
+    ]
+  },
+  "wilds.tumbletusk.ambient": {
+    "trigger": "Idle herd snort",
+    "recommended_volume": 0.47,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 14,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/tumbletusk/ambient_01.ogg",
+        "sound_name": "sounds/wilds/tumbletusk/ambient_01",
+        "seconds": 0.8,
+        "peak_dbfs": -6.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/tumbletusk/ambient_02.ogg",
+        "sound_name": "sounds/wilds/tumbletusk/ambient_02",
+        "seconds": 0.84,
+        "peak_dbfs": -6.6
+      }
+    ]
+  },
+  "wilds.tumbletusk.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.64,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 17,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/tumbletusk/hurt_01.ogg",
+        "sound_name": "sounds/wilds/tumbletusk/hurt_01",
+        "seconds": 0.517,
+        "peak_dbfs": -3.1
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/tumbletusk/hurt_02.ogg",
+        "sound_name": "sounds/wilds/tumbletusk/hurt_02",
+        "seconds": 0.543,
+        "peak_dbfs": -3.5
+      }
+    ]
+  },
+  "wilds.tumbletusk.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.66,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 19,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/tumbletusk/death_01.ogg",
+        "sound_name": "sounds/wilds/tumbletusk/death_01",
+        "seconds": 1.024,
+        "peak_dbfs": -2.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/tumbletusk/death_02.ogg",
+        "sound_name": "sounds/wilds/tumbletusk/death_02",
+        "seconds": 1.076,
+        "peak_dbfs": -3.4
+      }
+    ]
+  },
+  "wilds.cliffjaw.screech": {
+    "trigger": "Warning clip starts",
+    "recommended_volume": 0.82,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 32,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/screech_01.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/screech_01",
+        "seconds": 1.072,
+        "peak_dbfs": -3.6
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/screech_02.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/screech_02",
+        "seconds": 1.128,
+        "peak_dbfs": -3.4
+      }
+    ]
+  },
+  "wilds.cliffjaw.dive": {
+    "trigger": "Dive acceleration starts",
+    "recommended_volume": 0.72,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 32,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/dive_01.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/dive_01",
+        "seconds": 0.926,
+        "peak_dbfs": -2.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/dive_02.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/dive_02",
+        "seconds": 0.974,
+        "peak_dbfs": -2.8
+      }
+    ]
+  },
+  "wilds.cliffjaw.bite": {
+    "trigger": "Bite contact",
+    "recommended_volume": 0.68,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 32,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/bite_01.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/bite_01",
+        "seconds": 0.4,
+        "peak_dbfs": -2.9
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/bite_02.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/bite_02",
+        "seconds": 0.42,
+        "peak_dbfs": -2.4
+      }
+    ]
+  },
+  "wilds.cliffjaw.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.74,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 32,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/hurt_01.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/hurt_01",
+        "seconds": 0.546,
+        "peak_dbfs": -2.7
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/hurt_02.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/hurt_02",
+        "seconds": 0.574,
+        "peak_dbfs": -3.9
+      }
+    ]
+  },
+  "wilds.cliffjaw.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.74,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 32,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/death_01.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/death_01",
+        "seconds": 1.258,
+        "peak_dbfs": -3.0
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/cliffjaw/death_02.ogg",
+        "sound_name": "sounds/wilds/cliffjaw/death_02",
+        "seconds": 1.322,
+        "peak_dbfs": -3.6
+      }
+    ]
+  },
+  "wilds.sprucewarden.bellow": {
+    "trigger": "Warning clip starts",
+    "recommended_volume": 0.78,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 25,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/bellow_01.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/bellow_01",
+        "seconds": 1.316,
+        "peak_dbfs": -4.4
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/bellow_02.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/bellow_02",
+        "seconds": 1.384,
+        "peak_dbfs": -4.4
+      }
+    ]
+  },
+  "wilds.sprucewarden.swipe": {
+    "trigger": "Swipe travel",
+    "recommended_volume": 0.69,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 19,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/swipe_01.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/swipe_01",
+        "seconds": 0.614,
+        "peak_dbfs": -3.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/swipe_02.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/swipe_02",
+        "seconds": 0.646,
+        "peak_dbfs": -3.7
+      }
+    ]
+  },
+  "wilds.sprucewarden.bite": {
+    "trigger": "Bite contact",
+    "recommended_volume": 0.72,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 17,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/bite_01.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/bite_01",
+        "seconds": 0.458,
+        "peak_dbfs": -2.7
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/bite_02.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/bite_02",
+        "seconds": 0.482,
+        "peak_dbfs": -2.5
+      }
+    ]
+  },
+  "wilds.sprucewarden.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.72,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 19,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/hurt_01.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/hurt_01",
+        "seconds": 0.585,
+        "peak_dbfs": -2.5
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/hurt_02.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/hurt_02",
+        "seconds": 0.615,
+        "peak_dbfs": -3.1
+      }
+    ]
+  },
+  "wilds.sprucewarden.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.73,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 23,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/death_01.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/death_01",
+        "seconds": 1.365,
+        "peak_dbfs": -2.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/sprucewarden/death_02.ogg",
+        "sound_name": "sounds/wilds/sprucewarden/death_02",
+        "seconds": 1.435,
+        "peak_dbfs": -2.7
+      }
+    ]
+  },
+  "wilds.timberhorn.stomp": {
+    "trigger": "Warning stomp contact",
+    "recommended_volume": 0.78,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 23,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/stomp_01.ogg",
+        "sound_name": "sounds/wilds/timberhorn/stomp_01",
+        "seconds": 0.76,
+        "peak_dbfs": -5.9
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/stomp_02.ogg",
+        "sound_name": "sounds/wilds/timberhorn/stomp_02",
+        "seconds": 0.8,
+        "peak_dbfs": -4.2
+      }
+    ]
+  },
+  "wilds.timberhorn.charge": {
+    "trigger": "Charge begins, three hoof accents",
+    "recommended_volume": 0.74,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 23,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/charge_01.ogg",
+        "sound_name": "sounds/wilds/timberhorn/charge_01",
+        "seconds": 1.131,
+        "peak_dbfs": -2.5
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/charge_02.ogg",
+        "sound_name": "sounds/wilds/timberhorn/charge_02",
+        "seconds": 1.189,
+        "peak_dbfs": -2.5
+      }
+    ]
+  },
+  "wilds.timberhorn.bark": {
+    "trigger": "1.90 s into strip_bark",
+    "recommended_volume": 0.64,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 17,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/bark_01.ogg",
+        "sound_name": "sounds/wilds/timberhorn/bark_01",
+        "seconds": 0.897,
+        "peak_dbfs": -4.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/bark_02.ogg",
+        "sound_name": "sounds/wilds/timberhorn/bark_02",
+        "seconds": 0.943,
+        "peak_dbfs": -2.6
+      }
+    ]
+  },
+  "wilds.timberhorn.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.73,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 19,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/hurt_01.ogg",
+        "sound_name": "sounds/wilds/timberhorn/hurt_01",
+        "seconds": 0.536,
+        "peak_dbfs": -4.0
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/hurt_02.ogg",
+        "sound_name": "sounds/wilds/timberhorn/hurt_02",
+        "seconds": 0.564,
+        "peak_dbfs": -2.9
+      }
+    ]
+  },
+  "wilds.timberhorn.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.72,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 22,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/death_01.ogg",
+        "sound_name": "sounds/wilds/timberhorn/death_01",
+        "seconds": 1.229,
+        "peak_dbfs": -2.7
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/timberhorn/death_02.ogg",
+        "sound_name": "sounds/wilds/timberhorn/death_02",
+        "seconds": 1.291,
+        "peak_dbfs": -3.3
+      }
+    ]
+  },
+  "wilds.vinecrawler.awaken": {
+    "trigger": "Wake animation begins",
+    "recommended_volume": 0.68,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 16,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/awaken_01.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/awaken_01",
+        "seconds": 0.878,
+        "peak_dbfs": -4.6
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/awaken_02.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/awaken_02",
+        "seconds": 0.922,
+        "peak_dbfs": -4.6
+      }
+    ]
+  },
+  "wilds.vinecrawler.threat": {
+    "trigger": "Warning pose or alert begins",
+    "recommended_volume": 0.7,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 18,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/threat_01.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/threat_01",
+        "seconds": 0.741,
+        "peak_dbfs": -4.0
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/threat_02.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/threat_02",
+        "seconds": 0.779,
+        "peak_dbfs": -4.2
+      }
+    ]
+  },
+  "wilds.vinecrawler.bite": {
+    "trigger": "Bite contact",
+    "recommended_volume": 0.65,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 15,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/bite_01.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/bite_01",
+        "seconds": 0.429,
+        "peak_dbfs": -2.5
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/bite_02.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/bite_02",
+        "seconds": 0.451,
+        "peak_dbfs": -2.9
+      }
+    ]
+  },
+  "wilds.vinecrawler.slam": {
+    "trigger": "Root impact",
+    "recommended_volume": 0.78,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 20,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/slam_01.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/slam_01",
+        "seconds": 0.8,
+        "peak_dbfs": -2.9
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/slam_02.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/slam_02",
+        "seconds": 0.84,
+        "peak_dbfs": -2.5
+      }
+    ]
+  },
+  "wilds.vinecrawler.skitter": {
+    "trigger": "Skitter movement accent",
+    "recommended_volume": 0.46,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 12,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/skitter_01.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/skitter_01",
+        "seconds": 0.546,
+        "peak_dbfs": -5.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/skitter_02.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/skitter_02",
+        "seconds": 0.574,
+        "peak_dbfs": -5.7
+      }
+    ]
+  },
+  "wilds.vinecrawler.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.69,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 16,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/hurt_01.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/hurt_01",
+        "seconds": 0.419,
+        "peak_dbfs": -3.9
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/hurt_02.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/hurt_02",
+        "seconds": 0.441,
+        "peak_dbfs": -4.9
+      }
+    ]
+  },
+  "wilds.vinecrawler.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.69,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 17,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/death_01.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/death_01",
+        "seconds": 1.053,
+        "peak_dbfs": -4.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/vinecrawler/death_02.ogg",
+        "sound_name": "sounds/wilds/vinecrawler/death_02",
+        "seconds": 1.107,
+        "peak_dbfs": -3.2
+      }
+    ]
+  },
+  "wilds.broodling.awaken": {
+    "trigger": "Wake animation begins",
+    "recommended_volume": 0.68,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 16,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/awaken_01.ogg",
+        "sound_name": "sounds/wilds/broodling/awaken_01",
+        "seconds": 0.878,
+        "peak_dbfs": -4.1
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/awaken_02.ogg",
+        "sound_name": "sounds/wilds/broodling/awaken_02",
+        "seconds": 0.922,
+        "peak_dbfs": -3.5
+      }
+    ]
+  },
+  "wilds.broodling.threat": {
+    "trigger": "Warning pose or alert begins",
+    "recommended_volume": 0.7,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 18,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/threat_01.ogg",
+        "sound_name": "sounds/wilds/broodling/threat_01",
+        "seconds": 0.741,
+        "peak_dbfs": -2.8
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/threat_02.ogg",
+        "sound_name": "sounds/wilds/broodling/threat_02",
+        "seconds": 0.779,
+        "peak_dbfs": -4.0
+      }
+    ]
+  },
+  "wilds.broodling.bite": {
+    "trigger": "Bite contact",
+    "recommended_volume": 0.65,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 15,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/bite_01.ogg",
+        "sound_name": "sounds/wilds/broodling/bite_01",
+        "seconds": 0.429,
+        "peak_dbfs": -2.5
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/bite_02.ogg",
+        "sound_name": "sounds/wilds/broodling/bite_02",
+        "seconds": 0.451,
+        "peak_dbfs": -2.5
+      }
+    ]
+  },
+  "wilds.broodling.slam": {
+    "trigger": "Root impact",
+    "recommended_volume": 0.78,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 20,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/slam_01.ogg",
+        "sound_name": "sounds/wilds/broodling/slam_01",
+        "seconds": 0.8,
+        "peak_dbfs": -3.6
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/slam_02.ogg",
+        "sound_name": "sounds/wilds/broodling/slam_02",
+        "seconds": 0.84,
+        "peak_dbfs": -2.4
+      }
+    ]
+  },
+  "wilds.broodling.skitter": {
+    "trigger": "Skitter movement accent",
+    "recommended_volume": 0.46,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 12,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/skitter_01.ogg",
+        "sound_name": "sounds/wilds/broodling/skitter_01",
+        "seconds": 0.546,
+        "peak_dbfs": -3.9
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/skitter_02.ogg",
+        "sound_name": "sounds/wilds/broodling/skitter_02",
+        "seconds": 0.574,
+        "peak_dbfs": -4.9
+      }
+    ]
+  },
+  "wilds.broodling.hurt": {
+    "trigger": "Damage reaction",
+    "recommended_volume": 0.69,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 16,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/hurt_01.ogg",
+        "sound_name": "sounds/wilds/broodling/hurt_01",
+        "seconds": 0.419,
+        "peak_dbfs": -2.7
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/hurt_02.ogg",
+        "sound_name": "sounds/wilds/broodling/hurt_02",
+        "seconds": 0.441,
+        "peak_dbfs": -3.5
+      }
+    ]
+  },
+  "wilds.broodling.death": {
+    "trigger": "Death animation starts",
+    "recommended_volume": 0.69,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 17,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/death_01.ogg",
+        "sound_name": "sounds/wilds/broodling/death_01",
+        "seconds": 1.053,
+        "peak_dbfs": -4.0
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/broodling/death_02.ogg",
+        "sound_name": "sounds/wilds/broodling/death_02",
+        "seconds": 1.107,
+        "peak_dbfs": -3.6
+      }
+    ]
+  },
+  "wilds.oni_cairn.challenge": {
+    "trigger": "Trial challenge begins",
+    "recommended_volume": 0.84,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 29,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/challenge_01.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/challenge_01",
+        "seconds": 1.833,
+        "peak_dbfs": -2.4
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/challenge_02.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/challenge_02",
+        "seconds": 1.927,
+        "peak_dbfs": -2.4
+      }
+    ]
+  },
+  "wilds.oni_cairn.sweep": {
+    "trigger": "Sweep travels across the arena",
+    "recommended_volume": 0.76,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 24,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/sweep_01.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/sweep_01",
+        "seconds": 0.936,
+        "peak_dbfs": -3.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/sweep_02.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/sweep_02",
+        "seconds": 0.984,
+        "peak_dbfs": -2.7
+      }
+    ]
+  },
+  "wilds.oni_cairn.slam": {
+    "trigger": "Slam impact",
+    "recommended_volume": 0.9,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 29,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/slam_01.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/slam_01",
+        "seconds": 1.18,
+        "peak_dbfs": -2.6
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/slam_02.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/slam_02",
+        "seconds": 1.24,
+        "peak_dbfs": -3.3
+      }
+    ]
+  },
+  "wilds.oni_cairn.petals": {
+    "trigger": "Petals launch",
+    "recommended_volume": 0.57,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 21,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/petals_01.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/petals_01",
+        "seconds": 1.102,
+        "peak_dbfs": -6.3
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/petals_02.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/petals_02",
+        "seconds": 1.158,
+        "peak_dbfs": -5.6
+      }
+    ]
+  },
+  "wilds.oni_cairn.defeat": {
+    "trigger": "Defeat bow begins",
+    "recommended_volume": 0.78,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 27,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/defeat_01.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/defeat_01",
+        "seconds": 1.755,
+        "peak_dbfs": -4.5
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/oni_cairn/defeat_02.ogg",
+        "sound_name": "sounds/wilds/oni_cairn/defeat_02",
+        "seconds": 1.845,
+        "peak_dbfs": -4.2
+      }
+    ]
+  },
+  "wilds.meadow_colossus.rumble": {
+    "trigger": "Warning begins",
+    "recommended_volume": 0.76,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 28,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/meadow_colossus/rumble_01.ogg",
+        "sound_name": "sounds/wilds/meadow_colossus/rumble_01",
+        "seconds": 1.609,
+        "peak_dbfs": -5.2
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/meadow_colossus/rumble_02.ogg",
+        "sound_name": "sounds/wilds/meadow_colossus/rumble_02",
+        "seconds": 1.691,
+        "peak_dbfs": -4.4
+      }
+    ]
+  },
+  "wilds.meadow_colossus.smash": {
+    "trigger": "Smash or kick impact",
+    "recommended_volume": 0.9,
+    "recommended_pitch": [
+      0.96,
+      1.04
+    ],
+    "recommended_range_blocks": 29,
+    "files": [
+      {
+        "file": "TheWilds_RP/sounds/wilds/meadow_colossus/smash_01.ogg",
+        "sound_name": "sounds/wilds/meadow_colossus/smash_01",
+        "seconds": 1.287,
+        "peak_dbfs": -3.9
+      },
+      {
+        "file": "TheWilds_RP/sounds/wilds/meadow_colossus/smash_02.ogg",
+        "sound_name": "sounds/wilds/meadow_colossus/smash_02",
+        "seconds": 1.353,
+        "peak_dbfs": -2.8
+      }
+    ]
+  }
+}

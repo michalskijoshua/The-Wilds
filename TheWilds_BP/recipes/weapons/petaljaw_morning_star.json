@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:petaljaw_morning_star"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " PB",
+      " L ",
+      " L "
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:pink_petals"
+      },
+      "B": {
+        "item": "minecraft:iron_block"
+      },
+      "L": {
+        "item": "minecraft:cherry_log"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:pink_petals"
+      }
+    ],
+    "result": {
+      "item": "wilds:petaljaw_morning_star",
+      "count": 1
+    }
+  }
+}

@@ -28,6 +28,7 @@ import "./bestiary.js";
 import "./kindlesprite.js";
 import "./bloomling.js";
 import "./wildlife.js";
+import "./weapons.js";
 import "./dev/tests.js";
 
 // Player commands (cheats on): /scriptevent wilds:<command> [argument]

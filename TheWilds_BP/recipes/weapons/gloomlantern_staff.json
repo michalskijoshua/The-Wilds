@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:gloomlantern_staff"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MLM",
+      " / ",
+      " / "
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:gloomwing_membrane"
+      },
+      "L": {
+        "item": "minecraft:lantern"
+      },
+      "/": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:gloomwing_membrane"
+      }
+    ],
+    "result": {
+      "item": "wilds:gloomlantern_staff",
+      "count": 1
+    }
+  }
+}

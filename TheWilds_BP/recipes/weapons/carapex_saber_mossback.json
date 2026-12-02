@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:carapex_saber_mossback"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "S",
+      "S",
+      "I"
+    ],
+    "key": {
+      "S": {
+        "item": "wilds:carapex_scute_mossback"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:carapex_scute_mossback"
+      }
+    ],
+    "result": {
+      "item": "wilds:carapex_saber",
+      "count": 1
+    }
+  }
+}

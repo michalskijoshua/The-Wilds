@@ -421,6 +421,108 @@
     },
     "wilds_oni_heart": {
       "textures": "textures/items/wilds/oni_heart"
+    },
+    "wilds_ossuary_plate": {
+      "textures": "textures/items/wilds/armour/ossuary_plate"
+    },
+    "wilds_ossuary_helmet": {
+      "textures": "textures/items/wilds/armour/ossuary_helmet"
+    },
+    "wilds_ossuary_chestplate": {
+      "textures": "textures/items/wilds/armour/ossuary_chestplate"
+    },
+    "wilds_ossuary_leggings": {
+      "textures": "textures/items/wilds/armour/ossuary_leggings"
+    },
+    "wilds_ossuary_boots": {
+      "textures": "textures/items/wilds/armour/ossuary_boots"
+    },
+    "wilds_sunward_weave": {
+      "textures": "textures/items/wilds/armour/sunward_weave"
+    },
+    "wilds_sunward_helmet": {
+      "textures": "textures/items/wilds/armour/sunward_helmet"
+    },
+    "wilds_sunward_chestplate": {
+      "textures": "textures/items/wilds/armour/sunward_chestplate"
+    },
+    "wilds_sunward_leggings": {
+      "textures": "textures/items/wilds/armour/sunward_leggings"
+    },
+    "wilds_sunward_boots": {
+      "textures": "textures/items/wilds/armour/sunward_boots"
+    },
+    "wilds_moonbough_bark": {
+      "textures": "textures/items/wilds/armour/moonbough_bark"
+    },
+    "wilds_moonbough_helmet": {
+      "textures": "textures/items/wilds/armour/moonbough_helmet"
+    },
+    "wilds_moonbough_chestplate": {
+      "textures": "textures/items/wilds/armour/moonbough_chestplate"
+    },
+    "wilds_moonbough_leggings": {
+      "textures": "textures/items/wilds/armour/moonbough_leggings"
+    },
+    "wilds_moonbough_boots": {
+      "textures": "textures/items/wilds/armour/moonbough_boots"
+    },
+    "wilds_frostglass_shard": {
+      "textures": "textures/items/wilds/armour/frostglass_shard"
+    },
+    "wilds_frostglass_helmet": {
+      "textures": "textures/items/wilds/armour/frostglass_helmet"
+    },
+    "wilds_frostglass_chestplate": {
+      "textures": "textures/items/wilds/armour/frostglass_chestplate"
+    },
+    "wilds_frostglass_leggings": {
+      "textures": "textures/items/wilds/armour/frostglass_leggings"
+    },
+    "wilds_frostglass_boots": {
+      "textures": "textures/items/wilds/armour/frostglass_boots"
+    },
+    "wilds_stormbell_plate": {
+      "textures": "textures/items/wilds/armour/stormbell_plate"
+    },
+    "wilds_stormbell_helmet": {
+      "textures": "textures/items/wilds/armour/stormbell_helmet"
+    },
+    "wilds_stormbell_chestplate": {
+      "textures": "textures/items/wilds/armour/stormbell_chestplate"
+    },
+    "wilds_stormbell_leggings": {
+      "textures": "textures/items/wilds/armour/stormbell_leggings"
+    },
+    "wilds_stormbell_boots": {
+      "textures": "textures/items/wilds/armour/stormbell_boots"
+    },
+    "wilds_carapex_saber": {
+      "textures": "textures/items/wilds/weapons/carapex_saber"
+    },
+    "wilds_crag_cleaver": {
+      "textures": "textures/items/wilds/weapons/crag_cleaver"
+    },
+    "wilds_gloomlantern_staff": {
+      "textures": "textures/items/wilds/weapons/gloomlantern_staff"
+    },
+    "wilds_hoarfrost_axe": {
+      "textures": "textures/items/wilds/weapons/hoarfrost_axe"
+    },
+    "wilds_mandible_war_pick": {
+      "textures": "textures/items/wilds/weapons/mandible_war_pick"
+    },
+    "wilds_mooneye_recurve": {
+      "textures": "textures/items/wilds/weapons/mooneye_recurve"
+    },
+    "wilds_petaljaw_morning_star": {
+      "textures": "textures/items/wilds/weapons/petaljaw_morning_star"
+    },
+    "wilds_ridgeback_maul": {
+      "textures": "textures/items/wilds/weapons/ridgeback_maul"
+    },
+    "wilds_thornvine_sickle": {
+      "textures": "textures/items/wilds/weapons/thornvine_sickle"
     }
   }
 }

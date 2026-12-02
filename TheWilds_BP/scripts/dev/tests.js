@@ -7,7 +7,8 @@
 //   build: /scriptevent guilds:test found T1 carpet_01 13, then mhire T1 archer <name>); summoned guards turn into pillagers.
 import { world, system, guard, guildsPresent } from "../core/util.js";
 import { caps } from "../core/integration.js";
-import { ItemStack } from "@minecraft/server";
+import { ItemStack, ItemTypes } from "@minecraft/server";
+import { weaponInfo } from "../weapons.js";
 import { seatReport, stats as seatStats, testSeat, allBeasts, towerReport, dismountCrew } from "../tusk/seats.js";
 import { invites, toggleInvite, uninvite, mayRide } from "../tusk/owners.js";
 import { durabilityTest, immunityStats } from "../tusk/durability.js";
@@ -85,13 +86,17 @@ const TESTS = {
   cr_info: (p) => { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 24, families: ["wilds"] })) p.sendMessage(`${creatureInfo(e)} hp ${e.getComponent("minecraft:health")?.currentValue} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} fight ${fightInfo(e)}`); p.sendMessage(`wild ${JSON.stringify(wildStats)} fight ${JSON.stringify(fightStats)} armour ${JSON.stringify(armourStats)}`); },
   oni: (p, [what]) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!e) return p.sendMessage("no oni");
     const who = what === "start" || what === "join" ? { id: `stand_${Math.floor(Math.random() * 1e6)}`, name: "stand-in", sendMessage: () => {} } : p; p.sendMessage(testOni(e, who, what)); },
+  // ---- 0.0.35 weapons and sets
+  items: (p) => { const ids = ["carapex_saber", "crag_cleaver", "gloomlantern_staff", "hoarfrost_axe", "mandible_war_pick", "mooneye_recurve", "petaljaw_morning_star", "ridgeback_maul", "thornvine_sickle",
+      ...["ossuary", "sunward", "moonbough", "frostglass", "stormbell"].flatMap((s) => ["helmet", "chestplate", "leggings", "boots"].map((x) => `${s}_${x}`)), "ossuary_plate", "sunward_weave", "moonbough_bark", "frostglass_shard", "stormbell_plate"];
+    const missing = ids.filter((i) => { try { return !ItemTypes.get(`wilds:${i}`); } catch { return true; } }); p.sendMessage(`items: ${ids.length - missing.length}/${ids.length} registered; missing ${missing.join(",") || "none"}; ${weaponInfo()}`); },
   // ---- 0.0.35 (QA TW34)
   oni_unwatched: (p, [sec]) => { const e = p.dimension.getEntities({ type: "wilds:oni_cairn", location: p.location, maxDistance: 48, closest: 1 })[0]; if (!e) return p.sendMessage("no oni");
     const st = JSON.parse(e.getDynamicProperty("wilds:oni")); st.seen = Date.now() - (+sec || 60) * 1000; e.setDynamicProperty("wilds:oni", JSON.stringify(st)); p.sendMessage(`trial last watched ${sec || 60} s ago`);
     system.runTimeout(() => p.sendMessage(`1 s later: ${e.getDynamicProperty("wilds:oni")}`), 20); },
   hurt: (p, [type, dmg, by]) => { const e = p.dimension.getEntities({ type, location: p.location, maxDistance: 24, closest: 1 })[0], a = p.dimension.getEntities({ type: by, location: p.location, maxDistance: 32, closest: 1 })[0];
     if (!e || !a) return p.sendMessage("need both"); e.applyDamage(+dmg, { cause: "entityAttack", damagingEntity: a });
-    const par = () => { const q = world.getEntity(e.getDynamicProperty("wilds:parent") ?? ""); return q ? q.location : undefined; }, d = () => { const q = par(); return q ? Math.hypot(q.x - e.location.x, q.z - e.location.z).toFixed(1) : "-"; };
+    const par = () => { const pid = e.getDynamicProperty("wilds:parent"), q = pid ? world.getEntity(pid) : undefined; return q ? q.location : undefined; }, d = () => { const q = par(); return q ? Math.hypot(q.x - e.location.x, q.z - e.location.z).toFixed(1) : "-"; };
     p.sendMessage(`hurt: hp ${e.getComponent("minecraft:health").currentValue} fight ${fightInfo(e)} to parent ${d()}`);
     system.runTimeout(() => p.sendMessage(`3 s later: fight ${fightInfo(e)} to parent ${d()} ${JSON.stringify(wildStats)}`), 60); },
   hp: (p, [type]) => { for (const e of p.dimension.getEntities({ type: type.includes(":") ? type : `minecraft:${type}`, location: p.location, maxDistance: 32 })) p.sendMessage(`${e.typeId} ${e.nameTag ?? ""} at ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} hp ${e.getComponent("minecraft:health")?.currentValue}`); },

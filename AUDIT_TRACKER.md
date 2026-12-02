@@ -242,3 +242,11 @@ Guilds+ 0.9.41 (test build). "Server-tested" = exercised with test hooks (`scrip
 | TW34-29 | Frost Lynx stuck after hiding | Fixed and tested | Marker `wilds:hiding_until`; a reload mid-trick restores the saved mode. Tested: stay -> follow within 2 s. |
 | TW34-30 | Stomp/ram without current checks | Fixed, needs a device | Stomp: same stomp token, same driver, dimension, not wounded, no wall per monster. Ram: still wild, same dimension, in reach, in sight; push only after a landed hit. |
 | TW33-27 residual | Boarding guard after the boarder left | Fixed | Seat commit requires the boarder still riding this beast. |
+
+## 0.0.36 additions (2 Dec 2026)
+| Item | Status | Notes |
+|---|---|---|
+| Codex v0.0.34 delivery | Done, server-loaded | 78/78 sprites match the delivered files byte for byte; 53 sound definitions, all 106 files present; 3 particles. Looks and sounds need a device. |
+| Five armour sets | Built, server-loaded | 25 items registered; effects need a player wearing them. |
+| Nine weapons | Built, server-loaded | 9 items registered; light block id found (`minecraft:light_block_12`). Hits, durability, first-person look need a device. |
+| Guilds+ 0.9.42 | Tested together | `caps`: membership true, companionsTable true, guildsVersion 0.9.42; no errors. |

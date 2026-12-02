@@ -1,0 +1,64 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wilds:mandible_war_pick",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.pickaxe"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wilds_mandible_war_pick",
+      "minecraft:display_name": {
+        "value": "item.wilds:mandible_war_pick.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 300
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "wilds:carapex_scute_original",
+              "wilds:carapex_scute_cloverwing",
+              "wilds:carapex_scute_duneglass",
+              "wilds:carapex_scute_sunband",
+              "wilds:carapex_scute_moonwing",
+              "wilds:carapex_scute_emberback",
+              "wilds:carapex_scute_mossback"
+            ],
+            "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_pickaxe",
+          "minecraft:is_tool",
+          "minecraft:iron_tier",
+          "wilds:weapon",
+          "wilds:weapon_mandible_war_pick"
+        ]
+      },
+      "minecraft:damage": 4,
+      "minecraft:enchantable": {
+        "slot": "pickaxe",
+        "value": 14
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('stone', 'metal', 'iron_pick_diggable', 'minecraft:is_pickaxe_item_destructible')"
+            },
+            "speed": 6
+          }
+        ]
+      }
+    }
+  }
+}

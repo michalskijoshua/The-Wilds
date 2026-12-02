@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wilds:stormbell_plate",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wilds_stormbell_plate",
+      "minecraft:display_name": {
+        "value": "item.wilds:stormbell_plate.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

@@ -24,7 +24,9 @@ def convert(path, geo_id, anim_prefix, tex_out):
         if parent: bone["parent"] = parent
         for ch in node.get("children", []):
             if isinstance(ch, str):
-                e = els[ch]; f, t = e["from"], e["to"]
+                e = els[ch]
+                if "from" not in e: continue                      # locators and other non-cube elements
+                f, t = e["from"], e["to"]
                 cube = {"origin": [-t[0], f[1], f[2]], "size": [t[0] - f[0], t[1] - f[1], t[2] - f[2]], "uv": {}}
                 r = e.get("rotation", [0, 0, 0])
                 if any(r):

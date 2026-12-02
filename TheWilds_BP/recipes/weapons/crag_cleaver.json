@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:crag_cleaver"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ID",
+      "I/",
+      " /"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "D": {
+        "item": "minecraft:cobbled_deepslate"
+      },
+      "/": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "result": {
+      "item": "wilds:crag_cleaver",
+      "count": 1
+    }
+  }
+}

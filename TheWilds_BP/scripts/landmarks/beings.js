@@ -9,7 +9,7 @@
 //     Small peaceful Wilds creatures that happen to be within 16 blocks may wander over to it for a while.
 //   Serpentwreath: circles high above where it appeared (radius 24), never lands, can't be hurt.
 import { world, system } from "@minecraft/server";
-import { guard, dist, entitiesOf } from "../core/util.js";
+import { guard, dist, entitiesOf, sfx } from "../core/util.js";
 import { oniState } from "./oni.js";
 import { sees } from "../core/fight.js";
 
@@ -91,7 +91,7 @@ world.afterEvents.entityHurt.subscribe(guard("colossus.hurt", (e) => {
   const a = e.damageSource?.damagingEntity;
   if (a && a.id === st.aggr && Date.now() - (st.upAt ?? 0) <= 60000) { strike(c, a, st); return; }
   to(c, st, "warning", 1000, { aggr: a?.id ?? st.aggr });
-  anim(c, "meadow_colossus", "warn");                                    // the first deliberate hit: a warning, then the boulder
+  anim(c, "meadow_colossus", "warn"); sfx(c.dimension, "wilds.meadow_colossus.rumble", c.location);                                    // the first deliberate hit: a warning, then the boulder
 }), { entityTypes: [COLOSSUS] });
 /** One defensive blow at the attacker only: smash, or a kick when they are within 3 blocks. Then it curls up. */
 function strike(c, a, st0) {
@@ -99,11 +99,14 @@ function strike(c, a, st0) {
   const st = to(c, st0, "striking", (hitAt / 20) * 1000 + 1500, { target: a.id });
   const tok = st.tok; beingStats.strikes++;
   try { const dx = a.location.x - c.location.x, dz = a.location.z - c.location.z; c.setRotation({ x: 0, y: (Math.atan2(-dx, dz) * 180) / Math.PI }); } catch { /* */ }
-  anim(c, "meadow_colossus", "warn");                                     // the 1 s tell
+  anim(c, "meadow_colossus", "warn"); sfx(c.dimension, "wilds.meadow_colossus.rumble", c.location);   // the 1 s tell
   system.runTimeout(() => { if (c.isValid && cget(c).tok === tok) anim(c, "meadow_colossus", clip); }, 20);
   system.runTimeout(guard("colossus.strike", () => {
     if (!c.isValid) return;
     const now = cget(c); if (now.s !== "striking" || now.tok !== tok) return;   // superseded or reset: nothing lands
+    const contact = { x: c.location.x + (a.location.x - c.location.x) * 0.6, y: a.location.y + 0.2, z: c.location.z + (a.location.z - c.location.z) * 0.6 };
+    sfx(c.dimension, "wilds.meadow_colossus.smash", contact);
+    try { c.dimension.spawnParticle("wilds:colossus_dust", contact); } catch { /* */ }
     let survival = true; try { survival = a.typeId !== "minecraft:player" || !["creative", "spectator"].includes(String(a.getGameMode()).toLowerCase()); } catch { /* */ }
     if (a.isValid && survival && a.dimension.id === c.dimension.id && dist(a.location, c.location) <= (kick ? 4.5 : 7) && sees(c, a)) {
       let landed = false; try { landed = a.applyDamage(4, { cause: "entityAttack", damagingEntity: c }) !== false; } catch { /* */ }

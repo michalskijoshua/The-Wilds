@@ -13,7 +13,7 @@
 //   minimum gap between ANY two of its attacks (`gap`, ticks). Cooldowns live outside the fight, so a quick
 //   disengage/re-engage never resets them. `hold(e, ms)` keeps a creature out of fights for a while (a fleeing Broodling).
 import { world, system, EntityDamageCause } from "@minecraft/server";
-import { guard, dist, peaceful } from "./util.js";
+import { guard, dist, peaceful, sfx } from "./util.js";
 import { WILD } from "../wildlife_data.js";
 
 export const fightStats = { engaged: 0, warned: 0, attacks: 0, hits: 0, misses: 0, gaveUp: 0 };
@@ -31,7 +31,8 @@ const cdOf = (e) => { let c = cds.get(e.id); if (!c) { c = {}; cds.set(e.id, c);
 /** cfg: { sp (wildlife_data key), hostile?, acquire (blocks), leash = 16, forgetMs = 12000, warn: { clip, ticks },
  *  push = 0.12 (per 2 ticks), fly?: (e, t, s) => bool, attacks: [{ name, clip, reach, hit (ticks), recover (ticks),
  *  cd (ticks), dmg, knock?: [h, v], area?: radius, when?: (e, t, s) => bool, air? }], maxAttacks?, valid?: (e, p) => bool,
- *  onStart?(e, t, s), onEnd?, gap? (ticks between any two attacks; default 20) } */
+ *  onStart?(e, t, s), onEnd?, gap? (ticks between any two attacks; default 20) }
+ *  Sounds (Codex 0.0.34 delivery): warn.sfx at the warning, attack.startSfx when it starts, attack.sfx at its impact. */
 export function registerFighter(type, cfg) { FIGHTERS.set(type, { leash: 16, forgetMs: 12000, push: 0.12, ...cfg }); }
 
 const spOf = (e) => FIGHTERS.get(e.typeId)?.sp;
@@ -124,14 +125,14 @@ system.runInterval(guard("fight.tick", () => {
     face(e, t);
     if (!s.warned && cfg.warn) {
       s.warned = true; s.busy = tick + cfg.warn.ticks; fightStats.warned++;
-      play(e, cfg.sp, cfg.warn.clip); cfg.onWarn?.(e, t); continue;
+      play(e, cfg.sp, cfg.warn.clip); if (cfg.warn.sfx) sfx(e.dimension, cfg.warn.sfx, e.location); cfg.onWarn?.(e, t); continue;
     }
     const d = dist(e.location, t.location);
     const cd = cdOf(e);
     const a = cfg.attacks.find((x) => d <= x.reach && tick >= (cd[x.name] ?? 0) && tick >= (cd.any ?? 0) && (x.when?.(e, t, s) ?? true));
     if (a) {
       s.busy = tick + Math.max(20, a.recover ?? a.hit + 10); cd[a.name] = tick + a.cd; cd.any = tick + Math.max(20, cfg.gap ?? 20); s.n++;
-      fightStats.attacks++; play(e, cfg.sp, a.clip); a.start?.(e, t, s);
+      fightStats.attacks++; play(e, cfg.sp, a.clip); if (a.startSfx) sfx(e.dimension, a.startSfx, e.location); a.start?.(e, t, s);
       const tok = s.tok;
       system.runTimeout(guard("fight.hit", () => impact(e, t, a, cfg, s, tok)), a.hit);
       continue;
@@ -150,6 +151,7 @@ function eligible(e, t, cfg) {
  *  allowed, in reach and in sight at this moment. Knockback only follows a hit that really landed. */
 function impact(e, t, a, cfg, s, tok) {
   if (!e?.isValid || state.get(e.id)?.tok !== tok) { fightStats.voided = (fightStats.voided ?? 0) + 1; return; }
+  if (a.sfx) sfx(e.dimension, a.sfx, e.location);
   const targets = a.area ? e.dimension.getEntities({ location: e.location, maxDistance: a.area }).filter((x) => (cfg.areaValid ? cfg.areaValid(e, x) : x.id === t?.id)) : [t];
   let hit = 0;
   for (const x of targets) {

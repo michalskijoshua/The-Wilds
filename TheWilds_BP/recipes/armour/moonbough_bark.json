@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "wilds:moonbough_bark"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:stripped_birch_log",
+        "count": 2
+      },
+      {
+        "item": "minecraft:amethyst_shard",
+        "count": 1
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:stripped_birch_log"
+      }
+    ],
+    "result": {
+      "item": "wilds:moonbough_bark",
+      "count": 4
+    }
+  }
+}

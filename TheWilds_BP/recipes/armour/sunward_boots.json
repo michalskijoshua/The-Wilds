@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:sunward_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M M",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "wilds:sunward_weave"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:sunward_weave"
+      }
+    ],
+    "result": {
+      "item": "wilds:sunward_boots",
+      "count": 1
+    }
+  }
+}

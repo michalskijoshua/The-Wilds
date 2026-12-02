@@ -1,0 +1,31 @@
+The Wilds v0.0.34 | Codex asset delivery
+
+Source brief
+https://docs.google.com/document/d/10IhnhpKmnq6SviU7VG_xxnQyZnUQ1mB3Vh-ac0CdFng/edit
+
+Drive location
+The Wilds - Models/Deliveries/v0.0.34
+https://drive.google.com/drive/folders/1GEClqva3-EaOsoAKI8kEKyDp0YQqWwlQ
+
+Baseline
+michalskijoshua/The-Wilds, v0.0.34, commit b780a917f31e35898726b9c893b72fdee9649ba7.
+
+Inventory Sprites
+78 work files: 64 wearable icons, 13 materials, and the Oni Heart.
+All sprites are 32 × 32 RGBA and were checked at 16 × 16.
+Wearable art was made from the v0.0.34 geometry and atlases. Each Carapax chest shows its folded wings, and each of the three Tier IV chest icons shows its cape. Material accents were sampled from the matching textures and the Oni Heart uses the colours in the brief. The existing Frost Lynx fur sprites are already present in the game.
+
+Copy the sprite files to the repository paths in mapping.json. The ZIP already uses those paths under assets/armour/ and assets/items/. The v0.0.34 armour and wildlife builders read these source sprites. Atlas keys stay wilds_<item_id>. The contact sheet shows enlarged 32 px art next to each 16 px check.
+
+Sounds
+106 original mono Ogg Vorbis files, two takes for each of 53 event IDs. The seven cues in the shared Vinecrawler/Broodling row have a separate sound set for each creature. Sounds/sound-cues.json on Drive and Delivery Notes/sound-cues.json in the ZIP give the suggested event names, sound file names, trigger cues, volume, pitch and audible range. All Cliffjaw entries have the requested 32-block range. Trigger the Gloom Moth gust at 0.80 s and Timberhorn's bark peel at 1.90 s into strip_bark. Claude owns sound_definitions.json and the gameplay calls.
+
+Particles
+Each definition has a matching four-frame 32 × 8 texture. The ZIP puts them under TheWilds_RP/particles and TheWilds_RP/textures/particle/wilds/. These are resource files for Claude to call at the existing animation or action impact.
+
+• wilds:oni_petals — Call once at the Oni for the ring. The default spawns 40 petals and reaches radius 6 at 1.50 s. For a volley use the same ID once per target with a MolangVariableMap. Set variable.wilds_volley to 1, variable.wilds_targets to the count of dispatched targets, and variable.wilds_dx, variable.wilds_dy, and variable.wilds_dz to the normalized vector toward that target. Optional variable.wilds_speed defaults to 6 blocks per second. The per-target count is capped so the overall volley stays within 40.
+• wilds:gloom_gust — Call once at the start of the existing gust cone. Pass variable.wilds_dx and variable.wilds_dz as a normalized horizontal heading. The default heading is +Z. The burst has up to 20 violet dust motes, up to 5 blocks of reach and a lifetime of at most 0.80 s.
+• wilds:colossus_dust — Call once at the smash or kick contact point. The burst uses up to 24 grass and dirt fragments for at most 1.00 s.
+
+Verification
+The 78 icon files match v0.0.34 atlas keys and source-builder paths. All 106 sound files were decoded and checked for 44.1 kHz mono Vorbis, duration, distinct variations and headroom. Particle JSON, modes, counts, lifetimes and texture references were checked statically. Minecraft still needs a runtime integration pass for sound calls, particle triggers, placement, and visual and audio playtesting.

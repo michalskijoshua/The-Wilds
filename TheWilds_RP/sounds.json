@@ -28,6 +28,117 @@
           "hurt": "wilds.frost_lynx.hurt",
           "death": "wilds.frost_lynx.death"
         }
+      },
+      "wilds:carapex": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "ambient": "wilds.carapex.ambient",
+          "hurt": "wilds.carapex.hurt",
+          "death": "wilds.carapex.death"
+        }
+      },
+      "wilds:gloom_moth": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "ambient": "wilds.gloom_moth.ambient",
+          "hurt": "wilds.gloom_moth.hurt",
+          "death": "wilds.gloom_moth.death"
+        }
+      },
+      "wilds:shelltortoise": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "ambient": "wilds.shelltortoise.ambient",
+          "hurt": "wilds.shelltortoise.hurt",
+          "death": "wilds.shelltortoise.death"
+        }
+      },
+      "wilds:tumbletusk": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "ambient": "wilds.tumbletusk.ambient",
+          "hurt": "wilds.tumbletusk.hurt",
+          "death": "wilds.tumbletusk.death"
+        }
+      },
+      "wilds:cliffjaw": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "hurt": "wilds.cliffjaw.hurt",
+          "death": "wilds.cliffjaw.death"
+        }
+      },
+      "wilds:sprucewarden": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "hurt": "wilds.sprucewarden.hurt",
+          "death": "wilds.sprucewarden.death"
+        }
+      },
+      "wilds:timberhorn": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "hurt": "wilds.timberhorn.hurt",
+          "death": "wilds.timberhorn.death"
+        }
+      },
+      "wilds:vinecrawler": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "step": {
+            "sound": "wilds.vinecrawler.skitter",
+            "volume": 0.5
+          },
+          "hurt": "wilds.vinecrawler.hurt",
+          "death": "wilds.vinecrawler.death"
+        }
+      },
+      "wilds:vinecrawler_broodling": {
+        "volume": 1.0,
+        "pitch": [
+          0.96,
+          1.04
+        ],
+        "events": {
+          "step": {
+            "sound": "wilds.broodling.skitter",
+            "volume": 0.5
+          },
+          "hurt": "wilds.broodling.hurt",
+          "death": "wilds.broodling.death"
+        }
       }
     }
   }

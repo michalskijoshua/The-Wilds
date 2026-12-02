@@ -1,6 +1,6 @@
 # The Wilds: rules of the house
 
-A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.35**.
+A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.36**.
 Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works alone; Guilds+ is detected at runtime.
 
 ## Who's who
@@ -27,12 +27,14 @@ Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works al
 ## Build and test
 ```bash
 python3 tools/kindlesprite_build.py      # (and lynx_build, armour_build, landmark_build, egg_build, wildlife_build ...)
-python3 tools/set_version.py 0.0.35      # bump for every build handed to the Director
+python3 tools/set_version.py 0.0.36      # bump for every build handed to the Director
 bash tools/package.sh                    # dist/TheWilds_v<ver>.mcaddon
 bash tools/tests/run.sh                  # unit tests
 python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE=1 python3 tools/combine.py
 ```
 - Every build tool is idempotent: running it twice must change nothing (they share `tools/wilds_common.py`).
+- `tools/weapon_build.py` (creature weapons from `assets/weapons/*.bbmodel`), `tools/sound_build.py` (Codex's cue list
+  `docs/codex/sound-cues.json` -> sound_definitions + entity sounds); weapon specialties live in `scripts/weapons.js`.
 - Generated files: edit the tool, not its output (`kindlesprite`, `frost_lynx`, landmarks, armour, eggs, Tuskbeast looks,
   every Phase II creature: `tools/wildlife_build.py` writes their entities, spawn rules, looks and `scripts/wildlife_data.js`).
 - Codex's models face +Z; the tools turn them to Bedrock's -Z (`tools/armour_models.flipped`). Whole-body armour models are

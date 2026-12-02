@@ -17,7 +17,7 @@
 //   note from an older trial is ignored. The trial remembers when it was last watched (seen); one that comes back after
 //   being unloaded longer than the reset time is reset before anything else happens.
 // State lives on the Oni itself (dynamic properties), so it survives saving, unloading and restarts.
-import { world, system, ItemStack } from "@minecraft/server";
+import { world, system, ItemStack, MolangVariableMap } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { guard, dist, dbg, sfx } from "../core/util.js";
 import { registerFighter, engage, disengage, fighting, play } from "../core/fight.js";
@@ -78,7 +78,7 @@ function start(e, p) {
   anchorOf(e);
   save(e, { s: "trial", c: p.id, cn: p.name, p: [p.id], hit: [], t: Date.now(), seen: Date.now(), away: 0 });
   try { e.triggerEvent("wilds:trial"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
-  play(e, "oni_cairn", "tree_warning"); sfx(e.dimension, "mob.ravager.roar", e.location);
+  play(e, "oni_cairn", "tree_warning"); sfx(e.dimension, "wilds.oni_cairn.challenge", e.location);
   oniStats.started++;
   p.sendMessage("§cThe Oni Cairn draws its kanabo. The trial begins!");
   dbg(`oni trial started by ${p.name}`);
@@ -99,7 +99,7 @@ function defeat(e, tok) {
   st.heartTo = to; save(e, st);                                           // record first: one heart, ever
   disengage(e);
   try { e.triggerEvent("wilds:dormant"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
-  play(e, "oni_cairn", "sheathe");
+  play(e, "oni_cairn", "sheathe"); sfx(e.dimension, "wilds.oni_cairn.defeat", e.location);
   const heart = new ItemStack("wilds:oni_heart", 1);
   const where = giveKept(winner ?? { isValid: false }, heart, to);
   oniStats.defeated++; oniStats.hearts++;
@@ -123,8 +123,19 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
 });
 
 // ---- the fight
-// petals: vanilla particles until Codex's petal effect arrives (Codex handoff, OPTIONAL)
-const petals = (e, r, n = 16) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; try { e.dimension.spawnParticle("minecraft:crop_growth_emitter", { x: e.location.x + Math.cos(a) * r, y: e.location.y + 1.5, z: e.location.z + Math.sin(a) * r }); } catch { /* */ } } };
+// petals: Codex's wilds:oni_petals (0.0.34 delivery). The ring: once at the Oni (40 petals out to 6 blocks in 1.5 s).
+// The volley: once per target, aimed at it (variable.wilds_volley, wilds_targets, wilds_dx/dy/dz).
+const petalRing = (e) => { try { e.dimension.spawnParticle("wilds:oni_petals", { x: e.location.x, y: e.location.y + 1.5, z: e.location.z }); } catch { /* */ } };
+function petalVolley(e, targets) {
+  for (const p of targets) {
+    try {
+      const d = { x: p.location.x - e.location.x, y: p.location.y + 1 - (e.location.y + 2), z: p.location.z - e.location.z }, n = Math.hypot(d.x, d.y, d.z) || 1, m = new MolangVariableMap();
+      m.setFloat("variable.wilds_volley", 1); m.setFloat("variable.wilds_targets", targets.length);
+      m.setFloat("variable.wilds_dx", d.x / n); m.setFloat("variable.wilds_dy", d.y / n); m.setFloat("variable.wilds_dz", d.z / n);
+      e.dimension.spawnParticle("wilds:oni_petals", { x: e.location.x, y: e.location.y + 2, z: e.location.z }, m);
+    } catch { /* */ }
+  }
+}
 const phase = (e) => { const f = frac(e); return f > 0.6 ? 1 : f > 0.25 ? 2 : 3; };
 registerFighter(ONI, {
   sp: "oni_cairn", retaliate: false, leash: ARENA + 8, forgetMs: 20000, push: 0.14,
@@ -132,11 +143,11 @@ registerFighter(ONI, {
   areaValid: (e, x) => isPart(e, x) && inArena(e, x),
   attacks: [
     { name: "ring", clip: "petal_ring", reach: 6, area: 6, hit: 30, recover: 50, cd: 140, dmg: 8, knock: [1.4, 0.45], when: (e) => phase(e) === 3,
-      start: (e) => petals(e, 2, 12), after: (e) => { petals(e, 3, 20); petals(e, 6, 28); } },
-    { name: "slam", clip: "kanabo_slam", reach: 3, area: 3, hit: 30, recover: 48, cd: 100, dmg: 10, knock: [0.8, 0.3] },
-    { name: "sweep", clip: "kanabo_sweep", reach: 4, area: 4, hit: 20, recover: 34, cd: 60, dmg: 6, knock: [0.9, 0.25] },
+      startSfx: "wilds.oni_cairn.petals", start: (e) => petalRing(e) },
+    { name: "slam", clip: "kanabo_slam", reach: 3, area: 3, hit: 30, recover: 48, cd: 100, dmg: 10, knock: [0.8, 0.3], sfx: "wilds.oni_cairn.slam" },
+    { name: "sweep", clip: "kanabo_sweep", reach: 4, area: 4, hit: 20, recover: 34, cd: 60, dmg: 6, knock: [0.9, 0.25], startSfx: "wilds.oni_cairn.sweep" },
     { name: "volley", clip: "petal_volley", reach: 14, area: 14, hit: 20, recover: 52, cd: 100, dmg: 4, when: (e, t) => phase(e) >= 2 && dist(e.location, t.location) > 4,
-      after: (e) => { for (const p of world.getAllPlayers()) if (isPart(e, p) && inArena(e, p)) { try { e.dimension.spawnParticle("minecraft:critical_hit_emitter", { x: p.location.x, y: p.location.y + 1, z: p.location.z }); } catch { /* */ } } } },
+      startSfx: "wilds.oni_cairn.petals", start: (e) => petalVolley(e, world.getAllPlayers().filter((p) => isPart(e, p) && inArena(e, p))) },
   ],
   move: (e, t) => {
     const a = anchorOf(e), toward = dist(t.location, a) <= ARENA ? t.location : a;

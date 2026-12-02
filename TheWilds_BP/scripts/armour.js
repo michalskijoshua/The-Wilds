@@ -26,6 +26,13 @@
 //                        last 50% longer: only effects that start at the moment eating ends (1.6 s after it starts), of
 //                        the kinds that food gives (golden apples, suspicious stew; any good effect for other add-ons'
 //                        meals, unless you already had that effect, e.g. from a beacon). Potions never.
+//   0.0.35 sets (docs/PROPOSALS_v0.0.35.md, Director "up to you" 2 Dec 2026):
+//   Ossuary (II):        the Wither effect can't take hold (the Wither's hits and skulls still hurt).
+//   Sunward (II):        in daylight with open sky above, 1 health every 8 s (not while burning).
+//   Moonbough (I):       Night Vision at night or under cover (no sky above), refreshed above the flicker point; removed
+//                        within a second when the set comes off (only its own short effect, never a potion's).
+//   Frostglass (II):     anything that hits you with a direct melee blow gets Slowness I for 3 s (once per attacker / 4 s).
+//   Stormbell (III):     lightning can't hurt you or set you alight; in rain or thunder (Overworld) Speed I.
 // The zombies and skeletons (Gloom Moth's -25%, Sunforged's +3), an explicit list so nothing else slips in (the vanilla
 // "skeleton" family also holds the Wither): zombie, husk, drowned, zombie villager, skeleton, stray, bogged, parched and
 // wither skeleton. Their arrows and tridents count as theirs.
@@ -63,7 +70,7 @@ const shieldUp = (p) => {
   try { const eq = p.getComponent("minecraft:equippable"); return [EquipmentSlot.Mainhand, EquipmentSlot.Offhand].some((s) => eq.getEquipment(s)?.typeId === "minecraft:shield"); } catch { return false; }
 };
 const FIRE = new Set(["fire", "fireTick", "campfire", "soulCampfire"]);   // TW33-22: campfires count as fire; magma still hurts
-const lastThorns = new Map(), knocked = new Set();
+const lastThorns = new Map(), knocked = new Set(), lastRime = new Map();
 
 const pre = new Map();          // Carapax: player id -> { v (velocity before the hit), tick }
 world.beforeEvents.entityHurt.subscribe((ev) => {
@@ -92,6 +99,14 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
         system.run(() => { try { if (a.isValid && victim.isValid) { a.applyDamage(1, { cause: "thorns", damagingEntity: victim }); armourStats.thorns++; } } catch { /* */ } });
       }
       return;
+    case "stormbell": if (cause === "lightning") { ev.cancel = true; armourStats.lightning = (armourStats.lightning ?? 0) + 1; system.run(() => { try { if (victim.isValid) victim.extinguishFire(false); } catch { /* */ } }); } return;
+    case "frostglass":
+      if (a && a.id !== victim.id && melee(src)) {
+        const now = Date.now(), k = `${victim.id}|${a.id}`; if (now - (lastRime.get(k) ?? 0) < 4000) return;
+        lastRime.set(k, now);
+        system.run(() => { try { if (a.isValid) { a.addEffect("slowness", 60, { amplifier: 0 }); armourStats.rime = (armourStats.rime ?? 0) + 1; } } catch { /* */ } });
+      }
+      return;
     case "grave_sentinel":
       if (FINAL.has(cause)) return;
       ev.damage = ev.damage * (1 - 0.6 * curve(healthFrac(victim))); armourStats.lastStand++;
@@ -113,17 +128,35 @@ system.runInterval(guard("armour.carapax", () => {
   const t = system.currentTick; for (const [id, x] of pre) if (t - x.tick > 2) pre.delete(id);
 }), 1);
 
+/** May the armour refresh its own short effect? Never over a stronger or longer one (a potion, a beacon). */
+const mine = (p, type, ticks) => { try { const c = p.getEffect(type); return !c || (c.amplifier === 0 && c.duration <= ticks); } catch { return true; } };
+const night = () => { try { const t = world.getTimeOfDay(); return t > 12800 && t < 23200; } catch { return false; } };
+const covered = (p) => { try { const top = p.dimension.getTopmostBlock({ x: p.location.x, z: p.location.z }); return !!top && top.location.y > p.location.y + 1.5; } catch { return false; } };
+const moonlit = new Set();     // players whose Night Vision is Moonbough's own
+function dropMoon(p) { moonlit.delete(p.id); try { const c = p.getEffect("night_vision"); if (c && c.amplifier === 0 && c.duration <= 300) p.removeEffect("night_vision"); } catch { /* */ } }
+world.afterEvents.playerLeave.subscribe((e) => moonlit.delete(e.playerId));
 // lava contact sets the burning state each tick; clear it so nothing lingers after stepping out (Basalt)
 // Frost Lynx: Speed I while sprinting, Jump Boost I while worn (short refreshes, no particles)
 system.runInterval(guard("armour.tick", () => {
   for (const p of world.getAllPlayers()) {
     const fam = fullSet(p);
     if (fam === "basalt") { let burning = false; try { burning = !!p.getComponent("minecraft:onfire"); } catch { /* */ } if (burning) { try { p.extinguishFire(false); armourStats.extinguished++; } catch { /* */ } } }
+    if (fam === "stormbell") {
+      let w = "Clear"; try { w = String(world.getDimension("overworld").getWeather()); } catch { /* */ }
+      if (p.dimension.id === "minecraft:overworld" && w !== "Clear" && mine(p, "speed", 12)) { try { p.addEffect("speed", 12, { amplifier: 0, showParticles: false }); } catch { /* */ } }
+    }
+    if (fam === "moonbough") {
+      if (night() || covered(p)) { const c = p.getEffect?.("night_vision"); if (!c || (c.amplifier === 0 && c.duration < 240)) { try { p.addEffect("night_vision", 300, { amplifier: 0, showParticles: false }); moonlit.add(p.id); } catch { /* */ } } }
+      else dropMoon(p);
+    } else if (moonlit.has(p.id)) dropMoon(p);
+    if (fam === "sunward" && system.currentTick % 160 < 5 && !night() && !covered(p)) {
+      try { const h = p.getComponent("minecraft:health"); let burning = false; try { burning = !!p.getComponent("minecraft:onfire"); } catch { /* */ }
+        if (!burning && h.currentValue > 0 && h.currentValue < h.effectiveMax) { h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 1)); armourStats.sunMend = (armourStats.sunMend ?? 0) + 1; } } catch { /* */ }
+    }
     if (fam === "frost_lynx") {                                  // TW34-20: never replaces a stronger or longer effect
-      const mine = (type, ticks) => { try { const c = p.getEffect(type); return !c || (c.amplifier === 0 && c.duration <= ticks); } catch { return true; } };
       try {
-        if (mine("jump_boost", 30)) p.addEffect("jump_boost", 30, { amplifier: 0, showParticles: false });
-        if (p.isSprinting && mine("speed", 12)) { p.addEffect("speed", 12, { amplifier: 0, showParticles: false }); armourStats.lynxBoosts++; }
+        if (mine(p, "jump_boost", 30)) p.addEffect("jump_boost", 30, { amplifier: 0, showParticles: false });
+        if (p.isSprinting && mine(p, "speed", 12)) { p.addEffect("speed", 12, { amplifier: 0, showParticles: false }); armourStats.lynxBoosts++; }
       } catch { /* */ }
     }
   }
@@ -147,6 +180,7 @@ world.afterEvents.itemStopUse.subscribe((e) => { const r = eating.get(e.source?.
 world.beforeEvents.effectAdd.subscribe((ev) => {
   const p = ev.entity; if (!isPlayer(p)) return;
   const type = ev.effectType.replace("minecraft:", "");
+  if (type === "wither") { if (fullSet(p) === "ossuary") { ev.cancel = true; armourStats.witherBlocked = (armourStats.witherBlocked ?? 0) + 1; } return; }
   if (type !== "poison" && !GOOD.has(type)) return;
   if (fullSet(p) !== "thorn_druid") return;
   if (type === "poison") { ev.cancel = true; armourStats.poisonBlocked++; return; }
@@ -157,4 +191,4 @@ world.beforeEvents.effectAdd.subscribe((ev) => {
   if (!known) { try { const c = p.getEffect(type); if (c && c.duration > 40) return; } catch { /* */ } }   // already had it (a beacon): not this meal's
   r.done.add(type); ev.duration = Math.round(ev.duration * 1.5); armourStats.foodLonger++;
 });
-system.runInterval(() => { const t = system.currentTick; for (const [k, v] of eating) if (t - v.from > 60) eating.delete(k); const old = Date.now() - 10000; for (const [k, v] of lastThorns) if (v < old) lastThorns.delete(k); }, 200);
+system.runInterval(() => { const t = system.currentTick; for (const [k, v] of eating) if (t - v.from > 60) eating.delete(k); const old = Date.now() - 10000; for (const [k, v] of lastThorns) if (v < old) lastThorns.delete(k); for (const [k, v] of lastRime) if (v < old) lastRime.delete(k); }, 200);

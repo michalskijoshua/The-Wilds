@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:ridgeback_maul"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BHB",
+      " / ",
+      " / "
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:iron_block"
+      },
+      "H": {
+        "item": "wilds:tuskbeast_hide"
+      },
+      "/": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_block"
+      }
+    ],
+    "result": {
+      "item": "wilds:ridgeback_maul",
+      "count": 1
+    }
+  }
+}

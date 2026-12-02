@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "wilds:mooneye_recurve",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/models/weapons/mooneye_recurve",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.wilds.weapon.mooneye_recurve"
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ],
+      "animations": {
+        "first": "animation.wilds_weapon.first_person",
+        "draw": "animation.wilds_weapon.mooneye_recurve.draw"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "c.is_first_person"
+          },
+          {
+            "draw": "q.main_hand_item_use_duration > 0.0"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -15,7 +15,8 @@
 // Natural spawning caps (handoff numbers): native spawn rules plus a local check: a newly spawned wild creature over its
 //   species cap within its radius is removed again at once (spawn eggs near a Creative player are left alone).
 import { world, system, BlockVolume, BlockPermutation } from "@minecraft/server";
-import { guard, dist, dbg, entitiesOf, slotOf } from "./core/util.js";
+import { guard, dist, dbg, entitiesOf, slotOf, sfx } from "./core/util.js";
+import { MolangVariableMap } from "@minecraft/server";
 import { registerFighter, engage, disengage, fighting, play, push, face, hold } from "./core/fight.js";
 import { glideToward } from "./core/move.js";
 
@@ -41,18 +42,18 @@ world.afterEvents.entitySpawn.subscribe(guard("wild.cap", (e) => {
 
 // ---------------------------------------------------------------- Carapex
 const CX = "wilds:carapex";
-const takeoff = (e) => { if (mode(e) !== 1) ev(e, "wilds:air"); };
+const takeoff = (e) => { if (mode(e) !== 1) { ev(e, "wilds:air"); sfx(e.dimension, "wilds.carapex.wings", e.location); } };
 const land = (e) => { if (mode(e) === 1) ev(e, "wilds:ground"); };
 registerFighter(CX, {
-  sp: "carapex", warn: { clip: "warning", ticks: 20 }, leash: 16, forgetMs: 12000, push: 0.11, gap: 60,   // 3 s between attacks
+  sp: "carapex", warn: { clip: "warning", ticks: 20, sfx: "wilds.carapex.warn" }, leash: 16, forgetMs: 12000, push: 0.11, gap: 60,   // 3 s between attacks
   fly: (e, t, s) => s.air,
   // TW34-18: the air-or-ground choice is made when the fight starts (before any attack is picked); TW34-25: a visit stops
   onStart: (e, t, s) => { visits.delete(e.id); s.air = t.location.y > e.location.y + 1.5 || Math.random() < 0.34; },
   onEnd: (e) => land(e),
   attacks: [
-    { name: "air", clip: "attack_air", reach: 2.6, hit: 12, recover: 26, cd: 60, dmg: 6, knock: [0.5, 0.25],
+    { name: "air", clip: "attack_air", reach: 2.6, hit: 12, recover: 26, cd: 60, dmg: 6, knock: [0.5, 0.25], sfx: "wilds.carapex.bite",
       when: (e, t, s) => !!s.air, start: (e) => takeoff(e) },
-    { name: "bite", clip: "attack", reach: 2.2, hit: 9, recover: 20, cd: 60, dmg: 4, knock: [0.4, 0.2], when: (e, t, s) => !s.air },
+    { name: "bite", clip: "attack", reach: 2.2, hit: 9, recover: 20, cd: 60, dmg: 4, knock: [0.4, 0.2], sfx: "wilds.carapex.bite", when: (e, t, s) => !s.air },
   ],
   onWarn: (e, t, s) => {},
   move: (e, t, s) => {
@@ -136,7 +137,7 @@ system.runInterval(guard("carapex.plant", () => {
 const GM = "wilds:gloom_moth";
 const LIGHTS = ["minecraft:lantern", "minecraft:soul_lantern", "minecraft:copper_lantern", "minecraft:exposed_copper_lantern", "minecraft:weathered_copper_lantern",
   "minecraft:oxidized_copper_lantern", "minecraft:waxed_copper_lantern", "minecraft:waxed_exposed_copper_lantern", "minecraft:waxed_weathered_copper_lantern",
-  "minecraft:waxed_oxidized_copper_lantern", "wilds:kindle_lantern"];
+  "minecraft:waxed_oxidized_copper_lantern", "wilds:kindle_lantern", "minecraft:light_block_12"];   // the last: a Gloomlantern Staff's light
 registerFighter(GM, {
   sp: "gloom_moth", leash: 12, forgetMs: 6000, maxAttacks: 1, push: 0.08,
   onHurt: (e, a) => {                                       // startled: back away first
@@ -144,10 +145,18 @@ registerFighter(GM, {
     const away = { x: 2 * e.location.x - a.location.x, y: e.location.y + 1, z: 2 * e.location.z - a.location.z };
     push(e, away, 0.5, true);
   },
-  attacks: [{ name: "gust", clip: "gust", reach: 5, hit: 16, recover: 40, cd: 100, dmg: 2, knock: [1.0, 0.3],
-              start: () => { wildStats.gusts++; }, after: (e) => disengage(e) }],
+  attacks: [{ name: "gust", clip: "gust", reach: 5, hit: 16, recover: 40, cd: 100, dmg: 2, knock: [1.0, 0.3], sfx: "wilds.gloom_moth.gust",
+              start: () => { wildStats.gusts++; }, after: (e, t) => { gustFx(e, t); disengage(e); } }],
   move: (e, t, s) => {},                                    // it doesn't chase: if you are beyond 5 blocks nothing happens
 });
+// Codex's gust particle: once at the start of the cone, heading toward the attacker (horizontal)
+function gustFx(e, t) {
+  try {
+    const dx = (t?.location.x ?? e.location.x) - e.location.x, dz = (t?.location.z ?? e.location.z + 1) - e.location.z, n = Math.hypot(dx, dz) || 1, m = new MolangVariableMap();
+    m.setFloat("variable.wilds_dx", dx / n); m.setFloat("variable.wilds_dz", dz / n);
+    e.dimension.spawnParticle("wilds:gloom_gust", { x: e.location.x, y: e.location.y + 0.6, z: e.location.z }, m);
+  } catch { /* */ }
+}
 const moths = new Map();         // moth id -> { light, until, phase }
 const litAt = new Map();         // "dim|x,y,z" -> time it was last visited (left alone for 60 s)
 let gmBeat = 0;
@@ -204,7 +213,7 @@ export { engage as wildEngage };
 const ST = "wilds:shelltortoise", calmAt = new Map();
 world.afterEvents.entityHurt.subscribe(guard("shell.hurt", (e) => {
   const t = e.hurtEntity; if (t?.typeId !== ST) return;
-  calmAt.set(t.id, Date.now() + 4000); if (mode(t) !== 1) ev(t, "wilds:mode_1");
+  calmAt.set(t.id, Date.now() + 4000); if (mode(t) !== 1) { ev(t, "wilds:mode_1"); sfx(t.dimension, "wilds.shelltortoise.tuck", t.location); }
 }), { entityTypes: [ST] });
 // Tumbletusk (12 looks): a herd grazer (0.20): forages, lies down to rest now and then, flees when hurt (native panic).
 const TT = "wilds:tumbletusk", restUntil = new Map();
@@ -241,14 +250,14 @@ world.afterEvents.entityRemove.subscribe((e) => { calmAt.delete(e.removedEntityI
 const CJ = "wilds:cliffjaw";
 const openSky = (p) => { try { const top = p.dimension.getTopmostBlock({ x: p.location.x, z: p.location.z }); return !top || top.location.y <= p.location.y + 1; } catch { return false; } };
 registerFighter(CJ, {
-  sp: "cliffjaw", hostile: true, acquire: 16, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20 }, gap: 80,   // 4 s apart
+  sp: "cliffjaw", hostile: true, acquire: 16, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20, sfx: "wilds.cliffjaw.screech" }, gap: 80,   // 4 s apart
   allow: (e, t) => t.typeId !== "minecraft:player" || openSky(t),
   valid: (e, p) => openSky(p),
   onStart: (e, t, s) => { s.air = t.location.y > e.location.y + 1 || Math.random() < 0.5; },   // TW34-18
   onEnd: (e) => land(e),
   attacks: [
-    { name: "air", clip: "attack_air", reach: 3, hit: 14, recover: 28, cd: 80, dmg: 7, knock: [0.6, 0.3], when: (e, t, s) => !!s.air },
-    { name: "bite", clip: "attack", reach: 2.8, hit: 11, recover: 24, cd: 80, dmg: 5, knock: [0.5, 0.2], when: (e, t, s) => !s.air },
+    { name: "air", clip: "attack_air", reach: 3, hit: 14, recover: 28, cd: 80, dmg: 7, knock: [0.6, 0.3], startSfx: "wilds.cliffjaw.dive", sfx: "wilds.cliffjaw.bite", when: (e, t, s) => !!s.air },
+    { name: "bite", clip: "attack", reach: 2.8, hit: 11, recover: 24, cd: 80, dmg: 5, knock: [0.5, 0.2], sfx: "wilds.cliffjaw.bite", when: (e, t, s) => !s.air },
   ],
   move: (e, t, s) => {
     if (s.air === undefined) s.air = t.location.y > e.location.y + 1 || Math.random() < 0.5;
@@ -270,10 +279,10 @@ system.runInterval(guard("cliffjaw.idle", () => {
 //   16 blocks or after 10 s. Never hunts players or pets. No drops.
 const SW = "wilds:sprucewarden";
 registerFighter(SW, {
-  sp: "sprucewarden", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20 }, push: 0.13, gap: 60,   // TW34-04: 3 s between any two
+  sp: "sprucewarden", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20, sfx: "wilds.sprucewarden.bellow" }, push: 0.13, gap: 60,   // TW34-04: 3 s between any two
   attacks: [
-    { name: "swipe", clip: "swipe", reach: 3.2, hit: 14, recover: 30, cd: 60, dmg: 6, knock: [0.7, 0.3], when: () => Math.random() < 0.6 },
-    { name: "bite", clip: "bite", reach: 3, hit: 16, recover: 30, cd: 60, dmg: 5, knock: [0.4, 0.2] },
+    { name: "swipe", clip: "swipe", reach: 3.2, hit: 14, recover: 30, cd: 60, dmg: 6, knock: [0.7, 0.3], startSfx: "wilds.sprucewarden.swipe", when: () => Math.random() < 0.6 },
+    { name: "bite", clip: "bite", reach: 3, hit: 16, recover: 30, cd: 60, dmg: 5, knock: [0.4, 0.2], sfx: "wilds.sprucewarden.bite" },
   ],
 });
 system.runInterval(guard("sprucewarden.idle", () => { for (const e of all(SW)) if (!fighting(e) && Math.random() < 0.3) play(e, "sprucewarden", "sniff"); }), 300);
@@ -285,9 +294,9 @@ system.runInterval(guard("sprucewarden.idle", () => { for (const e of all(SW)) i
 const TH = "wilds:timberhorn";
 const LOGS = { "minecraft:oak_log": "minecraft:stripped_oak_log", "minecraft:spruce_log": "minecraft:stripped_spruce_log" };
 registerFighter(TH, {
-  sp: "timberhorn", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20 }, push: 0.16, gap: 100,
+  sp: "timberhorn", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20, sfx: "wilds.timberhorn.stomp" }, push: 0.16, gap: 100,
   onStart: (e) => { bark.delete(e.id); },
-  attacks: [{ name: "charge", clip: "charge", reach: 2.8, hit: 4, recover: 28, cd: 100, dmg: 6, knock: [1.2, 0.35], start: (e) => play(e, "timberhorn", "brake") }],
+  attacks: [{ name: "charge", clip: "charge", reach: 2.8, hit: 4, recover: 28, cd: 100, dmg: 6, knock: [1.2, 0.35], startSfx: "wilds.timberhorn.charge", start: (e) => play(e, "timberhorn", "brake") }],
   move: (e, t, s) => { if (!s.wound) { s.wound = true; play(e, "timberhorn", "windup"); s.busy = system.currentTick + 20; return; } push(e, t.location, 0.18); },
 });
 const bark = new Map(), lastStrip = new Map();
@@ -335,6 +344,7 @@ system.runInterval(guard("timberhorn.walk", () => {
       if (!e.isValid || tok !== job.tok || fighting(e) || e.dimension.id !== job.dim || !reachLog(e, job.at)) return;
       let b; try { b = e.dimension.getBlock(job.at); } catch { return; }
       const to = LOGS[b?.typeId]; if (!to) return;                            // changed meanwhile: nothing happens
+      sfx(e.dimension, "wilds.timberhorn.bark", job.at);
       try { const axis = b.permutation.getState("pillar_axis"); b.setPermutation(axis ? BlockPermutation.resolve(to, { pillar_axis: axis }) : BlockPermutation.resolve(to)); wildStats.stripped = (wildStats.stripped ?? 0) + 1; } catch { /* */ }
     }), 38);
   }
@@ -352,16 +362,17 @@ world.afterEvents.entityRemove.subscribe((e) => { bark.delete(e.removedEntityId)
 //   hurt below half health it runs back toward its parent. They never target pets; none in Peaceful; no drops.
 const VC = "wilds:vinecrawler", VB = "wilds:vinecrawler_broodling";
 registerFighter(VC, {
-  sp: "vinecrawler", hostile: true, acquire: 12, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20 }, push: 0.12, gap: 80,   // TW34-04: 4 s between any two
-  onStart: (e) => play(e, "vinecrawler", "awaken"),
+  sp: "vinecrawler", hostile: true, acquire: 12, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20, sfx: "wilds.vinecrawler.threat" }, push: 0.12, gap: 80,   // TW34-04: 4 s between any two
+  onStart: (e) => { play(e, "vinecrawler", "awaken"); sfx(e.dimension, "wilds.vinecrawler.awaken", e.location); },
   attacks: [
-    { name: "slam", clip: "slam", reach: 3, hit: 24, recover: 44, cd: 120, dmg: 8, knock: [0.9, 0.4], when: () => Math.random() < 0.5 },
-    { name: "bite", clip: "bite", reach: 3.5, hit: 16, recover: 30, cd: 80, dmg: 6, knock: [0.5, 0.2] },
+    { name: "slam", clip: "slam", reach: 3, hit: 24, recover: 44, cd: 120, dmg: 8, knock: [0.9, 0.4], sfx: "wilds.vinecrawler.slam", when: () => Math.random() < 0.5 },
+    { name: "bite", clip: "bite", reach: 3.5, hit: 16, recover: 30, cd: 80, dmg: 6, knock: [0.5, 0.2], sfx: "wilds.vinecrawler.bite" },
   ],
 });
 registerFighter(VB, {
-  sp: "vinecrawler_broodling", hostile: true, acquire: 10, leash: 16, forgetMs: 10000, warn: { clip: "freeze", ticks: 12 }, push: 0.12, gap: 60,
-  attacks: [{ name: "pounce", clip: "pounce", reach: 2.2, hit: 12, recover: 30, cd: 60, dmg: 3, knock: [0.3, 0.2] }],
+  sp: "vinecrawler_broodling", hostile: true, acquire: 10, leash: 16, forgetMs: 10000, warn: { clip: "freeze", ticks: 12, sfx: "wilds.broodling.threat" }, push: 0.12, gap: 60,
+  onStart: (e) => sfx(e.dimension, "wilds.broodling.awaken", e.location),
+  attacks: [{ name: "pounce", clip: "pounce", reach: 2.2, hit: 12, recover: 30, cd: 60, dmg: 3, knock: [0.3, 0.2], sfx: "wilds.broodling.bite" }],
   // TW34-05 (0.0.35): hurt below half health it stops fighting (no engaging, no looking for targets, queued bites
   // void) for 8 s, renewed by every further hit, and runs to its parent in the same dimension; it stops when it gets
   // there (3 blocks) or after 8 s. With no parent loaded nearby it runs away from whoever hurt it.

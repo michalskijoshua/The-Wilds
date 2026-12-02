@@ -141,6 +141,33 @@ ICON = {
                  ".......oooo.....", "................", "................", "................"],
 }
 
+# ---- 0.0.35: the five briarforge sets (Codex's whole-body models, Director "up to you" 2 Dec 2026; docs/PROPOSALS_v0.0.35.md)
+SETS["ossuary"] = dict(name="Ossuary", tier=2, family="ossuary", texture="ossuary_armour",
+    bb=dict(file="ossuary/ossuary_armor.bbmodel", assign=BRIAR),
+    material=dict(id="ossuary_plate", name="Ossuary Plate",
+                  recipe=dict(ingredients=[("minecraft:bone_block", 1), ("minecraft:soul_sand", 1), ("minecraft:nether_wart", 1)], count=2)),
+    palette=dict(o=(40, 34, 28), d=(110, 100, 86), m=(190, 180, 160), l=(230, 224, 205), c=(90, 60, 120), r=(245, 240, 225)))
+SETS["sunward"] = dict(name="Sunward", tier=2, family="sunward", texture="sunward_armour",
+    bb=dict(file="sunward/sunward_armor.bbmodel", assign=BRIAR),
+    material=dict(id="sunward_weave", name="Sunward Weave",
+                  recipe=dict(ingredients=[("minecraft:gold_ingot", 1), ("minecraft:honeycomb", 1), ("minecraft:sunflower", 1)], count=2)),
+    palette=dict(o=(60, 40, 10), d=(150, 100, 30), m=(220, 170, 50), l=(250, 220, 110), c=(240, 140, 40), r=(255, 245, 200)))
+SETS["moonbough"] = dict(name="Moonbough", tier=1, family="moonbough", texture="moonbough_armour",
+    bb=dict(file="moonbough/moonbough_armor.bbmodel", assign=BRIAR),
+    material=dict(id="moonbough_bark", name="Moonbough Bark",
+                  recipe=dict(ingredients=[("minecraft:stripped_birch_log", 2), ("minecraft:amethyst_shard", 1)], count=4)),
+    palette=dict(o=(30, 28, 44), d=(70, 66, 100), m=(150, 146, 180), l=(215, 212, 230), c=(170, 110, 220), r=(240, 240, 250)))
+SETS["frostglass"] = dict(name="Frostglass", tier=2, family="frostglass", texture="frostglass_armour",
+    bb=dict(file="frostglass/frostglass_armor.bbmodel", assign=BRIAR),
+    material=dict(id="frostglass_shard", name="Frostglass Shard",
+                  recipe=dict(ingredients=[("minecraft:packed_ice", 2), ("minecraft:iron_ingot", 1)], count=2)),
+    palette=dict(o=(24, 40, 60), d=(60, 100, 140), m=(130, 180, 220), l=(200, 230, 250), c=(150, 220, 255), r=(240, 250, 255)))
+SETS["stormbell"] = dict(name="Stormbell", tier=3, family="stormbell", texture="stormbell_armour",
+    bb=dict(file="stormbell/stormbell_armor.bbmodel", assign=BRIAR),
+    material=dict(id="stormbell_plate", name="Stormbell Plate",
+                  recipe=dict(ingredients=[("minecraft:copper_ingot", 3), ("minecraft:lightning_rod", 1)], count=2)),
+    palette=dict(o=(50, 26, 16), d=(120, 66, 40), m=(190, 110, 70), l=(230, 170, 120), c=(90, 190, 170), r=(250, 230, 200)))
+
 
 def icon(mask, pal, path):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))

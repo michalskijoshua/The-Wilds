@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wilds:carapex_saber_sunband"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "S",
+      "S",
+      "I"
+    ],
+    "key": {
+      "S": {
+        "item": "wilds:carapex_scute_sunband"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "wilds:carapex_scute_sunband"
+      }
+    ],
+    "result": {
+      "item": "wilds:carapex_saber",
+      "count": 1
+    }
+  }
+}
