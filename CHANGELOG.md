@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.40 (4 Dec 2026): last device content-log error (Tuskbeast)
+
+- The 0.0.39 device log was clean except the Tuskbeast's `armor_offset.default_neck` clash (savanna and badlands vs
+  tundra). The game builds that marker from the bone named "body" (the player's cape hangs from it), and the three
+  Tuskbeast kinds' bodies sit 61/65/63 px high. The bone is renamed "torso" in all six models and their animations
+  (rename only; `tools/tusk_looks.py`). `tools/check_pack.py` now also checks that one creature's looks agree on "body".
+
 ## 0.0.39 (4 Dec 2026): device content-log fixes
 
 From the Director's content log (The Wilds + Guilds+ + Everlight):

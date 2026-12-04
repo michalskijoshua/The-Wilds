@@ -3,7 +3,8 @@
      (the only folders the game reads geometry from: a models/attachables folder was silently ignored).
   2. Every Geometry.x / Texture.x / Material.x a render controller uses (for the entities that use it) is defined by
      that entity's description.
-  3. No geometry adds an armor_offset.* locator (several looks on one entity clashed on devices).
+  3. No geometry adds an armor_offset.* locator (several looks on one entity clashed on devices), and the looks of one
+     entity agree on where their "body" bone is (the game builds armor_offset.default_neck from it: 0.0.39 device log).
 Exits 1 on any problem. Usage: python3 tools/check_pack.py
 """
 import glob, json, os, re, sys
@@ -20,6 +21,11 @@ for f in glob.glob(os.path.join(RP, "models", "**", "*.json"), recursive=True):
         for b in g.get("bones", []):
             for loc in b.get("locators", {}) or {}:
                 if loc.startswith("armor_offset"): probs.append(f"{rel}: locator {loc} on bone {b['name']}")
+bodies = {}                                                     # geometry id -> pivot of its "body" bone
+for f in glob.glob(os.path.join(RP, "models", "**", "*.json"), recursive=True):
+    for g in json.load(open(f)).get("minecraft:geometry", []):
+        for b in g.get("bones", []):
+            if b["name"] == "body": bodies[g["description"]["identifier"]] = tuple(b.get("pivot", [0, 0, 0]))
 rcs = {}
 for f in glob.glob(os.path.join(RP, "render_controllers", "*.json")):
     rcs.update(json.load(open(f)).get("render_controllers", {}))
@@ -29,6 +35,8 @@ for kind, pat in (("attachable", "attachables/**/*.json"), ("client_entity", "en
         ident = desc.get("identifier", f)
         for gid in (desc.get("geometry") or {}).values():
             if gid not in geos: probs.append(f"{ident}: geometry {gid} not defined")
+        piv = {bodies[g] for g in (desc.get("geometry") or {}).values() if g in bodies}
+        if kind == "client_entity" and len(piv) > 1: probs.append(f"{ident}: its looks put the 'body' bone in different places {sorted(piv)} (locator clash)")
         names = {f"Geometry.{k}" for k in desc.get("geometry", {})} | {f"Texture.{k}" for k in desc.get("textures", {})} | {f"Material.{k}" for k in desc.get("materials", {})}
         for rc in desc.get("render_controllers", []):
             rid = rc if isinstance(rc, str) else next(iter(rc))

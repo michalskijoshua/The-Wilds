@@ -1066,7 +1066,7 @@
               }
             }
           ],
-          "name": "body",
+          "name": "torso",
           "parent": "root",
           "pivot": [
             0,
@@ -1582,7 +1582,7 @@
             }
           ],
           "name": "hips",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             0,
             59,
@@ -1677,7 +1677,7 @@
             }
           ],
           "name": "nape",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             0,
             69,
@@ -5043,7 +5043,7 @@
             }
           ],
           "name": "foreleg_l",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             -28,
             59,
@@ -6899,7 +6899,7 @@
             }
           ],
           "name": "foreleg_r",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             28,
             59,

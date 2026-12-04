@@ -24,7 +24,7 @@
           ]
         },
         {
-          "name": "body",
+          "name": "torso",
           "pivot": [
             0,
             61,
@@ -4493,7 +4493,7 @@
             58,
             -38
           ],
-          "parent": "body",
+          "parent": "torso",
           "cubes": [
             {
               "origin": [
@@ -4756,7 +4756,7 @@
             70,
             26
           ],
-          "parent": "body",
+          "parent": "torso",
           "cubes": [
             {
               "origin": [
@@ -7437,7 +7437,7 @@
             53,
             29
           ],
-          "parent": "body",
+          "parent": "torso",
           "cubes": [
             {
               "origin": [
@@ -9026,7 +9026,7 @@
             53,
             29
           ],
-          "parent": "body",
+          "parent": "torso",
           "cubes": [
             {
               "origin": [
@@ -10374,7 +10374,7 @@
             102,
             0
           ],
-          "parent": "body",
+          "parent": "torso",
           "cubes": [
             {
               "origin": [

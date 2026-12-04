@@ -57,7 +57,10 @@ def tidy_models():
     'armor_offset.default_neck' marker from any bone with "neck" in its name, and the kinds' necks sit 1 px apart, which
     clashed on Android (0.0.8, and 0.0.9 with "neck_<kind>"). 0.0.10 showed Minecraft makes that marker on every model
     anyway, so 0.0.11 also gives each model the SAME one on its root bone. Safe to run again."""
-    ren = lambda n: "nape" if n and "neck" in n else n
+    # 0.0.40: the game also builds that marker from the bone named "body" (the player's cape hangs from it), and the
+    # kinds' bodies sit at different heights (61/65/63 px): the device log still showed the clash for savanna and badlands
+    # against tundra. Renaming "body" to "torso" (a rename only: no shape, pivot or animation changes) stops it.
+    ren = lambda n: "nape" if n and "neck" in n else ("torso" if n == "body" else n)
     for k in KINDS:
         for b in BUILDS:
             for kind, fn in (("geo", f"models/entity/{k}_tuskbeast{b}.geo.json"), ("anim", f"animations/{k}_tuskbeast{b}.animation.json")):
@@ -71,7 +74,7 @@ def tidy_models():
                 else:
                     for an in d["animations"].values():
                         bones = an.get("bones", {})
-                        for n in [n for n in bones if "neck" in n]: bones[ren(n)] = bones.pop(n)
+                        for n in [n for n in bones if ren(n) != n]: bones[ren(n)] = bones.pop(n)
                 with open(p, "w") as f: json.dump(d, f, indent=1 if kind == "anim" else 2); f.write("\n")
 
 def write(rel, data):

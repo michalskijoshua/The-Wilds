@@ -2440,7 +2440,7 @@
               }
             }
           ],
-          "name": "body",
+          "name": "torso",
           "parent": "root",
           "pivot": [
             0,
@@ -3208,7 +3208,7 @@
             }
           ],
           "name": "hips",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             0,
             63,
@@ -3303,7 +3303,7 @@
             }
           ],
           "name": "nape",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             0,
             70,
@@ -7939,7 +7939,7 @@
             }
           ],
           "name": "foreleg_l",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             -25,
             60,
@@ -10205,7 +10205,7 @@
             }
           ],
           "name": "foreleg_r",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             25,
             60,
@@ -15301,7 +15301,7 @@
             }
           ],
           "name": "acacia_howdah",
-          "parent": "body",
+          "parent": "torso",
           "pivot": [
             0,
             103,
