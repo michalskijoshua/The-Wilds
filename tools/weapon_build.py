@@ -3,7 +3,7 @@
 For each weapon in WEAPONS:  assets/weapons/<key>.bbmodel (Codex's Bedrock attachable model: grip at the hand, bound with
 q.item_slot_to_bone_name)  ->
   BP items/weapons/<key>.json, recipes/weapons/<key>*.json
-  RP attachables/weapons/<key>.json, models/attachables/weapons/<key>.geo.json, textures/models/weapons/<key>.png,
+  RP attachables/weapons/<key>.json, models/entity/attachables/weapons/<key>.geo.json, textures/models/weapons/<key>.png,
      textures/items/wilds/weapons/<key>.png (Codex's icon from assets/weapons/icons/<key>.png if present, else an interim
      32x32 icon rendered from the model's side), item_texture.json, en_US.lang
 Damage: Bedrock adds the bare-hand 1 to "minecraft:damage", so the value written is the total minus 1.
@@ -102,7 +102,7 @@ def build():
         geo["format_version"] = "1.16.0"
         for b in geo["minecraft:geometry"][0]["bones"]:
             if "parent" not in b: b["binding"] = "q.item_slot_to_bone_name(context.item_slot)"
-        wj(os.path.join(RP, "models", "attachables", "weapons", f"{key}.geo.json"), geo)
+        wj(os.path.join(RP, "models", "entity", "attachables", "weapons", f"{key}.geo.json"), geo)
         clips = {}
         for name, an in a.items():
             short = name.rsplit(".", 1)[-1]; nid = f"animation.wilds_weapon.{key}.{short}"; anims[nid] = an; clips[short] = nid

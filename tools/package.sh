@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds dist/TheWilds_v<version>.mcaddon from TheWilds_BP and TheWilds_RP (version read from the BP manifest).
 # Linux twin of package.ps1. Zip entries use forward slashes (Android and Switch need them).
-cd "$(dirname "$0")/.." && python3 -I - <<'EOF'
+cd "$(dirname "$0")/.." && python3 tools/check_pack.py | tail -1 && python3 -I - <<'EOF'
 import json, os, zipfile
 ver = ".".join(str(x) for x in json.load(open("TheWilds_BP/manifest.json"))["header"]["version"])
 os.makedirs("dist", exist_ok=True)

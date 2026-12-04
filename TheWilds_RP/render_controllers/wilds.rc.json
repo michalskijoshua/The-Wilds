@@ -544,13 +544,13 @@
       "arrays": {
         "geometries": {
           "Array.g": [
-            "Geometry.sprucewarden_l",
+            "Geometry.armoured_l",
             "Geometry.armoured_l"
           ]
         },
         "textures": {
           "Array.t": [
-            "Texture.sprucewarden_l",
+            "Texture.armoured_l",
             "Texture.armoured_l"
           ]
         }

@@ -1,7 +1,7 @@
 """Bloomling (Batch D, 24 Nov 2026): copies Codex's 8 Bedrock looks in and writes the client files.
 Usage: python3 tools/bloomling_build.py "<Bloomling/Bedrock folder>"
 Look = q.mark_variant (0..7, order of LOOKS). Babies are q.is_baby. Vanilla queries only (Android).
-Each model gets the same armor_offset.default_neck marker on its root (several models on one entity: see Tuskbeast).
+No locator markers (0.0.39: an added armor_offset.default_neck clashed between the looks on devices).
 """
 import json, os, shutil, sys
 SRC = sys.argv[1]
@@ -18,8 +18,7 @@ for l in LOOKS:
     n = src_name(l)
     g = json.load(open(os.path.join(SRC, "models/entity", f"{n}.geo.json")))
     for b in g["minecraft:geometry"][0]["bones"]:
-        b.pop("locators", None)
-        if not b.get("parent"): b["locators"] = {"armor_offset.default_neck": [0, 0, 0]}
+        b.pop("locators", None)                 # 0.0.39: no marker of our own (it caused the locator clash on devices)
     g["minecraft:geometry"][0]["description"]["identifier"] = f"geometry.wilds_bloomling_{l}"
     write(f"models/entity/bloomling_{l}.geo.json", g)
     a = json.load(open(os.path.join(SRC, "animations", f"{n}.animation.json")))["animations"]

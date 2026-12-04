@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.39 (4 Dec 2026): device content-log fixes
+
+From the Director's content log (The Wilds + Guilds+ + Everlight):
+- **Armour and weapons "geometry not found":** their geometry sat in `models/attachables/`, a folder the game doesn't
+  read. Moved to `models/entity/attachables/` (armour_build, weapon_build). Every worn set and held weapon was affected.
+- **Tuskbeast and Bloomling "locator armor_offset.default_neck":** the marker our tools added to every look clashed
+  between looks; removed (creatures without it, e.g. Shelltortoise and Cliffjaw, were already clean).
+- **Sprucewarden render error:** the second texture layer is only drawn for the armoured look (the plain one has none).
+- New `tools/check_pack.py` (run by `package.sh`) checks these three things in the resource pack; it found 95 problems
+  in 0.0.38 and none now.
+
 ## 0.0.38 (2 Dec 2026): Codex's rebuilt armour, new icons and weapon sounds
 
 - **Ossuary, Sunward, Moonbough, Frostglass, Stormbell:** Codex's rebuilt models (Drive "Armour Blockbench Assets.zip"),

@@ -51,7 +51,7 @@
       "render_controllers": [
         "controller.render.wilds.sprucewarden",
         {
-          "controller.render.wilds.sprucewarden_layer": "q.variant < 2"
+          "controller.render.wilds.sprucewarden_layer": "q.variant == 1"
         }
       ],
       "spawn_egg": {

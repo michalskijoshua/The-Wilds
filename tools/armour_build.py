@@ -2,7 +2,7 @@
 
 For each set in SETS:  assets/armour/<set>/<set>_<slot>.geo.json + <texture>.png  ->
   BP items/armour/<set>_<slot>.json, items/<material>.json, recipes/armour/<set>_<slot>.json (+ material recipe)
-  RP attachables/<set>_<slot>.json, models/attachables/<set>_<slot>.geo.json, textures/models/armour/<set>.png,
+  RP attachables/<set>_<slot>.json, models/entity/attachables/<set>_<slot>.geo.json, textures/models/armour/<set>.png,
      item icons (assets/armour/<set>/icons/<name>.png: Codex's, 1 Dec 2026; interim pixel icons if missing), item_texture.json, en_US.lang
 
 Geometry: Codex models use "<part>_anchor" bones whose pivots match the player skeleton. They are renamed to the
@@ -217,8 +217,8 @@ def bb_geometry(key, s):
         out[slot] = (f"geometry.wilds.{share}_{slot}", f"geometry.wilds.{share}_{slot}_layer1" if len(layers) > 1 and layers[1] else None)
         if (share, slot) not in WRITTEN:                           # a shared geometry (Carapax colours) is written once
             WRITTEN.add((share, slot))
-            wj(f"{RP}/models/attachables/{share}_{slot}.geo.json", layers[0])
-            if out[slot][1]: wj(f"{RP}/models/attachables/{share}_{slot}_glow.geo.json", layers[1])
+            wj(f"{RP}/models/entity/attachables/{share}_{slot}.geo.json", layers[0])
+            if out[slot][1]: wj(f"{RP}/models/entity/attachables/{share}_{slot}_glow.geo.json", layers[1])
     if not anims: return out, None
     clips = bb.get("clips", {})
     per = {}
@@ -298,7 +298,7 @@ def build(key, s):
         if slot in geos: gid, glow = geos[slot]
         else:
             gid, glow = f"geometry.wilds.{name}", None
-            wj(f"{RP}/models/attachables/{name}.geo.json", geometry(f"{src}/{name}.geo.json", gid))
+            wj(f"{RP}/models/entity/attachables/{name}.geo.json", geometry(f"{src}/{name}.geo.json", gid))
         desc = {"identifier": iid, "materials": {"default": "armor", "enchanted": "armor_enchanted"},
                 "textures": {"default": f"textures/models/armour/{key}", "enchanted": "textures/misc/enchanted_item_glint"},
                 "geometry": {"default": gid}, "scripts": {"parent_setup": HIDE[slot]},

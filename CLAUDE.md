@@ -1,6 +1,6 @@
 # The Wilds: rules of the house
 
-A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.38**.
+A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.39**.
 Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works alone; Guilds+ is detected at runtime.
 
 ## Who's who
@@ -27,8 +27,8 @@ Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works al
 ## Build and test
 ```bash
 python3 tools/kindlesprite_build.py      # (and lynx_build, armour_build, landmark_build, egg_build, wildlife_build ...)
-python3 tools/set_version.py 0.0.38      # bump for every build handed to the Director
-bash tools/package.sh                    # dist/TheWilds_v<ver>.mcaddon
+python3 tools/set_version.py 0.0.39      # bump for every build handed to the Director
+bash tools/package.sh                    # dist/TheWilds_v<ver>.mcaddon (runs tools/check_pack.py first)
 bash tools/tests/run.sh                  # unit tests
 python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE=1 python3 tools/combine.py
 ```
@@ -37,6 +37,8 @@ python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE
   `docs/codex/sound-cues.json` -> sound_definitions + entity sounds); weapon specialties live in `scripts/weapons.js`.
 - Generated files: edit the tool, not its output (`kindlesprite`, `frost_lynx`, landmarks, armour, eggs, Tuskbeast looks,
   every Phase II creature: `tools/wildlife_build.py` writes their entities, spawn rules, looks and `scripts/wildlife_data.js`).
+- **Geometry lives under `models/entity/` (attachables in `models/entity/attachables/`) or `models/blocks/`**: the game
+  ignores other folders (0.0.38 armour and weapons were invisible). Never add `armor_offset.*` locators (multi-look clash).
 - Codex's models face +Z; the tools turn them to Bedrock's -Z (`tools/armour_models.flipped`). Whole-body armour models are
   split into the four pieces by `tools/armour_models.py` (an assignment table per set in `tools/armour_build.py`).
 - Fights go through `scripts/core/fight.js` (warning, one hit per attack, cooldowns, leash); new creatures register there.

@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "The Wilds (BP) 0.0.38",
+    "name": "The Wilds (BP) 0.0.39",
     "description": "The Wilds: creatures, companions and wonders. Works alone; Guilds+ support is optional.",
     "uuid": "30ecdda1-935a-4d7b-a91a-5d24a0daf938",
     "version": [
       0,
       0,
-      38
+      39
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         0,
         0,
-        38
+        39
       ]
     },
     {
@@ -32,7 +32,7 @@
       "version": [
         0,
         0,
-        38
+        39
       ],
       "entry": "scripts/main.js"
     }
@@ -43,7 +43,7 @@
       "version": [
         0,
         0,
-        38
+        39
       ]
     },
     {

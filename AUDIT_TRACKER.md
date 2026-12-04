@@ -286,3 +286,10 @@ Drive: "THE WILDS v0.0.36 | Claude Handoff — Release Stabilization & Player Ac
 | Rebuilt armour (5 sets) | Wired, server-loaded | Codex's per-piece geometry, same bone pattern as Basalt; Stormbell helmet animation + particle. Needs a device look. |
 | Codex v0.0.36 icons | Done | 34/34 byte-identical in the pack. |
 | Weapon sounds | Wired | 3 cues; needs a device listen. |
+
+## 0.0.39 (4 Dec 2026): device content log
+| Error | Cause | Fix | Check |
+|---|---|---|---|
+| 83 x "geometry not found" (armour, weapons) | geometry in `models/attachables/` (not read by the game) | `models/entity/attachables/` | `check_pack.py`; needs a device look |
+| Tuskbeast/Bloomling locator clash | our own `armor_offset.default_neck` on each look | removed | `check_pack.py`; needs the device log |
+| Sprucewarden `geometry/texture.sprucewarden_l` | layer drawn for a look without a layer | layer only for the armoured look | `check_pack.py` |

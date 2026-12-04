@@ -215,14 +215,17 @@ def build_rp(key, sp):
         for vk in V:
             if os.path.exists(out(f"models/entity/{key}_{vk}_layer1.geo.json")):
                 desc["textures"][f"{vk}_l"] = f"textures/entity/{key}/{vk}_layer1"; desc["geometry"][f"{vk}_l"] = f"geometry.wilds_{key}_{vk}_layer1"
-        desc["render_controllers"].append({f"controller.render.wilds.{key}_layer": "q.variant < " + str(len(V))})
+        # 0.0.39: the layer is only drawn for looks that have one (the plain Sprucewarden has none: device content log)
+        withl = [i for i, vk in enumerate(V) if f"{vk}_l" in desc["geometry"]]
+        desc["render_controllers"].append({f"controller.render.wilds.{key}_layer": " || ".join(f"q.variant == {i}" for i in withl)})
     wj(out(f"entity/{key}.entity.json"), {"format_version": "1.10.0", "minecraft:client_entity": {"description": desc}})
     # render controllers
     rcp = out("render_controllers/wilds.rc.json"); rc = json.load(open(rcp))
     rc["render_controllers"][f"controller.render.wilds.{key}"] = {"geometry": "Array.g[q.variant]", "materials": [{"*": "Material.default"}],
         "textures": ["Array.t[q.variant]"], "arrays": {"geometries": {"Array.g": [f"Geometry.{vk}" for vk in V]}, "textures": {"Array.t": [f"Texture.{vk}" for vk in V]}}}
     if layer:
-        lv = [vk if f"{vk}_l" in desc["geometry"] else V[0] for vk in V]
+        first = next(vk for vk in V if f"{vk}_l" in desc["geometry"])          # a look without a layer never reaches this
+        lv = [vk if f"{vk}_l" in desc["geometry"] else first for vk in V]
         rc["render_controllers"][f"controller.render.wilds.{key}_layer"] = {"geometry": "Array.g[q.variant]", "materials": [{"*": f"Material.{sp.get('layer_material', 'glow')}"}],
             "textures": ["Array.t[q.variant]"], "arrays": {"geometries": {"Array.g": [f"Geometry.{vk}_l" for vk in lv]}, "textures": {"Array.t": [f"Texture.{vk}_l" for vk in lv]}}}
     wj(rcp, rc)

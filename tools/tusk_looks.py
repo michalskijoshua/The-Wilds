@@ -66,9 +66,8 @@ def tidy_models():
                     for bone in d["minecraft:geometry"][0]["bones"]:
                         bone["name"] = ren(bone["name"])
                         if bone.get("parent"): bone["parent"] = ren(bone["parent"])
-                        bone.pop("locators", None)
-                        if not bone.get("parent"):          # the same armor_offset.default_neck in all six (see above)
-                            bone["locators"] = {"armor_offset.default_neck": [0, 0, 0]}
+                        bone.pop("locators", None)          # 0.0.39: no marker of our own: the device content log showed
+                                                            # it was the clash; looks without one (Shelltortoise) are clean
                 else:
                     for an in d["animations"].values():
                         bones = an.get("bones", {})

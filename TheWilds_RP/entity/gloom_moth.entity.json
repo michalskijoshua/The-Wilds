@@ -37,7 +37,7 @@
       "render_controllers": [
         "controller.render.wilds.gloom_moth",
         {
-          "controller.render.wilds.gloom_moth_layer": "q.variant < 1"
+          "controller.render.wilds.gloom_moth_layer": "q.variant == 0"
         }
       ],
       "spawn_egg": {
