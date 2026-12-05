@@ -132,7 +132,7 @@ species("vinecrawler", name="Vinecrawler", scale=0.45, box=(2.2, 1.4), health=40
     variants=[("vinecrawler", "Vinecrawler", "vinecrawler/vinecrawler", None)], layer_material="default",
     clips=dict(idle="idle", walk="stalking_walk", hurt="hit_reaction", death="death_collapse", awaken="awakening",
                warning="threat_display", bite="bite_lunge", slam="root_slam"),
-    spawn=dict(pop="monster", weight=2, herd=(1, 1), density=1, light=(0, 15), biomes=ANY("jungle", "bamboo")),
+    spawn=dict(pop="monster", weight=8, herd=(1, 1), density=1, light=(0, 15), biomes=ANY("jungle", "bamboo")),
     loot=None)
 
 species("vinecrawler_broodling", name="Vinecrawler Broodling", scale=1.0, box=(0.8, 0.5), health=12, speed=0.3,

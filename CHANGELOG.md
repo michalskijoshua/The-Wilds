@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.42 (5 Dec 2026): Vinecrawlers easier to find
+
+- Director's call: the Vinecrawler's spawn weight goes from 2 to 8 (about 4x more often; spiders and zombies are ~100).
+  Still one at a time in the loaded area, jungle and bamboo jungle only, never on Peaceful.
+
 ## 0.0.41 (5 Dec 2026): Vibrant Visuals on Realms
 
 - The RP manifest now declares `"capabilities": ["pbr"]`. Found by the Director (with ChatGPT): Vibrant Visuals worked
