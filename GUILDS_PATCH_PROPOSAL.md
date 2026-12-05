@@ -136,3 +136,16 @@ The Wilds side is done (0.0.35, `scripts/core/diplomacy.js`): it accepts the eve
 keeps the last copy in memory, and uses it only to decide who the Howdah may shoot and which villagers and farm animals
 are inside a town. Workers that carry no hirer tag stay protected either way (their owner can't be read from outside
 Guilds+); a `ih_merc`-style tag on workers would let Attack mode tell them apart too.
+
+## Part 7 (proposed 5 Dec 2026, The Wilds 0.0.41, not applied): Vibrant Visuals
+
+Bedrock turns Vibrant Visuals off for a whole world (and Realm) when any resource pack in it does not declare the `pbr`
+capability. Everlight and The Wilds (0.0.41) declare it; Guilds+ 0.9.42 does not. One line in the Guilds+ RP manifest
+(top level, next to `header` and `modules`), kept by whatever tool writes the manifest (`tools/combine.py`):
+
+```json
+"capabilities": ["pbr"]
+```
+
+Nothing else changes: packs without PBR textures still draw normally under Vibrant Visuals.
+

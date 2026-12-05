@@ -5,6 +5,7 @@
      that entity's description.
   3. No geometry adds an armor_offset.* locator (several looks on one entity clashed on devices), and the looks of one
      entity agree on where their "body" bone is (the game builds armor_offset.default_neck from it: 0.0.39 device log).
+  4. The RP manifest declares the "pbr" capability (0.0.41: without it Vibrant Visuals was off on the Director's Realm).
 Exits 1 on any problem. Usage: python3 tools/check_pack.py
 """
 import glob, json, os, re, sys
@@ -47,6 +48,8 @@ for kind, pat in (("attachable", "attachables/**/*.json"), ("client_entity", "en
             used = set(re.findall(r"\b(Geometry|Texture|Material)\.([A-Za-z0-9_]+)", json.dumps(r)))
             for k, n in used:
                 if f"{k}.{n}" not in names: probs.append(f"{ident}: {rid} uses {k}.{n}, not defined by the entity")
+if "pbr" not in json.load(open(os.path.join(RP, "manifest.json"))).get("capabilities", []):
+    probs.append("manifest.json: no \"pbr\" capability (Vibrant Visuals gets switched off for the whole world)")
 for p in probs: print("PROBLEM", p)
 print(f"check_pack: {len(geos)} geometries, {len(rcs)} render controllers, {len(probs)} problem(s)")
 sys.exit(1 if probs else 0)

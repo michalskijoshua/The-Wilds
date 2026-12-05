@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.41 (5 Dec 2026): Vibrant Visuals on Realms
+
+- The RP manifest now declares `"capabilities": ["pbr"]`. Found by the Director (with ChatGPT): Vibrant Visuals worked
+  from the main menu but was off on the Realm; Everlight declared PBR, The Wilds and Guilds+ didn't. Bedrock only turns
+  Vibrant Visuals on when every resource pack in the world declares it ([Microsoft: Vibrant Visuals resource packs](https://learn.microsoft.com/en-us/minecraft/creator/documents/vibrantvisuals/vvresourcepacks)).
+- `tools/set_version.py` writes it on every bump; `tools/check_pack.py` refuses a package without it.
+- Guilds+ needs the same line (its RP manifest): proposal part 7 in `GUILDS_PATCH_PROPOSAL.md`.
+- Not device-tested: needs the Director's Realm with Everlight + Guilds+ (patched) + The Wilds.
+
 ## 0.0.40 (4 Dec 2026): last device content-log error (Tuskbeast)
 
 - The 0.0.39 device log was clean except the Tuskbeast's `armor_offset.default_neck` clash (savanna and badlands vs

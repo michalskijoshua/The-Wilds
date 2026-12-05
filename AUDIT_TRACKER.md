@@ -294,3 +294,4 @@ Drive: "THE WILDS v0.0.36 | Claude Handoff — Release Stabilization & Player Ac
 | Tuskbeast/Bloomling locator clash | our own `armor_offset.default_neck` on each look | removed | `check_pack.py`; needs the device log |
 | Sprucewarden `geometry/texture.sprucewarden_l` | layer drawn for a look without a layer | layer only for the armoured look | `check_pack.py` |
 | Tuskbeast locator clash (0.0.39 log) | the game derives armor_offset.default_neck from the "body" bone; kinds differ | "body" renamed "torso" (0.0.40) | `check_pack.py` body rule; needs the device log |
+| Vibrant Visuals off on the Realm (0.0.40) | RP manifest had no `pbr` capability (Guilds+ neither) | `"capabilities": ["pbr"]` (0.0.41); Guilds+ proposal part 7 | `check_pack.py` manifest rule; needs the Realm |
