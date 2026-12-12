@@ -6,6 +6,7 @@
   `tools/armour_models.py` now hangs each assigned arm/leg part from `rightArm`/`leftArm`/`rightLeg`/`leftLeg`. `check_pack.py` stops the build if any piece lacks its player bones. Fixed in files; device test pending.
 - **Namespace `wilds:` -> `thewilds:`** (Claude's call, delegated): `tools/wilds_remap.py` rewrote the sources. The four Guilds+ contract events keep `wilds:` (guilds_hello, companions, recall, guilds_diplomacy). Existing worlds lose Wilds content: use the `pre-thewilds-rename` tag build for old worlds.
 - **Guilds+ 0.9.46 names** accepted next to the old ones (`guildsplus:merc_*`, `guildsplus:stop`, `guildsplus:crop_*`/`:age`); `tools/guilds_compat.py` check 6 accepts either.
+- **Pack icons**: `tools/pack_icon_build.py` writes 256x256 `pack_icon.png` into both packs from Codex's existing icons (interim art; swap in key art any time).
 - **Size**: package JSON is written compact (46 MB -> 19.2 MB unpacked). RP manifest: `pack_scope: world` and a dependency on the BP. `check_pack.py`: 80-character path limit, manifest rules.
 
 ## 0.0.42 (5 Dec 2026): Vinecrawlers easier to find

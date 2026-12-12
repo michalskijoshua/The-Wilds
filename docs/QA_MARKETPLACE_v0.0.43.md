@@ -27,7 +27,7 @@ Rules: feature freeze; fix only release blockers; no push, publish or payment wi
 | Experiments / beta APIs / vanilla overrides | none: `@minecraft/server` 2.6.0 + `-ui` 2.0.0 stable, no beta formats, no non-own identifiers | official | OK |
 | Item icons, crafting tabs | all 0 missing (34/34 items registered on the server) | official | OK |
 | Creator Tools validator (`mct validate all`) | **0 errors**, 222 warnings, 324 suggestions | official tool | see below |
-| `pack_icon.png` | **missing in both packs** (validator warning) | public requirement (Marketplace listing art) | **open: needs Codex/Director art** |
+| `pack_icon.png` | added to both packs (256x256), built by `tools/pack_icon_build.py` from Codex's existing icons (lit lantern, Lynx helm, Thorn Druid hood); validator warning gone | listing art | **Done, interim art: Director may swap in Codex's key art** |
 | Texture memory | 25 textures over 256 KB each in memory; total 184 MB vs a skin-pack budget of 157 MB (budget meant for skin packs) | internal target / unknown for add-ons | Director |
 | Validator warnings | 187 icon-list format nits (string vs array), 5 entity-field type nits, 1 block over 50 cubes | format nits | not changed (feature freeze) |
 | Marketplace partner facts | partner page unreachable for Guilds+ | | Unknown |
@@ -41,4 +41,4 @@ Both spellings accepted (guard types, stop event, crop blocks and `age`). `guild
 - Not run: companions Recall/Companions-button round trip, Autumn Kindlesprite growing corn, guard crew stop firing over time, any rendering. Device test: all pending.
 
 ## Verdict: Conditionally Ready
-Blocking before an upload: `pack_icon.png` for both packs, the Director's device test of the armour fix, and the Director's namespace consequence (old worlds). Texture memory is the Director's call.
+Blocking before an upload: the Director's device test of the armour fix, and the Director's namespace consequence (old worlds). Texture memory is the Director's call.
