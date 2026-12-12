@@ -2,7 +2,7 @@
 import { world, system, EntityTypes } from "@minecraft/server";
 
 export const NS = "wilds";
-export const VERSION = "0.0.42";
+export const VERSION = "0.0.43";
 
 /** Errors are always reported, but the same one at most once a minute (with a count), so a broken entity can't flood
  *  the log (TW-53/54). */
@@ -31,11 +31,23 @@ export const jset = (key, val) => world.setDynamicProperty(key, val === undefine
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 export const dist2d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
+/** Guilds+ ids (0.0.43): Guilds+ 0.9.46 moved from guilds: / guilds_farming: to the one namespace guildsplus:. We accept
+ *  both spellings so the pair works with either build. Only ever read, never edited. */
+export const GUILDS_NS = ["guildsplus", "guilds"];
+export const RANGED_GUARDS = GUILDS_NS.flatMap((n) => [`${n}:merc_archer`, `${n}:merc_crossbowman`]);
+export const isGuardType = (id) => typeof id === "string" && GUILDS_NS.some((n) => id.startsWith(`${n}:merc_`));
+/** "guildsplus:merc_archer" and "guilds:merc_archer" both give "merc_archer" (key for per-guard tables). */
+export const guardKind = (id) => (isGuardType(id) ? id.slice(id.indexOf(":") + 1) : undefined);
+/** The namespace this guard belongs to, for its own stop event ("guildsplus:stop" / "guilds:stop"). */
+export const guardNs = (id) => id.slice(0, id.indexOf(":"));
+/** The guard types that exist in this world (an unknown type id must never reach an entityTypes filter). */
+export function liveGuardTypes() { return RANGED_GUARDS.filter((t) => { try { return !!EntityTypes.get(t); } catch { return false; } }); }
+
 /** Runtime check: is Guilds+ loaded? Never imports or edits anything of theirs, only asks the engine. */
 let guildsCache;
 export function guildsPresent() {
   if (guildsCache === undefined) {
-    try { guildsCache = !!EntityTypes.get("guilds:merc_archer"); } catch { return false; }   // too early: ask again later
+    try { guildsCache = RANGED_GUARDS.some((t) => !!EntityTypes.get(t)); } catch { return false; }   // too early: ask again later
   }
   return guildsCache;
 }

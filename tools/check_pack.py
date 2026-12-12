@@ -8,6 +8,8 @@
   4. The RP manifest declares the "pbr" capability (0.0.41: without it Vibrant Visuals was off on the Director's Realm).
   5. Armour geometry has the player bones it must follow (0.0.43: 27 pieces lacked arm/leg bones and stayed stiff):
      helmet: head; chestplate: body, rightArm, leftArm; leggings and boots: rightLeg, leftLeg.
+  6. No path inside a pack is over 80 characters (Switch limit, found by Guilds+ on 23 Nov), and the manifests carry
+     pack_scope "world" (RP) and the two packs' dependencies on each other (0.0.43, Marketplace guidelines).
 Exits 1 on any problem. Usage: python3 tools/check_pack.py
 """
 import glob, json, os, re, sys
@@ -58,6 +60,15 @@ for f in glob.glob(os.path.join(RP, "models", "entity", "attachables", "*.geo.js
     for g in json.load(open(f))["minecraft:geometry"]:
         miss = NEED[slot] - {b["name"] for b in g["bones"]}
         if miss: probs.append(f"{n}: {slot} geometry lacks player bone(s) {sorted(miss)}: it would not follow the wearer")
+for pk in ("TheWilds_RP", "TheWilds_BP"):
+    base = os.path.join(os.path.dirname(RP), pk)
+    for f in glob.glob(os.path.join(base, "**", "*"), recursive=True):
+        rel = os.path.relpath(f, base).replace(os.sep, "/")
+        if os.path.isfile(f) and len(rel) > 80: probs.append(f"{pk}/{rel}: path is {len(rel)} characters (limit 80)")
+_rp = json.load(open(os.path.join(RP, "manifest.json"))); _bp = json.load(open(os.path.join(os.path.dirname(RP), "TheWilds_BP", "manifest.json")))
+if _rp["header"].get("pack_scope") != "world": probs.append("RP manifest: pack_scope is not \"world\"")
+if not any(d.get("uuid") == _bp["header"]["uuid"] for d in _rp.get("dependencies", [])): probs.append("RP manifest: does not depend on the BP")
+if not any(d.get("uuid") == _rp["header"]["uuid"] for d in _bp.get("dependencies", [])): probs.append("BP manifest: does not depend on the RP")
 if "pbr" not in json.load(open(os.path.join(RP, "manifest.json"))).get("capabilities", []):
     probs.append("manifest.json: no \"pbr\" capability (Vibrant Visuals gets switched off for the whole world)")
 for p in probs: print("PROBLEM", p)

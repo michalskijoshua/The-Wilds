@@ -4,7 +4,7 @@
 //   Invited:  Climb aboard with my guards
 //   Wild:     a hint on how to tame it
 // The chest and the tower only come with the howdah.
-import { world, system, guard, guildsPresent } from "../core/util.js";
+import { world, system, guard, guildsPresent, isGuardType } from "../core/util.js";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { ownerOf, ownerNameOf, mayRide, invites, toggleInvite, uninvite } from "./owners.js";
 import { boardCrew, dismountCrew, hasHowdah, isTame } from "./seats.js";
@@ -90,7 +90,7 @@ async function openMenu(p, beast) {
   if (!isTame(beast)) return p.sendMessage("§eThis Tuskbeast is wild. Ride it until it stops throwing you off, or feed it hay bales to calm it first.");
   const own = ownerOf(beast) === p.id;
   if (!own && !mayRide(p, beast)) return p.sendMessage(`§eThis Tuskbeast belongs to ${ownerNameOf(beast)}. Ask them to invite you.`);
-  const howdah = hasHowdah(beast), crewAboard = beast.getComponent("minecraft:rideable").getRiders().some((r) => r.typeId.startsWith("guilds:merc_"));
+  const howdah = hasHowdah(beast), crewAboard = beast.getComponent("minecraft:rideable").getRiders().some((r) => isGuardType(r.typeId));
   const f = new ActionFormData().title("Tuskbeast").body(own ? "Your Tuskbeast." : `${ownerNameOf(beast)}'s Tuskbeast. You are invited.`);
   const acts = [];
   if (own && !howdah) { f.button(`§6Build a Howdah§r\n§8${costText()}`); acts.push(() => p.sendMessage(buildHowdah(beast, p))); }

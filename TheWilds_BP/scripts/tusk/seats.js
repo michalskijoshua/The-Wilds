@@ -9,14 +9,14 @@
 // Arrows leave from the top of the howdah at the nearest target in sight (24 blocks) that the beast's mode allows
 // (tusk/target.js: Defensive = hostile mobs, Attack = also enemies; 0.0.35), and come out of the Howdah chest (open your
 // inventory while driving). The guards' own arrows follow the same rule (tusk/crewguard.js).
-import { world, system, guard, dist, guildsPresent, dbg, entityById, each } from "../core/util.js";
+import { world, system, guard, dist, guildsPresent, dbg, entityById, each, RANGED_GUARDS, liveGuardTypes, guardKind } from "../core/util.js";
 import { ownerOf, ownerNameOf, claim, mayRide } from "./owners.js";
 import { mayShoot, modeOf } from "./target.js";
 import { invites } from "./owners.js";
 import { safeNear } from "../companions.js";
 
 const BEAST = "wilds:tuskbeast";
-const RANGED = new Set(["guilds:merc_archer", "guilds:merc_crossbowman"]);
+const RANGED = new Set(RANGED_GUARDS);   // 0.0.43: Guilds+ 0.9.45 (guilds:) and 0.9.46 (guildsplus:)
 const CREW = "wilds:crew";              // beast dynamic property: JSON [merc entity ids]
 const BOARD_RANGE = 24, SEATS = 5;      // driver + 4 passengers
 
@@ -196,15 +196,16 @@ system.runInterval(guard("crew", () => {
 world.afterEvents.entityDie.subscribe(guard("crew.die", (e) => {
   let id; try { id = e.deadEntity.id; } catch { return; }
   for (const b of allBeasts()) { const c = crewOf(b); if (c.includes(id)) setCrew(b, c.filter((x) => x !== id)); }
-}), { entityTypes: [...RANGED] });   // TW-52: only guards' deaths, not every death in the world
+}), { entityTypes: liveGuardTypes() });   // TW-52: only guards' deaths, not every death in the world
 
 // ---- the howdah tower
 export const stats = { nativeShots: 0, towerShots: 0, bolts: 0, boltHits: 0 };
 const RANGE = 24, SPREAD = 4, TOWER = [0, 10.1, -0.9];   // top of the howdah roof (9.56 blocks), its middle
 const GUN = {                                              // per seated guard
-  "guilds:merc_archer": { every: 30, speed: 2.4, bonus: 0 },
-  "guilds:merc_crossbowman": { every: 50, speed: 3.2, bonus: 2 },
+  merc_archer: { every: 30, speed: 2.4, bonus: 0 },
+  merc_crossbowman: { every: 50, speed: 3.2, bonus: 2 },
 };
+const gunOf = (typeId) => GUN[guardKind(typeId)];
 const nextShot = new Map();                                // guard id -> tick of his next tower shot
 const lastOut = new Map();
 const bolts = new Map();                                   // arrow id -> [bonus, tick fired] (the arrow is gone by the hit event)
@@ -258,7 +259,7 @@ function fire(beast, from, t, shooter, gun) {
 system.runInterval(guard("tower", () => {
   const now = system.currentTick;
   each("tower", allBeasts(), (beast) => {
-    const crew = rideable(beast).getRiders().filter((r) => GUN[r.typeId] && !unfit(r));   // TW-57
+    const crew = rideable(beast).getRiders().filter((r) => gunOf(r.typeId) && !unfit(r));   // TW-57
     if (!crew.length) return;
     const ready = crew.filter((m) => (nextShot.get(m.id) ?? 0) <= now);
     if (!ready.length) return;
@@ -272,7 +273,7 @@ system.runInterval(guard("tower", () => {
         }
         break;
       }
-      const gun = GUN[m.typeId];
+      const gun = gunOf(m.typeId);
       fire(beast, from, t, m, gun);
       nextShot.set(m.id, now + gun.every);
     }

@@ -9,7 +9,9 @@ const GUILDS_CROPS = ["barley", "bell_pepper", "blueberry", "cabbage", "chili_pe
   "mint", "oats", "onion", "peanut", "peas", "radish", "raspberry", "rice", "strawberry", "tomato", "turnip"];
 export const CROPS = new Map([
   vanilla("wheat"), vanilla("carrots"), vanilla("potatoes"), vanilla("beetroot"), vanilla("melon_stem"), vanilla("pumpkin_stem"),
-  ...GUILDS_CROPS.map((n) => [`guilds_farming:crop_${n}`, { state: "guilds_farming:age", min: 0, max: 3, soil: FARMLAND, from: "Guilds+" }]),
+  // Guilds+ 0.9.46 renamed them guildsplus:crop_<name> / guildsplus:age (0.0.43); 0.9.45 and older: guilds_farming:
+  ...GUILDS_CROPS.flatMap((n) => [["guildsplus", "guildsplus"], ["guilds_farming", "guilds_farming"]].map(([b, s]) =>
+    [`${b}:crop_${n}`, { state: `${s}:age`, min: 0, max: 3, soil: FARMLAND, from: "Guilds+" }])),
 ]);
 /** The crop's stage, or undefined if this block is not a registered crop (or its state can't be read). */
 export function stageOf(b) {

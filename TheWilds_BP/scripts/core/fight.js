@@ -13,7 +13,7 @@
 //   minimum gap between ANY two of its attacks (`gap`, ticks). Cooldowns live outside the fight, so a quick
 //   disengage/re-engage never resets them. `hold(e, ms)` keeps a creature out of fights for a while (a fleeing Broodling).
 import { world, system, EntityDamageCause } from "@minecraft/server";
-import { guard, dist, peaceful, sfx } from "./util.js";
+import { guard, dist, peaceful, sfx, isGuardType } from "./util.js";
 import { WILD } from "../wildlife_data.js";
 
 export const fightStats = { engaged: 0, warned: 0, attacks: 0, hits: 0, misses: 0, gaveUp: 0 };
@@ -46,7 +46,7 @@ export function clipId(e, sp, clip) {
 export function play(e, sp, clip, blend = 0.2) { const id = clipId(e, sp, clip); if (!id) return false; try { e.playAnimation(id, { blendOutTime: blend }); return true; } catch { return false; } }
 
 const survival = (p) => { try { const m = String(p.getGameMode()).toLowerCase(); return m !== "creative" && m !== "spectator"; } catch { return false; } };
-const isGuard = (x) => x.typeId.startsWith("guilds:merc_");
+const isGuard = (x) => isGuardType(x.typeId);
 const tamed = (x) => { try { return !!x.getComponent("minecraft:is_tamed"); } catch { return false; } };
 /** May this creature fight this entity at all? Players in survival/adventure, or hostile vanilla-style mobs. */
 export function fair(e, t) {

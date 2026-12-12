@@ -12,7 +12,7 @@
 //            tamed animals. 5 s cooldown.
 // Numbers are first-pass tuning (Director: not locked).
 import { world, system, EntityDamageCause } from "@minecraft/server";
-import { guard, dbg, dist, sfx } from "../core/util.js";
+import { guard, dbg, dist, sfx, isGuardType } from "../core/util.js";
 import { sees } from "../core/fight.js";
 
 const TB = "wilds:tuskbeast";
@@ -153,7 +153,7 @@ function charge(b, target) {
 }
 
 // ---- the driver's stomp: jump while driving
-const isGuard = (e) => e.typeId.startsWith("guilds:merc_");
+const isGuard = (e) => isGuardType(e.typeId);
 system.runInterval(guard("tusk.stomp", () => {
   const now = Date.now();
   for (const d of ["overworld", "nether", "the_end"]) {

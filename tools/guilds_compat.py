@@ -115,15 +115,22 @@ def main(gdir):
         if wl[k] != gl[k]: problems.append(f"lang {k}: Wilds '{wl[k]}' / Guilds+ '{gl[k]}'")
     # 6. the Guilds+ names The Wilds relies on (scripts/core/integration.js, tusk/*, core/crops.js)
     gbp = ids(guilds["BP"], "def")
-    need = {("minecraft:entity", "guilds:merc_archer"), ("minecraft:entity", "guilds:merc_crossbowman"),
-            ("minecraft:block", "guilds_farming:crop_corn")}
-    for k in sorted(need - set(gbp)): problems.append(f"Guilds+ no longer defines {k[1]} (The Wilds uses it)")
+    # 0.0.43: Guilds+ 0.9.46 moved to one namespace (guildsplus:); The Wilds accepts the old names (0.9.45 and older) and the new.
+    ns = next((n for n in ("guildsplus", "guilds") if ("minecraft:entity", f"{n}:merc_archer") in gbp), None)
+    crop = next((c for c in ("guildsplus:crop_corn", "guilds_farming:crop_corn") if ("minecraft:block", c) in gbp), None)
+    if not ns: problems.append("Guilds+ defines neither guildsplus:merc_archer nor guilds:merc_archer (The Wilds uses it)")
+    if not crop: problems.append("Guilds+ defines neither guildsplus:crop_corn nor guilds_farming:crop_corn (The Wilds uses it)")
     for m in ("merc_archer", "merc_crossbowman"):
-        rel = gbp.get(("minecraft:entity", f"guilds:{m}"))
-        if not rel: continue
+        if not ns: break
+        rel = gbp.get(("minecraft:entity", f"{ns}:{m}"))
+        if not rel: problems.append(f"Guilds+ no longer defines {ns}:{m} (The Wilds uses it)"); continue
         text = open(f"{guilds['BP']}/{rel}").read()
-        if '"guilds:stop"' not in text: problems.append(f"guilds:{m} has no guilds:stop event (howdah crew uses it)")
-        if '"ironhome_mercenary"' not in text: problems.append(f"guilds:{m} lost the ironhome_mercenary family (crew checks use it)")
+        if f'"{ns}:stop"' not in text: problems.append(f"{ns}:{m} has no {ns}:stop event (howdah crew uses it)")
+        if '"ironhome_mercenary"' not in text: problems.append(f"{ns}:{m} lost the ironhome_mercenary family (crew checks use it)")
+    if crop:
+        age = crop.split(":")[0] + ":age"
+        if age not in open(f"{guilds['BP']}/{gbp[('minecraft:block', crop)]}").read(): problems.append(f"{crop} has no {age} growth state (Kindlesprites use it)")
+    print(f"Guilds+ names in use: {ns}:merc_*, {crop}")
     scripts = " ".join(open(p, encoding="utf-8", errors="ignore").read() for p in glob.glob(f"{guilds['BP']}/scripts/**/*.js", recursive=True))
     for tag in ("ih_merc:", "guilds_member:"):
         if tag not in scripts: problems.append(f"Guilds+ scripts no longer write the {tag}<id> tag (The Wilds reads it)")

@@ -246,7 +246,7 @@ const TESTS = {
     const b = p.dimension.getEntities({ type: "wilds:tuskbeast", location: p.location, maxDistance: 24, closest: 1 })[0]; if (!b) return p.sendMessage("no beast");
     const h = b.getComponent("minecraft:health"), before = h.currentValue;
     let a;
-    if (who === "crew") a = b.getComponent("minecraft:rideable").getRiders().find((r) => r.typeId.startsWith("guilds:merc_"));
+    if (who === "crew") a = b.getComponent("minecraft:rideable").getRiders().find((r) => /^guilds(plus)?:merc_/.test(r.typeId));
     else if (who === "mounted") { const m = p.dimension.spawnEntity("minecraft:spider", { ...p.location, x: p.location.x + 6 }); a = p.dimension.spawnEntity("minecraft:skeleton", m.location); m.getComponent("minecraft:rideable").addRider(a); }
     else if (who === "other") a = p.dimension.getEntities({ families: ["ironhome_mercenary"], location: p.location, maxDistance: 48 }).find((m) => { const r = m.getComponent("minecraft:riding")?.entityRidingOn; return r?.typeId === "wilds:tuskbeast" && r.id !== b.id; });
     else a = p.dimension.getEntities({ families: ["ironhome_mercenary"], location: p.location, maxDistance: 32 }).find((m) => !m.getComponent("minecraft:riding"));

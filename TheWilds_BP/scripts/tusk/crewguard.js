@@ -10,16 +10,16 @@
 // is standing on a Tuskbeast. Guards on the ground keep normal Guilds+ behaviour.
 //
 // Stationary: a mounted guard cannot walk off anyway. The Guilds+ patrol loop still sends him "go to" orders every
-// 2 s, so every 2 s we send Guilds+'s own public event guilds:stop to mounted crew. That only uses their event and
+// 2 s, so every 2 s we send Guilds+'s own public event guilds:stop (guildsplus:stop from 0.9.46) to mounted crew. That only uses their event and
 // edits nothing. The clean fix is a two-line Guilds+ change: see GUILDS_PATCH_PROPOSAL.md.
-import { world, system, guard, dbg } from "../core/util.js";
+import { world, system, guard, dbg, RANGED_GUARDS, guardNs } from "../core/util.js";
 import { allBeasts } from "./seats.js";
 import { mayShoot } from "./target.js";
 import { onDamage } from "../core/damage.js";
 import { entityById } from "../core/util.js";
 
 const BEAST = "wilds:tuskbeast";
-const RANGED = new Set(["guilds:merc_archer", "guilds:merc_crossbowman"]);
+const RANGED = new Set(RANGED_GUARDS);
 const isCrewType = (e) => RANGED.has(e?.typeId) || (e?.isValid && e.matches({ families: ["wilds_archer"] }));
 const mountedOn = (e) => { try { return e.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
 export const guardStats = { blocked: 0, refunded: 0, mode: "none" };
@@ -56,6 +56,6 @@ world.afterEvents.entitySpawn.subscribe(guard("crew.native", (ev) => {
 system.runInterval(guard("crew.still", () => {
   for (const b of allBeasts()) {
     let riders; try { riders = b.getComponent("minecraft:rideable").getRiders(); } catch { continue; }
-    for (const r of riders) if (RANGED.has(r.typeId)) { try { r.triggerEvent("guilds:stop"); } catch { /* */ } }
+    for (const r of riders) if (RANGED.has(r.typeId)) { try { r.triggerEvent(`${guardNs(r.typeId)}:stop`); } catch { /* */ } }
   }
 }), 40);
