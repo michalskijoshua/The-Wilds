@@ -13,7 +13,7 @@ import { guard, dist, entitiesOf, sfx } from "../core/util.js";
 import { oniState } from "./oni.js";
 import { sees } from "../core/fight.js";
 
-const ONI = "wilds:oni_cairn", COLOSSUS = "wilds:meadow_colossus", SERPENT = "wilds:serpentwreath";
+const ONI = "thewilds:oni_cairn", COLOSSUS = "thewilds:meadow_colossus", SERPENT = "thewilds:serpentwreath";
 export const beingStats = { warnings: 0, blessings: 0, flowers: 0, curls: 0 };
 const anim = (e, key, clip) => { try { e.playAnimation(`animation.wilds_${key}.${clip}`, { blendOutTime: 0.3 }); } catch { /* */ } };
 const all = (type) => entitiesOf(type, 10);
@@ -51,7 +51,7 @@ function bless(c) {
   }), 40);
 }
 
-// ---- Meadow Colossus defence (TW34-01/16, 0.0.35): ONE saved state machine on the Colossus (wilds:colossus), with a
+// ---- Meadow Colossus defence (TW34-01/16, 0.0.35): ONE saved state machine on the Colossus (thewilds:colossus), with a
 // real-time deadline and a token, so saving, reopening or unloading at any moment never strands it:
 //   calm -> warning (1 s) -> curling (2 s clip) -> curled (30 s, can't be hurt) -> uncurling (2.7 s clip) -> calm
 //   calm -> striking (1 s tell + the blow) -> curling ...      (the same attacker again within 60 s of uncurling)
@@ -59,7 +59,7 @@ function bless(c) {
 // queued it (same token), to that attacker only, if they are still close, in the same dimension and not behind solid
 // cover; a blow whose moment passed while unloaded is dropped, never replayed. The once-a-second loop moves each loaded
 // Colossus on when its deadline passes and puts its native group (skin_id 1 = curled) in line with the state.
-const CST = "wilds:colossus";
+const CST = "thewilds:colossus";
 const cget = (c) => { try { const v = c.getDynamicProperty(CST); return v ? JSON.parse(v) : { s: "calm" }; } catch { return { s: "calm" }; } };
 const cset = (c, st) => { try { c.setDynamicProperty(CST, JSON.stringify(st)); } catch { /* */ } };
 const calm = (c) => cget(c).s === "calm";
@@ -71,14 +71,14 @@ function step(c) {
   const st = cget(c), now = Date.now();
   // native group in line with the state (idempotent): only curled/uncurling hold the boulder
   const wantCurled = st.s === "curled" || st.s === "uncurling";
-  if (wantCurled !== curledNow(c)) { try { c.triggerEvent(wantCurled ? "wilds:curl" : "wilds:uncurl"); } catch { /* */ } }
+  if (wantCurled !== curledNow(c)) { try { c.triggerEvent(wantCurled ? "thewilds:curl" : "thewilds:uncurl"); } catch { /* */ } }
   if (st.s === "calm" || now < (st.until ?? 0)) return;
   switch (st.s) {
     case "warning": beginCurl(c, st); break;
     case "striking": beginCurl(c, { ...st, target: undefined }); beingStats.strikesDropped = (beingStats.strikesDropped ?? 0) + 1; break;   // its timer was lost: no replay
-    case "curling": to(c, st, "curled", 30000); try { c.triggerEvent("wilds:curl"); } catch { /* */ } break;
+    case "curling": to(c, st, "curled", 30000); try { c.triggerEvent("thewilds:curl"); } catch { /* */ } break;
     case "curled": to(c, st, "uncurling", 2700); anim(c, "meadow_colossus", "uncurl"); break;
-    case "uncurling": cset(c, { s: "calm", aggr: st.aggr, upAt: now }); try { c.triggerEvent("wilds:uncurl"); } catch { /* */ } break;
+    case "uncurling": cset(c, { s: "calm", aggr: st.aggr, upAt: now }); try { c.triggerEvent("thewilds:uncurl"); } catch { /* */ } break;
     default: cset(c, { s: "calm" });
   }
 }
@@ -106,7 +106,7 @@ function strike(c, a, st0) {
     const now = cget(c); if (now.s !== "striking" || now.tok !== tok) return;   // superseded or reset: nothing lands
     const contact = { x: c.location.x + (a.location.x - c.location.x) * 0.6, y: a.location.y + 0.2, z: c.location.z + (a.location.z - c.location.z) * 0.6 };
     sfx(c.dimension, "wilds.meadow_colossus.smash", contact);
-    try { c.dimension.spawnParticle("wilds:colossus_dust", contact); } catch { /* */ }
+    try { c.dimension.spawnParticle("thewilds:colossus_dust", contact); } catch { /* */ }
     let survival = true; try { survival = a.typeId !== "minecraft:player" || !["creative", "spectator"].includes(String(a.getGameMode()).toLowerCase()); } catch { /* */ }
     if (a.isValid && survival && a.dimension.id === c.dimension.id && dist(a.location, c.location) <= (kick ? 4.5 : 7) && sees(c, a)) {
       let landed = false; try { landed = a.applyDamage(4, { cause: "entityAttack", damagingEntity: c }) !== false; } catch { /* */ }
@@ -120,7 +120,7 @@ function strike(c, a, st0) {
 }
 export const colossusState = (c) => JSON.stringify({ ...cget(c), curled: curledNow(c) });
 // small peaceful Wilds creatures nearby may wander over for a while (no spawning, no teleport; every 20 s)
-const VISITORS = ["wilds:bloomling", "wilds:shelltortoise", "wilds:tumbletusk"];
+const VISITORS = ["thewilds:bloomling", "thewilds:shelltortoise", "thewilds:tumbletusk"];
 system.runInterval(guard("colossus.visitors", () => {
   for (const c of all(COLOSSUS)) {
     if (!calm(c)) continue;                                               // not during its defence
@@ -136,8 +136,8 @@ system.runInterval(guard("colossus.visitors", () => {
 // Serpentwreath: a slow wide circle around its anchor (set where it first appeared)
 system.runInterval(guard("serpent", () => {
   for (const s of entitiesOf(SERPENT, 0)) {
-    let a = s.getDynamicProperty("wilds:anchor");
-    if (!a) { a = JSON.stringify({ x: s.location.x, y: s.location.y, z: s.location.z }); s.setDynamicProperty("wilds:anchor", a); }
+    let a = s.getDynamicProperty("thewilds:anchor");
+    if (!a) { a = JSON.stringify({ x: s.location.x, y: s.location.y, z: s.location.z }); s.setDynamicProperty("thewilds:anchor", a); }
     const c = JSON.parse(a), t = (system.currentTick / 20) * 0.08 + (s.id.length % 7);
     const next = { x: c.x + Math.cos(t) * 24, y: c.y + Math.sin(t * 0.5) * 3, z: c.z + Math.sin(t) * 24 };
     const ahead = { x: c.x + Math.cos(t + 0.2) * 24, y: next.y, z: c.z + Math.sin(t + 0.2) * 24 };

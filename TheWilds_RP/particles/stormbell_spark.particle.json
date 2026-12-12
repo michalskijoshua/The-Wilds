@@ -53,7 +53,7 @@
         "material": "particles_add",
         "texture": "textures/particle/wilds/stormbell_spark"
       },
-      "identifier": "wilds:stormbell_spark"
+      "identifier": "thewilds:stormbell_spark"
     }
   }
 }

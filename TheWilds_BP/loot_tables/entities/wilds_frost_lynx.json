@@ -5,7 +5,7 @@
       "entries": [
         {
           "type": "item",
-          "name": "wilds:fur",
+          "name": "thewilds:fur",
           "weight": 1,
           "functions": [
             {

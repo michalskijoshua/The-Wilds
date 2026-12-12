@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:hoarfrost_axe_fur_snow_white"
+      "identifier": "thewilds:hoarfrost_axe_fur_snow_white"
     },
     "tags": [
       "crafting_table"
@@ -17,7 +17,7 @@
         "item": "minecraft:iron_ingot"
       },
       "F": {
-        "item": "wilds:fur_snow_white"
+        "item": "thewilds:fur_snow_white"
       },
       "P": {
         "item": "minecraft:packed_ice"
@@ -32,7 +32,7 @@
       }
     ],
     "result": {
-      "item": "wilds:hoarfrost_axe",
+      "item": "thewilds:hoarfrost_axe",
       "count": 1
     }
   }

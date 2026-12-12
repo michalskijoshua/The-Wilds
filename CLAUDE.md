@@ -1,6 +1,6 @@
 # The Wilds: rules of the house
 
-A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.42**.
+A Minecraft **Bedrock** add-on: wild creatures, companions, mounts and landmark wonders. Version **0.0.43**.
 Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works alone; Guilds+ is detected at runtime.
 
 ## Who's who
@@ -14,20 +14,20 @@ Companion add-on: **Guilds+** (`michalskijoshua/GuildsPlus`). The Wilds works al
   migration code. Unapproved designs stay pending; don't invent gameplay the docs mark OPEN.
 
 ## Rules
-- Every id, event, world key, tag and script event starts with `wilds:`. Never edit Guilds+ or vanilla definitions.
+- Every id, event, world key, tag and script event starts with `thewilds:`. Never edit Guilds+ or vanilla definitions.
   A needed Guilds+ change becomes a written proposal (`GUILDS_PATCH_PROPOSAL.md`).
 - No experimental toggles. Scripts: `@minecraft/server` 2.6.0, `-ui` 2.0.0, min engine 1.26.10.
 - **Looks switch on vanilla queries only** (`q.variant`, `q.mark_variant`, `q.skin_id`), never entity properties.
   No `q.attack_time` in client files (Android).
 - **Component groups:** removing a group strips its components outright. Groups that swap (e.g. the Kindlesprite
   modes) must each carry the full set of components they touch.
-- Records are the truth (`core/store.js` one property per record; Kindlesprite `wilds:ks:<bond>`): change them first,
+- Records are the truth (`core/store.js` one property per record; Kindlesprite `thewilds:ks:<bond>`): change them first,
   then entities and items; never infer death from an unloaded lookup.
 
 ## Build and test
 ```bash
 python3 tools/kindlesprite_build.py      # (and lynx_build, armour_build, landmark_build, egg_build, wildlife_build ...)
-python3 tools/set_version.py 0.0.42      # bump for every build handed to the Director
+python3 tools/set_version.py 0.0.43      # bump for every build handed to the Director
 bash tools/package.sh                    # dist/TheWilds_v<ver>.mcaddon (runs tools/check_pack.py first)
 bash tools/tests/run.sh                  # unit tests
 python3 tools/guilds_compat.py <GuildsPlus>/build    # after Guilds+: NO_PACKAGE=1 python3 tools/combine.py

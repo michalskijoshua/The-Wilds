@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:crag_cleaver"
+      "identifier": "thewilds:crag_cleaver"
     },
     "tags": [
       "crafting_table"
@@ -29,7 +29,7 @@
       }
     ],
     "result": {
-      "item": "wilds:crag_cleaver",
+      "item": "thewilds:crag_cleaver",
       "count": 1
     }
   }

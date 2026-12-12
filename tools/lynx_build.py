@@ -30,7 +30,7 @@ phase2 = json.load(open(f"{SRC}/frost_lynx_phase_ii.animation.json"))
 clips2 = ["injured_rest", "injured_limp", "injured_recover", "knocked_out_down", "knocked_out_hold", "knocked_out_recover"]
 for c in clips2: assert A(c) in phase2["animations"], c
 entity = {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-    "identifier": "wilds:frost_lynx", "materials": {"default": "entity_alphatest"},
+    "identifier": "thewilds:frost_lynx", "materials": {"default": "entity_alphatest"},
     "textures": {"silver": "textures/entity/frost_lynx/frost_lynx", "snow_white": "textures/entity/frost_lynx/frost_lynx_snow_white", "copperwood": "textures/entity/frost_lynx/frost_lynx_copperwood"},
     "geometry": {"default": "geometry.wilds_frost_lynx"},
     "animations": {"face_forward": A("face_forward"), "move": "controller.animation.wilds.frost_lynx.move",

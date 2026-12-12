@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:carapax_duneglass_chestplate"
+      "identifier": "thewilds:carapax_duneglass_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:carapex_scute_duneglass"
+        "item": "thewilds:carapex_scute_duneglass"
       }
     },
     "unlock": [
       {
-        "item": "wilds:carapex_scute_duneglass"
+        "item": "thewilds:carapex_scute_duneglass"
       }
     ],
     "result": {
-      "item": "wilds:carapax_duneglass_chestplate",
+      "item": "thewilds:carapax_duneglass_chestplate",
       "count": 1
     }
   }

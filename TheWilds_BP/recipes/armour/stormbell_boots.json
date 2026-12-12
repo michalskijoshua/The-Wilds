@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:stormbell_boots"
+      "identifier": "thewilds:stormbell_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:stormbell_plate"
+        "item": "thewilds:stormbell_plate"
       }
     },
     "unlock": [
       {
-        "item": "wilds:stormbell_plate"
+        "item": "thewilds:stormbell_plate"
       }
     ],
     "result": {
-      "item": "wilds:stormbell_boots",
+      "item": "thewilds:stormbell_boots",
       "count": 1
     }
   }

@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:sunforged_paladin_chestplate"
+      "identifier": "thewilds:sunforged_paladin_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:sunforged_plate"
+        "item": "thewilds:sunforged_plate"
       }
     },
     "unlock": [
       {
-        "item": "wilds:sunforged_plate"
+        "item": "thewilds:sunforged_plate"
       }
     ],
     "result": {
-      "item": "wilds:sunforged_paladin_chestplate",
+      "item": "thewilds:sunforged_paladin_chestplate",
       "count": 1
     }
   }

@@ -2,52 +2,52 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:shelltortoise",
+      "identifier": "thewilds:shelltortoise",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "minecraft:variant": {
           "value": 0
         }
       },
-      "wilds:var_canopyback": {
+      "thewilds:var_canopyback": {
         "minecraft:variant": {
           "value": 1
         }
       },
-      "wilds:var_claycrest": {
+      "thewilds:var_claycrest": {
         "minecraft:variant": {
           "value": 2
         }
       },
-      "wilds:var_cragback": {
+      "thewilds:var_cragback": {
         "minecraft:variant": {
           "value": 3
         }
       },
-      "wilds:var_duneback": {
+      "thewilds:var_duneback": {
         "minecraft:variant": {
           "value": 4
         }
       },
-      "wilds:var_petalcap": {
+      "thewilds:var_petalcap": {
         "minecraft:variant": {
           "value": 5
         }
       },
-      "wilds:var_snowcap": {
+      "thewilds:var_snowcap": {
         "minecraft:variant": {
           "value": 6
         }
       },
-      "wilds:var_sporeback": {
+      "thewilds:var_sporeback": {
         "minecraft:variant": {
           "value": 7
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 40,
@@ -59,10 +59,10 @@
           }
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "minecraft:persistent": {}
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -88,7 +88,7 @@
           "priority": 0
         }
       },
-      "wilds:mode_1": {
+      "thewilds:mode_1": {
         "minecraft:mark_variant": {
           "value": 1
         },
@@ -142,183 +142,183 @@
       }
     },
     "events": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "remove": {
           "component_groups": [
-            "wilds:var_canopyback",
-            "wilds:var_claycrest",
-            "wilds:var_cragback",
-            "wilds:var_duneback",
-            "wilds:var_petalcap",
-            "wilds:var_snowcap",
-            "wilds:var_sporeback"
+            "thewilds:var_canopyback",
+            "thewilds:var_claycrest",
+            "thewilds:var_cragback",
+            "thewilds:var_duneback",
+            "thewilds:var_petalcap",
+            "thewilds:var_snowcap",
+            "thewilds:var_sporeback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_original"
+            "thewilds:var_original"
           ]
         }
       },
-      "wilds:var_canopyback": {
+      "thewilds:var_canopyback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_claycrest",
-            "wilds:var_cragback",
-            "wilds:var_duneback",
-            "wilds:var_petalcap",
-            "wilds:var_snowcap",
-            "wilds:var_sporeback"
+            "thewilds:var_original",
+            "thewilds:var_claycrest",
+            "thewilds:var_cragback",
+            "thewilds:var_duneback",
+            "thewilds:var_petalcap",
+            "thewilds:var_snowcap",
+            "thewilds:var_sporeback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_canopyback"
+            "thewilds:var_canopyback"
           ]
         }
       },
-      "wilds:var_claycrest": {
+      "thewilds:var_claycrest": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_canopyback",
-            "wilds:var_cragback",
-            "wilds:var_duneback",
-            "wilds:var_petalcap",
-            "wilds:var_snowcap",
-            "wilds:var_sporeback"
+            "thewilds:var_original",
+            "thewilds:var_canopyback",
+            "thewilds:var_cragback",
+            "thewilds:var_duneback",
+            "thewilds:var_petalcap",
+            "thewilds:var_snowcap",
+            "thewilds:var_sporeback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_claycrest"
+            "thewilds:var_claycrest"
           ]
         }
       },
-      "wilds:var_cragback": {
+      "thewilds:var_cragback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_canopyback",
-            "wilds:var_claycrest",
-            "wilds:var_duneback",
-            "wilds:var_petalcap",
-            "wilds:var_snowcap",
-            "wilds:var_sporeback"
+            "thewilds:var_original",
+            "thewilds:var_canopyback",
+            "thewilds:var_claycrest",
+            "thewilds:var_duneback",
+            "thewilds:var_petalcap",
+            "thewilds:var_snowcap",
+            "thewilds:var_sporeback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_cragback"
+            "thewilds:var_cragback"
           ]
         }
       },
-      "wilds:var_duneback": {
+      "thewilds:var_duneback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_canopyback",
-            "wilds:var_claycrest",
-            "wilds:var_cragback",
-            "wilds:var_petalcap",
-            "wilds:var_snowcap",
-            "wilds:var_sporeback"
+            "thewilds:var_original",
+            "thewilds:var_canopyback",
+            "thewilds:var_claycrest",
+            "thewilds:var_cragback",
+            "thewilds:var_petalcap",
+            "thewilds:var_snowcap",
+            "thewilds:var_sporeback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_duneback"
+            "thewilds:var_duneback"
           ]
         }
       },
-      "wilds:var_petalcap": {
+      "thewilds:var_petalcap": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_canopyback",
-            "wilds:var_claycrest",
-            "wilds:var_cragback",
-            "wilds:var_duneback",
-            "wilds:var_snowcap",
-            "wilds:var_sporeback"
+            "thewilds:var_original",
+            "thewilds:var_canopyback",
+            "thewilds:var_claycrest",
+            "thewilds:var_cragback",
+            "thewilds:var_duneback",
+            "thewilds:var_snowcap",
+            "thewilds:var_sporeback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_petalcap"
+            "thewilds:var_petalcap"
           ]
         }
       },
-      "wilds:var_snowcap": {
+      "thewilds:var_snowcap": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_canopyback",
-            "wilds:var_claycrest",
-            "wilds:var_cragback",
-            "wilds:var_duneback",
-            "wilds:var_petalcap",
-            "wilds:var_sporeback"
+            "thewilds:var_original",
+            "thewilds:var_canopyback",
+            "thewilds:var_claycrest",
+            "thewilds:var_cragback",
+            "thewilds:var_duneback",
+            "thewilds:var_petalcap",
+            "thewilds:var_sporeback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_snowcap"
+            "thewilds:var_snowcap"
           ]
         }
       },
-      "wilds:var_sporeback": {
+      "thewilds:var_sporeback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_canopyback",
-            "wilds:var_claycrest",
-            "wilds:var_cragback",
-            "wilds:var_duneback",
-            "wilds:var_petalcap",
-            "wilds:var_snowcap"
+            "thewilds:var_original",
+            "thewilds:var_canopyback",
+            "thewilds:var_claycrest",
+            "thewilds:var_cragback",
+            "thewilds:var_duneback",
+            "thewilds:var_petalcap",
+            "thewilds:var_snowcap"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_sporeback"
+            "thewilds:var_sporeback"
           ]
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:keep"
+            "thewilds:keep"
           ]
         }
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "remove": {
           "component_groups": [
-            "wilds:mode_1"
+            "thewilds:mode_1"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:mode_1": {
+      "thewilds:mode_1": {
         "remove": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_1"
+            "thewilds:mode_1"
           ]
         }
       },
@@ -332,7 +332,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_snowcap"
+                "thewilds:var_snowcap"
               ]
             }
           },
@@ -366,7 +366,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_sporeback"
+                "thewilds:var_sporeback"
               ]
             }
           },
@@ -409,7 +409,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_canopyback"
+                "thewilds:var_canopyback"
               ]
             }
           },
@@ -461,7 +461,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_duneback"
+                "thewilds:var_duneback"
               ]
             }
           },
@@ -522,7 +522,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_petalcap"
+                "thewilds:var_petalcap"
               ]
             }
           },
@@ -606,7 +606,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_cragback"
+                "thewilds:var_cragback"
               ]
             }
           },
@@ -699,7 +699,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_claycrest"
+                "thewilds:var_claycrest"
               ]
             }
           },
@@ -805,7 +805,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
@@ -883,89 +883,89 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:ground"
+                "thewilds:wild",
+                "thewilds:ground"
               ]
             }
           }
         ]
       },
-      "wilds:spawn_original": {
+      "thewilds:spawn_original": {
         "add": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_original",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_canopyback": {
+      "thewilds:spawn_canopyback": {
         "add": {
           "component_groups": [
-            "wilds:var_canopyback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_canopyback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_claycrest": {
+      "thewilds:spawn_claycrest": {
         "add": {
           "component_groups": [
-            "wilds:var_claycrest",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_claycrest",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_cragback": {
+      "thewilds:spawn_cragback": {
         "add": {
           "component_groups": [
-            "wilds:var_cragback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_cragback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_duneback": {
+      "thewilds:spawn_duneback": {
         "add": {
           "component_groups": [
-            "wilds:var_duneback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_duneback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_petalcap": {
+      "thewilds:spawn_petalcap": {
         "add": {
           "component_groups": [
-            "wilds:var_petalcap",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_petalcap",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_snowcap": {
+      "thewilds:spawn_snowcap": {
         "add": {
           "component_groups": [
-            "wilds:var_snowcap",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_snowcap",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_sporeback": {
+      "thewilds:spawn_sporeback": {
         "add": {
           "component_groups": [
-            "wilds:var_sporeback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_sporeback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       }

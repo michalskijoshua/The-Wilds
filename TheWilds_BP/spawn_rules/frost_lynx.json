@@ -2,7 +2,7 @@
   "format_version": "1.8.0",
   "minecraft:spawn_rules": {
     "description": {
-      "identifier": "wilds:frost_lynx",
+      "identifier": "thewilds:frost_lynx",
       "population_control": "animal"
     },
     "conditions": [

@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:basalt_leggings"
+      "identifier": "thewilds:basalt_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:tempered_basalt_plate"
+        "item": "thewilds:tempered_basalt_plate"
       }
     },
     "unlock": [
       {
-        "item": "wilds:tempered_basalt_plate"
+        "item": "thewilds:tempered_basalt_plate"
       }
     ],
     "result": {
-      "item": "wilds:basalt_leggings",
+      "item": "thewilds:basalt_leggings",
       "count": 1
     }
   }

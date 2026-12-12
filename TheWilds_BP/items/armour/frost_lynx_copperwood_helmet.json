@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
-      "identifier": "wilds:frost_lynx_copperwood_helmet",
+      "identifier": "thewilds:frost_lynx_copperwood_helmet",
       "menu_category": {
         "category": "equipment",
         "group": "minecraft:item.helmet"
@@ -11,7 +11,7 @@
     "components": {
       "minecraft:icon": "wilds_frost_lynx_copperwood_helmet",
       "minecraft:display_name": {
-        "value": "item.wilds:frost_lynx_copperwood_helmet.name"
+        "value": "item.thewilds:frost_lynx_copperwood_helmet.name"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {
@@ -29,7 +29,7 @@
         "repair_items": [
           {
             "items": [
-              "wilds:fur_copperwood"
+              "thewilds:fur_copperwood"
             ],
             "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"
           }
@@ -38,9 +38,9 @@
       "minecraft:tags": {
         "tags": [
           "minecraft:is_armor",
-          "wilds:armour",
-          "wilds:armour_frost_lynx_copperwood",
-          "wilds:armour_family_frost_lynx"
+          "thewilds:armour",
+          "thewilds:armour_frost_lynx_copperwood",
+          "thewilds:armour_family_frost_lynx"
         ]
       }
     }

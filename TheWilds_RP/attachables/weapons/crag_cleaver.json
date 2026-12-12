@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "wilds:crag_cleaver",
+      "identifier": "thewilds:crag_cleaver",
       "materials": {
         "default": "entity_alphatest",
         "enchanted": "entity_alphatest_glint"

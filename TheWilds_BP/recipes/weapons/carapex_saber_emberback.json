@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:carapex_saber_emberback"
+      "identifier": "thewilds:carapex_saber_emberback"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "S": {
-        "item": "wilds:carapex_scute_emberback"
+        "item": "thewilds:carapex_scute_emberback"
       },
       "I": {
         "item": "minecraft:iron_ingot"
@@ -22,11 +22,11 @@
     },
     "unlock": [
       {
-        "item": "wilds:carapex_scute_emberback"
+        "item": "thewilds:carapex_scute_emberback"
       }
     ],
     "result": {
-      "item": "wilds:carapex_saber",
+      "item": "thewilds:carapex_saber",
       "count": 1
     }
   }

@@ -14,7 +14,7 @@ import { playTicks } from "./clock.js";
 const now = () => playTicks();                         // our own play clock (getAbsoluteTime stops with the daylight cycle off)
 export const LIFE = new Map();            // typeId -> { breedItems:Set, grow: ticks, rest: ticks, growEvent, onBirth?(baby, parents) }
 export const LOVE = 700;                  // a little over vanilla's 30 s in love
-export function registerLife(typeId, cfg) { LIFE.set(typeId, { rest: 6000, grow: 24000, growEvent: "wilds:grow_up", ...cfg, breedItems: new Set(cfg.breedItems) }); }
+export function registerLife(typeId, cfg) { LIFE.set(typeId, { rest: 6000, grow: 24000, growEvent: "thewilds:grow_up", ...cfg, breedItems: new Set(cfg.breedItems) }); }
 export const isBaby = (e) => { try { return !!e.getComponent("minecraft:is_baby"); } catch { return false; } };
 export const lifeStats = { fed: 0, refused: 0, births: 0, grown: 0, babyFed: 0 };
 
@@ -30,17 +30,17 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
       try { used = String(p.getGameMode()).toLowerCase() === "creative"; } catch { /* */ }
       if (!used) { try { const now = p.getComponent("minecraft:inventory").container.getItem(slot); used = (now?.typeId === id ? now.amount : 0) === before - 1; } catch { /* */ } }
       if (!used) return;
-      const at = t.getDynamicProperty("wilds:born_at"); if (at !== undefined) { t.setDynamicProperty("wilds:born_at", at - cfg.grow / 10); lifeStats.babyFed++; }
+      const at = t.getDynamicProperty("thewilds:born_at"); if (at !== undefined) { t.setDynamicProperty("thewilds:born_at", at - cfg.grow / 10); lifeStats.babyFed++; }
     });
     return;
   }
-  const bred = t.getDynamicProperty("wilds:bred_at");
+  const bred = t.getDynamicProperty("thewilds:bred_at");
   if (bred !== undefined && now() - bred < cfg.rest) {
     e.cancel = true; lifeStats.refused++;
     const p = e.player; system.run(() => { try { p.sendMessage("§7It needs a rest before it can have another baby."); } catch { /* */ } });
     return;
   }
-  system.run(() => { if (t.isValid) { t.setDynamicProperty("wilds:fed_at", now()); lifeStats.fed++; } });
+  system.run(() => { if (t.isValid) { t.setDynamicProperty("thewilds:fed_at", now()); lifeStats.fed++; } });
 });
 
 /** The real parents of a newborn: the adults of its kind fed within LOVE ticks nearby, but only when that is exactly
@@ -49,15 +49,15 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
 export function parentsOf(baby) {
   const t = now();
   const fed = baby.dimension.getEntities({ type: baby.typeId, location: baby.location, maxDistance: 6 })
-    .filter((x) => x.id !== baby.id && !isBaby(x) && t - (x.getDynamicProperty("wilds:fed_at") ?? -1e9) <= LOVE);
+    .filter((x) => x.id !== baby.id && !isBaby(x) && t - (x.getDynamicProperty("thewilds:fed_at") ?? -1e9) <= LOVE);
   if (fed.length !== 2) { if (fed.length > 2) lifeStats.ambiguous = (lifeStats.ambiguous ?? 0) + 1; return []; }
   return fed;
 }
 /** Call when a baby appears from breeding. Returns its parents (maybe fewer than 2 if they can't be found). */
 export function born(baby) {
   const cfg = LIFE.get(baby.typeId), parents = parentsOf(baby), t = now();
-  for (const p of parents) { p.setDynamicProperty("wilds:bred_at", t); p.setDynamicProperty("wilds:fed_at", undefined); }
-  baby.setDynamicProperty("wilds:born_at", t);
+  for (const p of parents) { p.setDynamicProperty("thewilds:bred_at", t); p.setDynamicProperty("thewilds:fed_at", undefined); }
+  baby.setDynamicProperty("thewilds:born_at", t);
   lifeStats.births++;
   cfg?.onBirth?.(baby, parents);
   return parents;
@@ -68,8 +68,8 @@ system.runInterval(guard("growing", () => {
     let list; try { list = world.getDimension(d).getEntities({ type }); } catch { continue; }
     for (const b of list) {
       try {
-        const at = b.getDynamicProperty("wilds:born_at"); if (at === undefined || !isBaby(b)) continue;
-        if (t - at >= cfg.grow) { b.triggerEvent(cfg.growEvent); b.setDynamicProperty("wilds:born_at", undefined); lifeStats.grown++; }
+        const at = b.getDynamicProperty("thewilds:born_at"); if (at === undefined || !isBaby(b)) continue;
+        if (t - at >= cfg.grow) { b.triggerEvent(cfg.growEvent); b.setDynamicProperty("thewilds:born_at", undefined); lifeStats.grown++; }
       } catch (err) { dbg(`growing ${type}: ${err}`); }                       // TW-54: one bad entity never stops the rest
     }
   }
@@ -80,9 +80,9 @@ export function snapshot(e) {
   const cfg = LIFE.get(e.typeId), t = now(), s = { name: e.nameTag || undefined };
   if (!cfg) return s;
   s.baby = isBaby(e);
-  const at = e.getDynamicProperty("wilds:born_at");
+  const at = e.getDynamicProperty("thewilds:born_at");
   if (s.baby) s.growLeft = Math.max(1, cfg.grow - (at === undefined ? 0 : t - at));
-  const bred = e.getDynamicProperty("wilds:bred_at");
+  const bred = e.getDynamicProperty("thewilds:bred_at");
   if (bred !== undefined && t - bred < cfg.rest) s.restLeft = cfg.rest - (t - bred);
   return s;
 }
@@ -92,6 +92,6 @@ export function restore(e, s) {
   if (s.name) e.nameTag = s.name;
   const cfg = LIFE.get(e.typeId); if (!cfg) return;
   const t = now();
-  if (s.baby) e.setDynamicProperty("wilds:born_at", t - (cfg.grow - s.growLeft));
-  if (s.restLeft) e.setDynamicProperty("wilds:bred_at", t - (cfg.rest - s.restLeft));
+  if (s.baby) e.setDynamicProperty("thewilds:born_at", t - (cfg.grow - s.growLeft));
+  if (s.restLeft) e.setDynamicProperty("thewilds:bred_at", t - (cfg.rest - s.restLeft));
 }

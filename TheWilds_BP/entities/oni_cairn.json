@@ -2,12 +2,12 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:oni_cairn",
+      "identifier": "thewilds:oni_cairn",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:calm": {
+      "thewilds:calm": {
         "minecraft:skin_id": {
           "value": 0
         },
@@ -36,7 +36,7 @@
           "priority": 5
         }
       },
-      "wilds:trial": {
+      "thewilds:trial": {
         "minecraft:skin_id": {
           "value": 1
         },
@@ -65,7 +65,7 @@
           "hud_range": 32
         }
       },
-      "wilds:dormant": {
+      "thewilds:dormant": {
         "minecraft:skin_id": {
           "value": 2
         },
@@ -86,46 +86,46 @@
       "minecraft:entity_spawned": {
         "add": {
           "component_groups": [
-            "wilds:calm"
+            "thewilds:calm"
           ]
         }
       },
-      "wilds:calm": {
+      "thewilds:calm": {
         "remove": {
           "component_groups": [
-            "wilds:trial",
-            "wilds:dormant"
+            "thewilds:trial",
+            "thewilds:dormant"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:calm"
+            "thewilds:calm"
           ]
         }
       },
-      "wilds:trial": {
+      "thewilds:trial": {
         "remove": {
           "component_groups": [
-            "wilds:calm",
-            "wilds:dormant"
+            "thewilds:calm",
+            "thewilds:dormant"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:trial"
+            "thewilds:trial"
           ]
         }
       },
-      "wilds:dormant": {
+      "thewilds:dormant": {
         "remove": {
           "component_groups": [
-            "wilds:calm",
-            "wilds:trial"
+            "thewilds:calm",
+            "thewilds:trial"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:dormant"
+            "thewilds:dormant"
           ]
         }
       }

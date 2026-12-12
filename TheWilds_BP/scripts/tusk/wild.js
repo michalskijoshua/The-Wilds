@@ -20,7 +20,7 @@ export const kindOf = (biome) => Object.keys(KIND_BIOMES).find((k) => KIND_BIOME
 // The shared square spawner (TW-05).
 export const tuskSpawner = squareSpawner({
   key: "tuskbeast", square: SQUARE, returnMs: RETURN_MS, fits: (b) => BIOMES.includes(b), minR: 32, maxR: 40,
-  spawn: (dim, spot) => dim.spawnEntity("wilds:tuskbeast", spot),
+  spawn: (dim, spot) => dim.spawnEntity("thewilds:tuskbeast", spot),
 });
 export const wildVisit = (p) => tuskSpawner.visit(p);
 export const wildTaken = (beast) => squareTaken(beast);
@@ -29,10 +29,10 @@ export const wildAge = (p, ms) => p.sendMessage(tuskSpawner.age(p, ms));
 
 // every new Tuskbeast takes its biome's kind (look), once
 world.afterEvents.entitySpawn.subscribe(guard("kind", (e) => {
-  const b = e.entity; if (b?.typeId !== "wilds:tuskbeast") return;
+  const b = e.entity; if (b?.typeId !== "thewilds:tuskbeast") return;
   system.runTimeout(guard("kind2", () => {
-    if (!b.isValid || b.getDynamicProperty("wilds:kind")) return;
+    if (!b.isValid || b.getDynamicProperty("thewilds:kind")) return;
     const k = kindOf(biomeAt(b.dimension, b.location)) ?? "savanna";
-    b.triggerEvent(`wilds:kind_${k}`); b.setDynamicProperty("wilds:kind", k);
+    b.triggerEvent(`thewilds:kind_${k}`); b.setDynamicProperty("thewilds:kind", k);
   }), 2);
 }));

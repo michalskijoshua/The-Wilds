@@ -17,25 +17,25 @@ import { squareTaken } from "./core/spawner.js";
 import { spawnSeed, dismissZombies } from "./aether/life.js";
 import { spawnBloomling, LOOKS as BLOOM_LOOKS } from "./bloomling.js";
 
-export const EMPTY = "wilds:cage";
+export const EMPTY = "thewilds:cage";
 export const WILT_TICKS = 30 * 60 * 20;                    // 30 minutes of play time
 const SEED_FORMS = ["original", "bloom", "withered"];
 export const CAGEABLE = {
-  "wilds:aetherseed": {
+  "thewilds:aetherseed": {
     kind: "aetherseed", looks: SEED_FORMS,
-    lookOf: (e) => SEED_FORMS[e.getProperty("wilds:form")] ?? "original",
+    lookOf: (e) => SEED_FORMS[e.getProperty("thewilds:form")] ?? "original",
     before: (e) => { dismissZombies(e); unhome(e); },          // a caged seed leaves its Roost
     wilt: (look, kept) => (look !== "withered" && kept > WILT_TICKS ? "withered" : look),
     release: (dim, at, look) => spawnSeed(dim, { x: at.x, y: at.y + 1, z: at.z }, look),
   },
-  "wilds:bloomling": {
+  "thewilds:bloomling": {
     kind: "bloomling", looks: BLOOM_LOOKS,
     lookOf: (e) => BLOOM_LOOKS[e.getComponent("minecraft:mark_variant")?.value ?? 0] ?? "original",
     release: (dim, at, look, state) => spawnBloomling(dim, at, look, false, !!state?.baby),
   },
 };
 const byKind = Object.fromEntries(Object.values(CAGEABLE).map((d) => [d.kind, d]));
-export const fullCageId = (kind, look) => `wilds:cage_${kind}_${look}`;
+export const fullCageId = (kind, look) => `thewilds:cage_${kind}_${look}`;
 const parseFull = (id) => { for (const d of Object.values(CAGEABLE)) for (const l of d.looks) if (id === fullCageId(d.kind, l)) return { def: d, look: l }; return undefined; };
 export const cageStats = { caught: 0, released: 0, wilted: 0 };
 
@@ -46,10 +46,10 @@ export function cageItem(e) {
   const look = def.lookOf(e), h = e.getComponent("minecraft:health");
   const hp = Math.max(1, Math.round(h?.currentValue ?? 1)), max = Math.round(h?.effectiveMax ?? hp);
   const item = new ItemStack(fullCageId(def.kind, look), 1);
-  item.setDynamicProperty("wilds:hp", hp);
-  item.setDynamicProperty("wilds:caught", playTicks());
+  item.setDynamicProperty("thewilds:hp", hp);
+  item.setDynamicProperty("thewilds:caught", playTicks());
   const st = snapshot(e);                                  // TW-39/40: name, baby, growth left, breeding rest left
-  item.setDynamicProperty("wilds:state", JSON.stringify(st));
+  item.setDynamicProperty("thewilds:state", JSON.stringify(st));
   // TW-85 (0.0.29): the cage's own name says species and look; the lore adds its name, health, age and a warning
   // for Original/Bloom Aetherseeds (no live countdown, no inventory scanning).
   item.setLore([...(st.name ? [`§f"${st.name}"`] : []), `§7Health ${hp}/${max}`, st.baby ? "§7Baby" : "§7Adult",
@@ -70,13 +70,13 @@ export function capture(e) { const item = cageItem(e); if (item) takeIn(e); retu
 /** Lets the creature out at a spot. Returns the creature. */
 export function release(item, dim, at) {
   const p = parseFull(item.typeId); if (!p) return undefined;
-  const caught = item.getDynamicProperty("wilds:caught"), kept = caught === undefined ? 0 : Math.max(0, playTicks() - caught);   // older cages (absolute time) count as fresh
+  const caught = item.getDynamicProperty("thewilds:caught"), kept = caught === undefined ? 0 : Math.max(0, playTicks() - caught);   // older cages (absolute time) count as fresh
   const look = p.def.wilt ? p.def.wilt(p.look, kept) : p.look;
   if (look !== p.look) cageStats.wilted++;
-  let st; try { st = JSON.parse(item.getDynamicProperty("wilds:state") ?? "{}"); } catch { st = {}; }
+  let st; try { st = JSON.parse(item.getDynamicProperty("thewilds:state") ?? "{}"); } catch { st = {}; }
   const e = p.def.release(dim, at, look, st);
   restore(e, st);
-  const hp = item.getDynamicProperty("wilds:hp"), h = e.getComponent("minecraft:health");
+  const hp = item.getDynamicProperty("thewilds:hp"), h = e.getComponent("minecraft:health");
   if (hp !== undefined && h) h.setCurrentValue(Math.min(h.effectiveMax, hp));
   cageStats.released++;
   return e;
@@ -111,10 +111,10 @@ export function catchWith(p, slot, t) {
 // Releasing: the full cage in the slot that was used must still be the same cage (same catch time); the creature
 // comes out first, and only then does the full cage turn into an empty one.
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
-  const id = e.itemStack?.typeId; if (!id?.startsWith("wilds:cage_") || !e.isFirstEvent) return;
+  const id = e.itemStack?.typeId; if (!id?.startsWith("thewilds:cage_") || !e.isFirstEvent) return;
   e.cancel = true;
   const p = e.player, b = e.block, f = e.blockFace, slot = p.selectedSlotIndex;
-  const caught = e.itemStack.getDynamicProperty("wilds:caught");
+  const caught = e.itemStack.getDynamicProperty("thewilds:caught");
   const off = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] }[f] ?? [0, 1, 0];
   const at = { x: b.location.x + off[0] + 0.5, y: b.location.y + off[1], z: b.location.z + off[2] + 0.5 };
   system.run(guard("cage.release", () => releaseWith(p, slot, id, caught, at)));
@@ -129,7 +129,7 @@ function openColumn(dim, at, h) {
 }
 /** One release, re-checked now (TW-03): same slot, same cage (same catch time), close enough, room for it. */
 export function releaseWith(p, slot, id, caught, at) {
-  const h = heldAt(p, slot, id); if (!h || h.it.getDynamicProperty("wilds:caught") !== caught) return "that cage is not in that slot any more";
+  const h = heldAt(p, slot, id); if (!h || h.it.getDynamicProperty("thewilds:caught") !== caught) return "that cage is not in that slot any more";
   if (Math.hypot(p.location.x - at.x, p.location.y - at.y, p.location.z - at.z) > 8) return "too far";
   const room = ROOM[parseFull(id)?.def.kind] ?? 1;                                 // TW33-21: its body (and hover) must fit
   if (!openColumn(p.dimension, at, room)) { try { p.sendMessage("§eThere isn't room for it there. Try an open spot."); } catch { /* */ } return "no room"; }

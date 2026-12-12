@@ -3,7 +3,7 @@
 // a fitting spot inside the square, a little way from them. When it dies, is caged or tamed, the square is empty for a
 // while, then a new one may come.
 //
-// One world record per square and kind: wilds:sq:<key>:<cx>,<cz>
+// One world record per square and kind: thewilds:sq:<key>:<cx>,<cz>
 //   { v: 2, s, sp, sq, id, dim, x, y, z, t, seen, lx, ly, lz, miss }
 //   s: "pending" (may appear) | "live" | "gone" | "none" (this square never has one: the chance said no)
 //   id: the creature's entity id; x/y/z: where it appeared; t: when reserved (live) or when it left (gone);
@@ -47,7 +47,7 @@ const CHECK_TICKS = 600, LOST_AFTER = 3, FAILED_MS = 60000, WATCH_R = 48;
  */
 export function squareSpawner(cfg) {
   const { key, square, returnMs, chance = 1, fits, spawn, minR = 24, maxR = 36 } = cfg;
-  const rk = (cx, cz) => `wilds:sq:${key}:${cx},${cz}`;
+  const rk = (cx, cz) => `thewilds:sq:${key}:${cx},${cz}`;
   const squareOf = (x, z) => ({ cx: Math.floor(x / square), cz: Math.floor(z / square) });
   function read(cx, cz) {
     return jget(rk(cx, cz), null);
@@ -82,7 +82,7 @@ export function squareSpawner(cfg) {
       save(rk(cx, cz), live);                                                     // reserve first, then spawn
       try {
         const e = spawn(p.dimension, spot, found.biome);
-        e.setDynamicProperty("wilds:sq", `${key}|${cx},${cz}`);
+        e.setDynamicProperty("thewilds:sq", `${key}|${cx},${cz}`);
         live.id = e.id; save(rk(cx, cz), live);
         dbg(`${key}: appeared in square ${cx},${cz} at ${live.x} ${live.y} ${live.z} (${found.biome})`);
       } catch (err) { save(rk(cx, cz), { v: 2, s: "pending" }); spawnerStats.failed++; dbg(`${key}: spawn failed, will retry: ${err}`); }
@@ -110,7 +110,7 @@ export function squareSpawner(cfg) {
         if (!loaded || !watched) continue;
         // TW-68: before counting a miss, look for it by its tag around the last spot (it may have a new id after a
         // reload, or have wandered a little); found -> adopt it and carry on
-        const found = dim.getEntities({ location: last, maxDistance: 96 }).find((x) => x.getDynamicProperty("wilds:sq") === `${key}|${cx},${cz}`);
+        const found = dim.getEntities({ location: last, maxDistance: 96 }).find((x) => x.getDynamicProperty("thewilds:sq") === `${key}|${cx},${cz}`);
         if (found) { Object.assign(rec, { id: found.id, seen: now, lx: found.location.x, ly: found.location.y, lz: found.location.z, miss: 0 }); save(k, rec); spawnerStats.adopted++; continue; }
         if (now - (rec.mt ?? 0) < (CHECK_TICKS / 20) * 1000 - 5000) continue;   // TW33-32: misses are separate checks
         rec.miss = (rec.miss ?? 0) + 1; rec.mt = now;
@@ -127,12 +127,12 @@ export function squareSpawner(cfg) {
 
 // TW-68 (0.0.27): the moment a square creature unloads (walked out of range, chunk closed) its record gets that exact
 // spot, so a later check looks where it really is instead of where it was last seen 30 s ago.
-const lastSeen = (e) => { try { return { tag: e.getDynamicProperty("wilds:sq"), l: e.location, d: e.dimension.id, id: e.id }; } catch { return undefined; } };
+const lastSeen = (e) => { try { return { tag: e.getDynamicProperty("thewilds:sq"), l: e.location, d: e.dimension.id, id: e.id }; } catch { return undefined; } };
 world.beforeEvents.entityRemove.subscribe((ev) => {
-  const e = ev.removedEntity; if (!["wilds:tuskbeast", "wilds:aetherseed"].includes(e?.typeId)) return;
+  const e = ev.removedEntity; if (!["thewilds:tuskbeast", "thewilds:aetherseed"].includes(e?.typeId)) return;
   const info = lastSeen(e); if (!info?.tag) return;
   system.run(() => {
-    const [key, sq] = info.tag.split("|"), k = `wilds:sq:${key}:${sq}`, rec = jget(k, null);
+    const [key, sq] = info.tag.split("|"), k = `thewilds:sq:${key}:${sq}`, rec = jget(k, null);
     if (rec?.s !== "live" || rec.id !== info.id) return;
     Object.assign(rec, { lx: info.l.x, ly: info.l.y, lz: info.l.z, dim: info.d, seen: Date.now(), miss: 0 }); save(k, rec);
   });
@@ -140,14 +140,14 @@ world.beforeEvents.entityRemove.subscribe((ev) => {
 
 /** Its square is empty again (it died, was caged or tamed): a new one may come after that kind's return time. */
 export function squareTaken(entity) {
-  let tag; try { tag = entity.getDynamicProperty("wilds:sq"); } catch { return; }
+  let tag; try { tag = entity.getDynamicProperty("thewilds:sq"); } catch { return; }
   if (!tag) return;
   const [key, sq] = tag.split("|");
-  save(`wilds:sq:${key}:${sq}`, { v: 2, s: "gone", t: Date.now() });
-  try { entity.setDynamicProperty("wilds:sq", undefined); } catch { /* */ }
+  save(`thewilds:sq:${key}:${sq}`, { v: 2, s: "gone", t: Date.now() });
+  try { entity.setDynamicProperty("thewilds:sq", undefined); } catch { /* */ }
   dbg(`${key}: square ${sq} is empty now`);
 }
-world.afterEvents.entityDie.subscribe(guard("sq.die", (e) => squareTaken(e.deadEntity)), { entityTypes: ["wilds:tuskbeast", "wilds:aetherseed", "wilds:frost_lynx"] });   // TW-52: only our square creatures
+world.afterEvents.entityDie.subscribe(guard("sq.die", (e) => squareTaken(e.deadEntity)), { entityTypes: ["thewilds:tuskbeast", "thewilds:aetherseed", "thewilds:frost_lynx"] });   // TW-52: only our square creatures
 system.runInterval(guard("squares", () => {
   const players = world.getAllPlayers();
   if (naturalSpawning()) for (const s of spawners.values()) for (const p of players) { try { s.visit(p); } catch (err) { console.warn(`[wilds] ${s.key} visit: ${err}`); } }

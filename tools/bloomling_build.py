@@ -31,7 +31,7 @@ an = {"face_forward": "animation.wilds_bloomling.face_forward", "ctrl": "control
 for l in LOOKS:
     for c in CLIPS: an[f"{l}.{c}"] = f"animation.wilds_bloomling_{l}.{c}"
 write("entity/bloomling.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-    "identifier": "wilds:bloomling", "materials": {"default": "entity_alphatest"},
+    "identifier": "thewilds:bloomling", "materials": {"default": "entity_alphatest"},
     "textures": {l: f"textures/entity/bloomling/bloomling_{l}" for l in LOOKS},
     "geometry": {l: f"geometry.wilds_bloomling_{l}" for l in LOOKS},
     "animations": an, "scripts": {"animate": ["face_forward", "ctrl", "ctrl_hurt"]},

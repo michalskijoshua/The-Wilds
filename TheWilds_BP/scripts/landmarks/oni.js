@@ -24,14 +24,14 @@ import { registerFighter, engage, disengage, fighting, play } from "../core/figh
 import { pay, giveKept } from "../core/txn.js";
 import { onDamage } from "../core/damage.js";
 
-const ONI = "wilds:oni_cairn", SHARD = "minecraft:amethyst_shard", ARENA = 32, RESET_MS = 30000;
+const ONI = "thewilds:oni_cairn", SHARD = "minecraft:amethyst_shard", ARENA = 32, RESET_MS = 30000;
 export const oniStats = { started: 0, joined: 0, resets: 0, defeated: 0, hearts: 0, blocked: 0 };
 const getJ = (e, k, d) => { try { const v = e.getDynamicProperty(k); return v === undefined ? d : JSON.parse(v); } catch { return d; } };
 const setJ = (e, k, v) => { try { e.setDynamicProperty(k, v === undefined ? undefined : JSON.stringify(v)); } catch { /* */ } };
-export const oniState = (e) => getJ(e, "wilds:oni", { s: "calm" });
-const save = (e, st) => setJ(e, "wilds:oni", st);
-const anchorOf = (e) => { let a = getJ(e, "wilds:anchor", null); if (!a) { a = { x: e.location.x, y: e.location.y, z: e.location.z }; setJ(e, "wilds:anchor", a); } return a; };
-const anchorRead = (e) => getJ(e, "wilds:anchor", null) ?? e.location;     // read-only (safe inside a before event)
+export const oniState = (e) => getJ(e, "thewilds:oni", { s: "calm" });
+const save = (e, st) => setJ(e, "thewilds:oni", st);
+const anchorOf = (e) => { let a = getJ(e, "thewilds:anchor", null); if (!a) { a = { x: e.location.x, y: e.location.y, z: e.location.z }; setJ(e, "thewilds:anchor", a); } return a; };
+const anchorRead = (e) => getJ(e, "thewilds:anchor", null) ?? e.location;     // read-only (safe inside a before event)
 const frac = (e) => { try { const h = e.getComponent("minecraft:health"); return h.currentValue / h.effectiveMax; } catch { return 1; } };
 const online = (id) => world.getAllPlayers().find((p) => p.id === id);
 const inArena = (e, p) => { try { return p.isValid && p.dimension.id === e.dimension.id && dist(p.location, anchorRead(e)) <= ARENA; } catch { return false; } };
@@ -78,7 +78,7 @@ async function tap(p, e, slot, holding) {
 function start(e, p) {
   anchorOf(e);
   save(e, { s: "trial", c: p.id, cn: p.name, p: [p.id], hit: [], t: Date.now(), seen: Date.now(), away: 0 });
-  try { e.triggerEvent("wilds:trial"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
+  try { e.triggerEvent("thewilds:trial"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
   play(e, "oni_cairn", "tree_warning"); sfx(e.dimension, "wilds.oni_cairn.challenge", e.location);
   oniStats.started++;
   p.sendMessage("§cThe Oni Cairn draws its kanabo. The trial begins!");
@@ -87,7 +87,7 @@ function start(e, p) {
 function reset(e, why) {
   const st = oniState(e);
   save(e, { s: "calm" }); disengage(e);
-  try { e.triggerEvent("wilds:calm"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
+  try { e.triggerEvent("thewilds:calm"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
   play(e, "oni_cairn", "sheathe");
   for (const id of st.p ?? []) online(id)?.sendMessage("§7The Oni Cairn lowers its kanabo. The trial is over: the guardian waits for a new challenge.");
   oniStats.resets++; dbg(`oni reset: ${why}`);
@@ -99,9 +99,9 @@ function defeat(e, tok) {
   const to = winner?.id ?? st.c;
   st.heartTo = to; save(e, st);                                           // record first: one heart, ever
   disengage(e);
-  try { e.triggerEvent("wilds:dormant"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
+  try { e.triggerEvent("thewilds:dormant"); e.getComponent("minecraft:health").resetToMaxValue(); } catch { /* */ }
   play(e, "oni_cairn", "sheathe"); sfx(e.dimension, "wilds.oni_cairn.defeat", e.location);
-  const heart = new ItemStack("wilds:oni_heart", 1);
+  const heart = new ItemStack("thewilds:oni_heart", 1);
   const where = giveKept(winner ?? { isValid: false }, heart, to);
   oniStats.defeated++; oniStats.hearts++;
   const who = winner?.name ?? st.cn;
@@ -129,16 +129,16 @@ onDamage("final", "oni.defeat", (ev) => {
 });
 
 // ---- the fight
-// petals: Codex's wilds:oni_petals (0.0.34 delivery). The ring: once at the Oni (40 petals out to 6 blocks in 1.5 s).
+// petals: Codex's thewilds:oni_petals (0.0.34 delivery). The ring: once at the Oni (40 petals out to 6 blocks in 1.5 s).
 // The volley: once per target, aimed at it (variable.wilds_volley, wilds_targets, wilds_dx/dy/dz).
-const petalRing = (e) => { try { e.dimension.spawnParticle("wilds:oni_petals", { x: e.location.x, y: e.location.y + 1.5, z: e.location.z }); } catch { /* */ } };
+const petalRing = (e) => { try { e.dimension.spawnParticle("thewilds:oni_petals", { x: e.location.x, y: e.location.y + 1.5, z: e.location.z }); } catch { /* */ } };
 function petalVolley(e, targets) {
   for (const p of targets) {
     try {
       const d = { x: p.location.x - e.location.x, y: p.location.y + 1 - (e.location.y + 2), z: p.location.z - e.location.z }, n = Math.hypot(d.x, d.y, d.z) || 1, m = new MolangVariableMap();
       m.setFloat("variable.wilds_volley", 1); m.setFloat("variable.wilds_targets", targets.length);
       m.setFloat("variable.wilds_dx", d.x / n); m.setFloat("variable.wilds_dy", d.y / n); m.setFloat("variable.wilds_dz", d.z / n);
-      e.dimension.spawnParticle("wilds:oni_petals", { x: e.location.x, y: e.location.y + 2, z: e.location.z }, m);
+      e.dimension.spawnParticle("thewilds:oni_petals", { x: e.location.x, y: e.location.y + 2, z: e.location.z }, m);
     } catch { /* */ }
   }
 }

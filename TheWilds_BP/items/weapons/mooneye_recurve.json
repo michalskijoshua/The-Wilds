@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
-      "identifier": "wilds:mooneye_recurve",
+      "identifier": "thewilds:mooneye_recurve",
       "menu_category": {
         "category": "equipment"
       }
@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "wilds_mooneye_recurve",
       "minecraft:display_name": {
-        "value": "item.wilds:mooneye_recurve.name"
+        "value": "item.thewilds:mooneye_recurve.name"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
@@ -25,7 +25,7 @@
         "repair_items": [
           {
             "items": [
-              "wilds:gloomwing_membrane"
+              "thewilds:gloomwing_membrane"
             ],
             "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"
           }
@@ -33,8 +33,8 @@
       },
       "minecraft:tags": {
         "tags": [
-          "wilds:weapon",
-          "wilds:weapon_mooneye_recurve"
+          "thewilds:weapon",
+          "thewilds:weapon_mooneye_recurve"
         ]
       },
       "minecraft:enchantable": {

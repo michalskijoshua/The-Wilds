@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:sunforged_paladin_helmet"
+      "identifier": "thewilds:sunforged_paladin_helmet"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:sunforged_plate"
+        "item": "thewilds:sunforged_plate"
       }
     },
     "unlock": [
       {
-        "item": "wilds:sunforged_plate"
+        "item": "thewilds:sunforged_plate"
       }
     ],
     "result": {
-      "item": "wilds:sunforged_paladin_helmet",
+      "item": "thewilds:sunforged_paladin_helmet",
       "count": 1
     }
   }

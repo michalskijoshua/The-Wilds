@@ -295,3 +295,4 @@ Drive: "THE WILDS v0.0.36 | Claude Handoff — Release Stabilization & Player Ac
 | Sprucewarden `geometry/texture.sprucewarden_l` | layer drawn for a look without a layer | layer only for the armoured look | `check_pack.py` |
 | Tuskbeast locator clash (0.0.39 log) | the game derives armor_offset.default_neck from the "body" bone; kinds differ | "body" renamed "torso" (0.0.40) | `check_pack.py` body rule; needs the device log |
 | Vibrant Visuals off on the Realm (0.0.40) | RP manifest had no `pbr` capability (Guilds+ neither) | `"capabilities": ["pbr"]` (0.0.41); Guilds+ proposal part 7 | `check_pack.py` manifest rule; needs the Realm |
+| Armour arms/legs stiff (Director, 12 Dec) | assigned arm/leg bones hung under `wilds_chestplate`/body | re-parented to the player bones in `armour_models.py` | `check_pack.py` rule 5; device test pending |

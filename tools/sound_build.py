@@ -9,9 +9,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RP = os.path.join(ROOT, "TheWilds_RP")
 CUES = json.load(open(os.path.join(ROOT, "docs", "codex", "sound-cues.json")))
 HOSTILE = {"cliffjaw", "vinecrawler", "broodling", "oni_cairn"}
-ENTITY = {"carapex": "wilds:carapex", "gloom_moth": "wilds:gloom_moth", "shelltortoise": "wilds:shelltortoise", "tumbletusk": "wilds:tumbletusk",
-          "cliffjaw": "wilds:cliffjaw", "sprucewarden": "wilds:sprucewarden", "timberhorn": "wilds:timberhorn", "vinecrawler": "wilds:vinecrawler",
-          "broodling": "wilds:vinecrawler_broodling"}
+ENTITY = {"carapex": "thewilds:carapex", "gloom_moth": "thewilds:gloom_moth", "shelltortoise": "thewilds:shelltortoise", "tumbletusk": "thewilds:tumbletusk",
+          "cliffjaw": "thewilds:cliffjaw", "sprucewarden": "thewilds:sprucewarden", "timberhorn": "thewilds:timberhorn", "vinecrawler": "thewilds:vinecrawler",
+          "broodling": "thewilds:vinecrawler_broodling"}
 AUTO = {"ambient": "ambient", "hurt": "hurt", "death": "death"}            # cue -> entity sound event
 STEP = {"skitter": 0.5}                                                   # cue -> step event at this volume
 

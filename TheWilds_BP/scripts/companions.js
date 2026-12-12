@@ -9,7 +9,7 @@
 // stood on (checked every 5 s); it stays knocked out. A rescue
 // can happen at most once every 3 s per companion (no teleport loops). Ordinary combat never teleports.
 // Registry (TW-33): world property wilds:companions = { uid: { sp, variant, name, owner, ownerName, hp, down, mode, home,
-// last: { dim, x, y, z }, seen, recall } }. uid is stored on the creature (wilds:uid). Written only when something changes.
+// last: { dim, x, y, z }, seen, recall } }. uid is stored on the creature (thewilds:uid). Written only when something changes.
 // Recall (Whistle, and Guilds+ later): a loaded companion is moved to safe ground near the caller. An unloaded one gets a short-lived ticking area at its last known spot so it loads, then it is moved; if that fails the
 // recall waits in the record and happens the next time it loads. Never a replacement, never a heal, owner only.
 import { world, system } from "@minecraft/server";
@@ -24,10 +24,10 @@ export const SPECIES = new Map();          // typeId -> { name, food:Set, heal, 
 export function registerCompanion(typeId, cfg) { SPECIES.set(typeId, { heal: 4, recoverAt: 10, ...cfg, food: new Set(cfg.food) }); }
 export const compStats = { downs: 0, saved: 0, rescues: 0, recalls: 0, queued: 0, writes: 0 };
 const isTame = (e) => { try { return !!e.getComponent("minecraft:is_tamed"); } catch { return false; } };
-export const ownerOf = (e) => { try { return e.getDynamicProperty("wilds:owner"); } catch { return undefined; } };
-export const isDown = (e) => { try { return !!e.getDynamicProperty("wilds:down"); } catch { return false; } };
+export const ownerOf = (e) => { try { return e.getDynamicProperty("thewilds:owner"); } catch { return undefined; } };
+export const isDown = (e) => { try { return !!e.getDynamicProperty("thewilds:down"); } catch { return false; } };
 const HAZARD = new Set(["lava", "fire", "fireTick", "magma", "drowning", "suffocation", "void"]);
-const uidOf = (e) => { let u = e.getDynamicProperty("wilds:uid"); if (!u) { u = `c${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`; e.setDynamicProperty("wilds:uid", u); } return u; };
+const uidOf = (e) => { let u = e.getDynamicProperty("thewilds:uid"); if (!u) { u = `c${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`; e.setDynamicProperty("thewilds:uid", u); } return u; };
 
 // ---- safe ground
 const SOFT = /^minecraft:(air|short_grass|tall_grass|fern|large_fern|snow_layer|.*_flower|.*tulip|poppy|dandelion|blue_orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|.*_carpet)$/;
@@ -59,7 +59,7 @@ export function safeNear(dim, at, r = 8, surface = true) {
 // ---- knocked out
 export function knockOut(e) {
   const sp = SPECIES.get(e.typeId); if (!sp) return;
-  if (!isDown(e)) { e.setDynamicProperty("wilds:down", true); e.triggerEvent(sp.downEvent); compStats.downs++; }
+  if (!isDown(e)) { e.setDynamicProperty("thewilds:down", true); e.triggerEvent(sp.downEvent); compStats.downs++; }
   try { e.getComponent("minecraft:health").setCurrentValue(1); } catch { /* */ }
   try { e.extinguishFire(); } catch { /* */ }
   note(e);
@@ -67,8 +67,8 @@ export function knockOut(e) {
 }
 export function getUp(e) {
   const sp = SPECIES.get(e.typeId); if (!sp || !isDown(e)) return;
-  e.setDynamicProperty("wilds:down", undefined); e.triggerEvent(sp.upEvent);
-  e.triggerEvent(sp.modeEvent(e.getDynamicProperty("wilds:mode") ?? "follow"));
+  e.setDynamicProperty("thewilds:down", undefined); e.triggerEvent(sp.upEvent);
+  e.triggerEvent(sp.modeEvent(e.getDynamicProperty("thewilds:mode") ?? "follow"));
   note(e);
 }
 /** Healing food while knocked out. Returns the new health. */
@@ -87,8 +87,8 @@ export function rescue(e, why) {
   const dim = e.dimension;
   let to = safeNear(dim, e.location, 8), where = "nearby";
   if (!to) { const o = entityById(ownerOf(e) ?? ""); if (o?.isValid) { const s = safeNear(o.dimension, o.location, 6); if (s) { to = { ...s, dim: o.dimension }; where = "by its owner"; } } }
-  if (!to) { const h = e.getDynamicProperty("wilds:home"); if (h) { const hp = JSON.parse(h), hd = world.getDimension(hp.dim), s = safeNear(hd, hp, 8); if (s) { to = { ...s, dim: hd }; where = "at its home"; } } }
-  if (!to) { const ls = e.getDynamicProperty("wilds:safe"); if (ls) { const sp = JSON.parse(ls), sd = world.getDimension(sp.dim), s = safeNear(sd, sp, 4); if (s) { to = { ...s, dim: sd }; where = "at its last safe spot"; } } }
+  if (!to) { const h = e.getDynamicProperty("thewilds:home"); if (h) { const hp = JSON.parse(h), hd = world.getDimension(hp.dim), s = safeNear(hd, hp, 8); if (s) { to = { ...s, dim: hd }; where = "at its home"; } } }
+  if (!to) { const ls = e.getDynamicProperty("thewilds:safe"); if (ls) { const sp = JSON.parse(ls), sd = world.getDimension(sp.dim), s = safeNear(sd, sp, 4); if (s) { to = { ...s, dim: sd }; where = "at its last safe spot"; } } }
   if (!to) return "nowhere safe";
   e.teleport({ x: to.x, y: to.y, z: to.z }, to.dim ? { dimension: to.dim } : undefined);
   try { e.extinguishFire(); } catch { /* */ }
@@ -122,11 +122,11 @@ export function note(e) {
   const u = uidOf(e), old = STORE.get(u) ?? {}, l = e.location;
   const hp = Math.round(e.getComponent("minecraft:health")?.currentValue ?? 0);
   // TW34-21 (0.0.35): name and owner are written again (a comment had swallowed them in 0.0.34). The owner is only ever
-  // the one saved on the creature itself (wilds:owner, set at taming): never guessed from a name or who is nearby.
+  // the one saved on the creature itself (thewilds:owner, set at taming): never guessed from a name or who is nearby.
   const coat = SPECIES.get(e.typeId).coat ?? ((x) => x.getComponent("minecraft:mark_variant")?.value ?? 0);
   const rec = { sp: e.typeId, variant: coat(e), name: e.nameTag || undefined, owner: ownerOf(e),
-    ownerName: e.getDynamicProperty("wilds:owner_name"), hp, down: isDown(e), mode: e.getDynamicProperty("wilds:mode") ?? "follow",
-    home: e.getDynamicProperty("wilds:home") ? JSON.parse(e.getDynamicProperty("wilds:home")) : undefined,
+    ownerName: e.getDynamicProperty("thewilds:owner_name"), hp, down: isDown(e), mode: e.getDynamicProperty("thewilds:mode") ?? "follow",
+    home: e.getDynamicProperty("thewilds:home") ? JSON.parse(e.getDynamicProperty("thewilds:home")) : undefined,
     last: { dim: e.dimension.id, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }, id: e.id, recall: old.recall };
   const moved = !old.last || old.last.dim !== rec.last.dim || Math.hypot(old.last.x - rec.last.x, old.last.z - rec.last.z) > 8;
   if (!moved && old.hp === rec.hp && old.down === rec.down && old.mode === rec.mode && old.name === rec.name && old.owner === rec.owner && old.variant === rec.variant
@@ -137,12 +137,12 @@ export const companionsOf = (ownerId) => STORE.entries().filter(([, c]) => c.own
 // the moment a companion unloads (it walked out of range, or was carried off), its record gets that spot
 world.beforeEvents.entityRemove.subscribe((ev) => {
   const e = ev.removedEntity; if (!SPECIES.has(e?.typeId)) return;
-  let u, l, d; try { u = e.getDynamicProperty("wilds:uid"); l = e.location; d = e.dimension.id; } catch { return; }
+  let u, l, d; try { u = e.getDynamicProperty("thewilds:uid"); l = e.location; d = e.dimension.id; } catch { return; }
   if (!u) return;
   system.run(() => { const c = STORE.get(u); if (c) STORE.set(u, { ...c, last: { dim: d, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }, seen: Date.now() }); });
 });
 world.afterEvents.entityDie.subscribe(guard("companion.die", (e) => {                 // only possible by commands now
-  let u; try { u = e.deadEntity.getDynamicProperty("wilds:uid"); } catch { return; }
+  let u; try { u = e.deadEntity.getDynamicProperty("thewilds:uid"); } catch { return; }
   if (!u) return; const c = STORE.get(u); if (c) STORE.set(u, { ...c, gone: Date.now() });
 }));
 
@@ -180,7 +180,7 @@ async function bringTo(u, dest, caller) {
       for (let i = 0; i < 40 && !e?.isValid; i++) {
         await new Promise((res) => system.runTimeout(res, 10));
         const c = STORE.get(u); if (!c) return "unknown companion";
-        e = (c.id ? entityById(c.id) : undefined) ?? dim.getEntities({ type: c.sp, location: c.last, maxDistance: 24 }).find((x) => x.getDynamicProperty("wilds:uid") === u);
+        e = (c.id ? entityById(c.id) : undefined) ?? dim.getEntities({ type: c.sp, location: c.last, maxDistance: 24 }).find((x) => x.getDynamicProperty("thewilds:uid") === u);
       }
     }
     if (!e?.isValid) { queue(u, caller); return "it couldn't be reached; it will come to you the next time its area loads"; }
@@ -202,7 +202,7 @@ async function bringTo(u, dest, caller) {
     // TW-83 (0.0.28): a recalled companion forgets its old Wander home and follows its owner. A knocked-out one stays
     // down where it lands (no heal, no movement) and will follow once it gets up.
     try {
-      e.setDynamicProperty("wilds:home", undefined); e.setDynamicProperty("wilds:mode", "follow");
+      e.setDynamicProperty("thewilds:home", undefined); e.setDynamicProperty("thewilds:mode", "follow");
       if (!isDown(e)) e.triggerEvent(SPECIES.get(e.typeId).modeEvent("follow"));
     } catch { /* */ }
     setRecall(u, undefined);
@@ -228,8 +228,8 @@ system.runInterval(guard("companions", () => {
         if (!isTame(e)) continue;
         note(e);
         if (!isDown(e) && e.isOnGround && !e.isInWater && safeAt(e.dimension, Math.floor(e.location.x), Math.floor(e.location.y), Math.floor(e.location.z)))   // last safe spot (void rescue)
-          e.setDynamicProperty("wilds:safe", JSON.stringify({ dim: e.dimension.id, x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) }));
-        const u = e.getDynamicProperty("wilds:uid"), c = u && STORE.get(u), q = c?.recall;
+          e.setDynamicProperty("thewilds:safe", JSON.stringify({ dim: e.dimension.id, x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) }));
+        const u = e.getDynamicProperty("thewilds:uid"), c = u && STORE.get(u), q = c?.recall;
         if (q) {
           const o = world.getAllPlayers().find((x) => x.id === (q.pid ?? c.owner));
           if (o && o.id === c.owner) bringTo(u, undefined, o)
@@ -248,8 +248,8 @@ system.runInterval(guard("companion.home", () => {
     let list; try { list = world.getDimension(d).getEntities({ type }); } catch { continue; }
     for (const e of list) {
       try {
-        if (!isTame(e) || isDown(e) || e.getDynamicProperty("wilds:mode") !== "wander") continue;
-        const h = JSON.parse(e.getDynamicProperty("wilds:home") ?? "null"); if (!h || h.dim !== e.dimension.id) continue;
+        if (!isTame(e) || isDown(e) || e.getDynamicProperty("thewilds:mode") !== "wander") continue;
+        const h = JSON.parse(e.getDynamicProperty("thewilds:home") ?? "null"); if (!h || h.dim !== e.dimension.id) continue;
         const dx = h.x + 0.5 - e.location.x, dz = h.z + 0.5 - e.location.z, dd = Math.hypot(dx, dz);
         if (dd <= HOME_RADIUS) continue;
         e.applyImpulse({ x: (dx / dd) * 0.12, y: 0, z: (dz / dd) * 0.12 });
@@ -268,7 +268,7 @@ world.afterEvents.playerInteractWithEntity.subscribe(guard("companion.named", (e
 }));
 
 // ---- Companion Whistle (works with or without Guilds+)
-const WHISTLE = "wilds:companion_whistle";
+const WHISTLE = "thewilds:companion_whistle";
 const DIM_NAME = { "minecraft:overworld": "Overworld", "minecraft:nether": "Nether", "minecraft:the_end": "The End" };
 const ago = (t) => { const m = Math.round((Date.now() - (t ?? Date.now())) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 // TW33-24 (0.0.34): "nearby" only when it is loaded, in your dimension and within 32 blocks; "loaded, N blocks away"
@@ -280,7 +280,7 @@ const whereIs = (c, p) => {
   const d = p ? Math.round(Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z)) : 0;
   return d <= 32 ? "nearby" : `${d} blocks away`;
 };
-const COAT_NAME = { "wilds:frost_lynx": ["Silver", "Snow White", "Copperwood"] };
+const COAT_NAME = { "thewilds:frost_lynx": ["Silver", "Snow White", "Copperwood"] };
 const line = (c, p) => `${c.name ?? SPECIES.get(c.sp)?.name ?? c.sp}${COAT_NAME[c.sp] ? ` (${COAT_NAME[c.sp][c.variant] ?? COAT_NAME[c.sp][0]})` : ""}${c.gone ? " §4(gone)" : c.down ? " §c(knocked out)" : ""}§r\n§8` +
   (c.gone ? `lost ${ago(c.gone)}` : `${c.hp} health, ${c.mode}, ${DIM_NAME[c.last.dim] ?? c.last.dim} ${c.last.x} ${c.last.y} ${c.last.z}, ${whereIs(c, p)}${c.recall ? ", coming to you" : ""}`);
 // TW-84 (0.0.29): the Whistle is the whole standalone companion manager: every owned companion with name, species,

@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:frostglass_chestplate"
+      "identifier": "thewilds:frostglass_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:frostglass_shard"
+        "item": "thewilds:frostglass_shard"
       }
     },
     "unlock": [
       {
-        "item": "wilds:frostglass_shard"
+        "item": "thewilds:frostglass_shard"
       }
     ],
     "result": {
-      "item": "wilds:frostglass_chestplate",
+      "item": "thewilds:frostglass_chestplate",
       "count": 1
     }
   }

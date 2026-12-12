@@ -5,7 +5,7 @@
 //   - A refund returns the consumed amount only, with the item's own data (name, lore, enchantments): 64 -> 63 -> 64.
 //   - Calling a refund twice does nothing the second time.
 //   - Items for a player who has left (or has a full inventory and no safe spot) are kept as a pending delivery
-//     (world record wilds:owed:<player id>) and handed over when they next join. Never deleted, never doubled.
+//     (world record thewilds:owed:<player id>) and handed over when they next join. Never deleted, never doubled.
 const busy = new Map();                                    // entity id -> tick the lock was taken
 import { world, system, ItemStack } from "@minecraft/server";
 
@@ -31,7 +31,7 @@ export function heldAt(p, slot, typeId) {
 }
 
 // ---- pending deliveries (a player who left, or nowhere to put it)
-const owedKey = (pid) => `wilds:owed:${pid}`;
+const owedKey = (pid) => `thewilds:owed:${pid}`;
 function owe(pid, stack, keep = false) {
   if (!pid || !stack) return;
   let list; try { list = JSON.parse(world.getDynamicProperty(owedKey(pid)) ?? "[]"); } catch { list = []; }

@@ -1,4 +1,4 @@
-// The Wilds: shared helpers. Every world key, event id and tag starts with "wilds:" (Guilds+ uses guilds*: and ih_*).
+// The Wilds: shared helpers. Every world key, event id and tag starts with "thewilds:" (Guilds+ uses guilds*: and ih_*).
 import { world, system, EntityTypes } from "@minecraft/server";
 
 export const NS = "wilds";
@@ -52,14 +52,14 @@ export function guildsPresent() {
   return guildsCache;
 }
 
-/** Debug log (TW-53): off by default. "/scriptevent wilds:log on" (operators) writes it to the content log; players with
- *  the wilds:debug tag also see it in chat. Errors are not affected (see report). */
+/** Debug log (TW-53): off by default. "/scriptevent thewilds:log on" (operators) writes it to the content log; players with
+ *  the thewilds:debug tag also see it in chat. Errors are not affected (see report). */
 let logOn, logCheck = -1e9;
-export const logging = () => { if (Date.now() - logCheck > 5000) { logCheck = Date.now(); try { logOn = !!world.getDynamicProperty("wilds:log"); } catch { /* */ } } return logOn; };
-export function setLogging(on) { world.setDynamicProperty("wilds:log", on ? true : undefined); logCheck = -1e9; }
+export const logging = () => { if (Date.now() - logCheck > 5000) { logCheck = Date.now(); try { logOn = !!world.getDynamicProperty("thewilds:log"); } catch { /* */ } } return logOn; };
+export function setLogging(on) { world.setDynamicProperty("thewilds:log", on ? true : undefined); logCheck = -1e9; }
 export function dbg(msg) {
   if (logging()) console.info(`[wilds] ${msg}`);
-  for (const p of world.getAllPlayers()) if (p.hasTag("wilds:debug")) p.sendMessage(`§7[wilds] ${msg}`);
+  for (const p of world.getAllPlayers()) if (p.hasTag("thewilds:debug")) p.sendMessage(`§7[wilds] ${msg}`);
 }
 
 /** Plays one of The Wilds' sounds (TheWilds_RP/sounds/sound_definitions.json) at a spot; never throws. */

@@ -1,7 +1,7 @@
 // P0-5 Landmark placement and Oni persistence.
 // The overworld is cut into fixed 1,500 x 1,500 cells. A hash of the cell coordinates (no world seed: scripts cannot read
 // it) decides which landmark kinds the cell holds and an anchor point for each. The first time a player stands in the
-// cell, its plan is written to world data (one small property per cell: wilds:lm:<cx>,<cz>). A kind is placed the first
+// cell, its plan is written to world data (one small property per cell: thewilds:lm:<cx>,<cz>). A kind is placed the first
 // time a player is in a fitting biome inside that cell: at the anchor if the anchor is loaded and fits, otherwise at a
 // fitting spot near the player on the side toward the anchor. The record is written BEFORE the spawn, so a crash,
 // a second player or a Realm restart can never place it twice. A felled landmark returns after 3 real days (Director
@@ -28,11 +28,11 @@ export function worldSalt() {
   if (saltCache !== undefined) return saltCache;
   let seed = ""; try { seed = String(world.seed ?? ""); } catch { /* */ }
   if (seed) { let h = 0x811c9dc5; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193); saltCache = h | 0; }
-  else { saltCache = world.getDynamicProperty("wilds:world_salt") ?? (Math.random() * 2 ** 31) | 0; world.setDynamicProperty("wilds:world_salt", saltCache); }
+  else { saltCache = world.getDynamicProperty("thewilds:world_salt") ?? (Math.random() * 2 ** 31) | 0; world.setDynamicProperty("thewilds:world_salt", saltCache); }
   return saltCache;
 }
 // 0.0.31: Codex models (landmarks/beings.js)
-const TYPE = { oni: "wilds:oni_cairn", colossus: "wilds:meadow_colossus", serpent: "wilds:serpentwreath" };
+const TYPE = { oni: "thewilds:oni_cairn", colossus: "thewilds:meadow_colossus", serpent: "thewilds:serpentwreath" };
 const TYPES = [...new Set(Object.values(TYPE))];
 
 /** Deterministic 0..1 from integers (32-bit mix). Same cell, same answer, on every device and every restart. */
@@ -42,7 +42,7 @@ export function hash01(a, b, salt) {
   return (h >>> 0) / 4294967296;
 }
 export const cellOf = (x, z) => ({ cx: Math.floor(x / CELL), cz: Math.floor(z / CELL) });
-const recKey = (cx, cz) => `wilds:lm:${cx},${cz}`;
+const recKey = (cx, cz) => `thewilds:lm:${cx},${cz}`;
 
 export function plan(cx, cz) {
   const kinds = {}, w = worldSalt();
@@ -110,7 +110,7 @@ function place(p, cx, cz, rec, kind, i) {
   jset(recKey(cx, cz), rec);                                                          // record first, then spawn
   try {
     const m = p.dimension.spawnEntity(TYPE[kind.key], spot);
-    m.setDynamicProperty("wilds:lm_key", key);
+    m.setDynamicProperty("thewilds:lm_key", key);
     Object.assign(entry, { id: m.id, seen: Date.now(), miss: 0, dim: p.dimension.id, lx: spot.x, ly: spot.y, lz: spot.z });   // TW-69/TW33-32
     jset(recKey(cx, cz), rec);
     dbg(`placed ${kind.name} in cell ${cx},${cz} at ${spot.x} ${spot.y} ${spot.z}`);
@@ -165,7 +165,7 @@ function reconcileCell(p, done) {
     const at = { x: e.lx ?? e.x, y: e.ly ?? e.y, z: e.lz ?? e.z }; let loaded = false; try { loaded = !!ow.getBlock(at); } catch { /* */ }
     const watched = world.getAllPlayers().some((q) => q.dimension.id === "minecraft:overworld" && dist2d(q.location, at) <= 48);
     if (!loaded || !watched) continue;
-    const key = `${cx},${cz}:${k.key}`, found = ow.getEntities({ location: at, maxDistance: 96 }).filter((x) => TYPES.includes(x.typeId)).find((x) => x.getDynamicProperty("wilds:lm_key") === key);
+    const key = `${cx},${cz}:${k.key}`, found = ow.getEntities({ location: at, maxDistance: 96 }).filter((x) => TYPES.includes(x.typeId)).find((x) => x.getDynamicProperty("thewilds:lm_key") === key);
     if (found) { Object.assign(e, { id: found.id, miss: 0, mt: undefined, lx: found.location.x, ly: found.location.y, lz: found.location.z, seen: now }); changed = true; continue; }
     if (now - (e.mt ?? 0) < MISS_GAP_MS) continue;                                 // independent observations only
     e.miss = (e.miss ?? 0) + 1; e.mt = now; changed = true;
@@ -177,7 +177,7 @@ system.runInterval(guard("lm.reconcile", () => { const done = new Set(); for (co
 // the moment a landmark creature unloads, its record gets that exact spot (TW33-32)
 world.beforeEvents.entityRemove.subscribe((ev) => {
   const e = ev.removedEntity; if (!TYPES.includes(e?.typeId)) return;
-  let key, l, id; try { key = e.getDynamicProperty("wilds:lm_key"); l = { ...e.location }; id = e.id; } catch { return; }
+  let key, l, id; try { key = e.getDynamicProperty("thewilds:lm_key"); l = { ...e.location }; id = e.id; } catch { return; }
   if (!key) return;
   system.run(guard("lm.unload", () => {
     const [cell, kind] = key.split(":"), [cx, cz] = cell.split(",").map(Number), rec = jget(recKey(cx, cz), null), en = rec?.kinds?.[kind];
@@ -188,7 +188,7 @@ world.beforeEvents.entityRemove.subscribe((ev) => {
 export const landmarkReconcile = (p) => reconcileCell(p, new Set());
 
 world.afterEvents.entityDie.subscribe(guard("lm.die", (e) => {
-  const key = e.deadEntity.getDynamicProperty("wilds:lm_key"); if (!key) return;
+  const key = e.deadEntity.getDynamicProperty("thewilds:lm_key"); if (!key) return;
   const [cell, kind] = key.split(":"); const [cx, cz] = cell.split(",").map(Number);
   const rec = jget(recKey(cx, cz), null), en = rec?.kinds?.[kind]; if (!en) return;
   if (en.state !== "placed" || (en.id && en.id !== e.deadEntity.id)) return;           // TW33-32: only the record's own creature
@@ -211,9 +211,9 @@ export function landmarkInfo(player) {
 /** Count markers per kind among loaded entities and the records, to spot duplicates. */
 export function landmarkAudit(player) {
   const seen = {};
-  for (const m of player.dimension.getEntities().filter((x) => TYPES.includes(x.typeId))) { const k = m.getDynamicProperty("wilds:lm_key"); seen[k] = (seen[k] ?? 0) + 1; }
+  for (const m of player.dimension.getEntities().filter((x) => TYPES.includes(x.typeId))) { const k = m.getDynamicProperty("thewilds:lm_key"); seen[k] = (seen[k] ?? 0) + 1; }
   const dups = Object.entries(seen).filter(([, n]) => n > 1);
-  const cells = world.getDynamicPropertyIds().filter((id) => id.startsWith("wilds:lm:")).length;
+  const cells = world.getDynamicPropertyIds().filter((id) => id.startsWith("thewilds:lm:")).length;
   player.sendMessage(`§bRecorded cells: ${cells}. Loaded markers: ${Object.keys(seen).length}. Duplicates: ${dups.length ? dups.map(([k, n]) => `${k} x${n}`).join(", ") : "none"}.`);
 }
 

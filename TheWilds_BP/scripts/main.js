@@ -31,7 +31,7 @@ import "./wildlife.js";
 import "./weapons.js";
 import "./dev/tests.js";
 
-// Player commands (cheats on): /scriptevent wilds:<command> [argument]
+// Player commands (cheats on): /scriptevent thewilds:<command> [argument]
 const COMMANDS = {
   status: (p) => p.sendMessage([
     `§bThe Wilds ${VERSION}. Guilds+ ${guildsPresent() ? "§adetected" : "§7not installed"}§b.`,
@@ -47,22 +47,22 @@ const COMMANDS = {
   landmark: (p) => landmarkInfo(p),
   landmark_audit: (p) => landmarkAudit(p),
   seed: (p, a) => seedForm(p, a.toLowerCase()),
-  debug: (p) => { if (p.hasTag("wilds:debug")) { p.removeTag("wilds:debug"); p.sendMessage("§7Wilds debug chat off."); } else { p.addTag("wilds:debug"); p.sendMessage("§7Wilds debug chat on."); } },
+  debug: (p) => { if (p.hasTag("thewilds:debug")) { p.removeTag("thewilds:debug"); p.sendMessage("§7Wilds debug chat off."); } else { p.addTag("thewilds:debug"); p.sendMessage("§7Wilds debug chat on."); } },
 };
 
-const OWN_LISTENERS = new Set(["wilds:test", "wilds:log", "wilds:guilds_hello"]);   // handled by their own listeners
+const OWN_LISTENERS = new Set(["thewilds:test", "thewilds:log", "wilds:guilds_hello"]);   // handled by their own listeners
 system.afterEvents.scriptEventReceive.subscribe(guard("scriptevent", (e) => {
-  if (!e.id.startsWith("wilds:") || OWN_LISTENERS.has(e.id)) return;
+  if (!e.id.startsWith("thewilds:") || OWN_LISTENERS.has(e.id)) return;
   const p = e.sourceEntity;
   if (p?.typeId !== "minecraft:player") return;
-  const cmd = COMMANDS[e.id.slice(6)];
-  if (!cmd) return p.sendMessage(`§eUnknown. Try: ${Object.keys(COMMANDS).map((k) => `wilds:${k}`).join(", ")}`);
+  const cmd = COMMANDS[e.id.slice("thewilds:".length)];
+  if (!cmd) return p.sendMessage(`§eUnknown. Try: ${Object.keys(COMMANDS).map((k) => `thewilds:${k}`).join(", ")}`);
   cmd(p, (e.message ?? "").trim());
 }));
 
-// TW-53: "/scriptevent wilds:log on|off" (operators, or the server console) switches the debug log
+// TW-53: "/scriptevent thewilds:log on|off" (operators, or the server console) switches the debug log
 system.afterEvents.scriptEventReceive.subscribe(guard("log", (e) => {
-  if (e.id !== "wilds:log") return;
+  if (e.id !== "thewilds:log") return;
   const on = (e.message ?? "").trim() !== "off"; setLogging(on);
   const msg = `The Wilds debug log ${on ? "on" : "off"}.`; if (e.sourceEntity?.sendMessage) e.sourceEntity.sendMessage(msg); else console.warn(`[wilds] ${msg}`);
 }));

@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:mooneye_recurve"
+      "identifier": "thewilds:mooneye_recurve"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:gloomwing_membrane"
+        "item": "thewilds:gloomwing_membrane"
       },
       "A": {
         "item": "minecraft:amethyst_shard"
@@ -25,11 +25,11 @@
     },
     "unlock": [
       {
-        "item": "wilds:gloomwing_membrane"
+        "item": "thewilds:gloomwing_membrane"
       }
     ],
     "result": {
-      "item": "wilds:mooneye_recurve",
+      "item": "thewilds:mooneye_recurve",
       "count": 1
     }
   }

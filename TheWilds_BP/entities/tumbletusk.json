@@ -2,72 +2,72 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:tumbletusk",
+      "identifier": "thewilds:tumbletusk",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "minecraft:variant": {
           "value": 0
         }
       },
-      "wilds:var_acaciathorn": {
+      "thewilds:var_acaciathorn": {
         "minecraft:variant": {
           "value": 1
         }
       },
-      "wilds:var_boglight": {
+      "thewilds:var_boglight": {
         "minecraft:variant": {
           "value": 2
         }
       },
-      "wilds:var_cloverback": {
+      "thewilds:var_cloverback": {
         "minecraft:variant": {
           "value": 3
         }
       },
-      "wilds:var_frostglass": {
+      "thewilds:var_frostglass": {
         "minecraft:variant": {
           "value": 4
         }
       },
-      "wilds:var_lichenback": {
+      "thewilds:var_lichenback": {
         "minecraft:variant": {
           "value": 5
         }
       },
-      "wilds:var_patchsnout": {
+      "thewilds:var_patchsnout": {
         "minecraft:variant": {
           "value": 6
         }
       },
-      "wilds:var_pinecone": {
+      "thewilds:var_pinecone": {
         "minecraft:variant": {
           "value": 7
         }
       },
-      "wilds:var_red_mesa": {
+      "thewilds:var_red_mesa": {
         "minecraft:variant": {
           "value": 8
         }
       },
-      "wilds:var_snowdrift": {
+      "thewilds:var_snowdrift": {
         "minecraft:variant": {
           "value": 9
         }
       },
-      "wilds:var_sporecap": {
+      "thewilds:var_sporecap": {
         "minecraft:variant": {
           "value": 10
         }
       },
-      "wilds:var_sunstripe": {
+      "thewilds:var_sunstripe": {
         "minecraft:variant": {
           "value": 11
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 40,
@@ -79,10 +79,10 @@
           }
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "minecraft:persistent": {}
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -108,7 +108,7 @@
           "priority": 0
         }
       },
-      "wilds:mode_1": {
+      "thewilds:mode_1": {
         "minecraft:mark_variant": {
           "value": 1
         },
@@ -166,303 +166,303 @@
       }
     },
     "events": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "remove": {
           "component_groups": [
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_original"
+            "thewilds:var_original"
           ]
         }
       },
-      "wilds:var_acaciathorn": {
+      "thewilds:var_acaciathorn": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_acaciathorn"
+            "thewilds:var_acaciathorn"
           ]
         }
       },
-      "wilds:var_boglight": {
+      "thewilds:var_boglight": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_boglight"
+            "thewilds:var_boglight"
           ]
         }
       },
-      "wilds:var_cloverback": {
+      "thewilds:var_cloverback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_cloverback"
+            "thewilds:var_cloverback"
           ]
         }
       },
-      "wilds:var_frostglass": {
+      "thewilds:var_frostglass": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_frostglass"
+            "thewilds:var_frostglass"
           ]
         }
       },
-      "wilds:var_lichenback": {
+      "thewilds:var_lichenback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_lichenback"
+            "thewilds:var_lichenback"
           ]
         }
       },
-      "wilds:var_patchsnout": {
+      "thewilds:var_patchsnout": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_patchsnout"
+            "thewilds:var_patchsnout"
           ]
         }
       },
-      "wilds:var_pinecone": {
+      "thewilds:var_pinecone": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_pinecone"
+            "thewilds:var_pinecone"
           ]
         }
       },
-      "wilds:var_red_mesa": {
+      "thewilds:var_red_mesa": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_red_mesa"
+            "thewilds:var_red_mesa"
           ]
         }
       },
-      "wilds:var_snowdrift": {
+      "thewilds:var_snowdrift": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_sporecap",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_sporecap",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_snowdrift"
+            "thewilds:var_snowdrift"
           ]
         }
       },
-      "wilds:var_sporecap": {
+      "thewilds:var_sporecap": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sunstripe"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sunstripe"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_sporecap"
+            "thewilds:var_sporecap"
           ]
         }
       },
-      "wilds:var_sunstripe": {
+      "thewilds:var_sunstripe": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciathorn",
-            "wilds:var_boglight",
-            "wilds:var_cloverback",
-            "wilds:var_frostglass",
-            "wilds:var_lichenback",
-            "wilds:var_patchsnout",
-            "wilds:var_pinecone",
-            "wilds:var_red_mesa",
-            "wilds:var_snowdrift",
-            "wilds:var_sporecap"
+            "thewilds:var_original",
+            "thewilds:var_acaciathorn",
+            "thewilds:var_boglight",
+            "thewilds:var_cloverback",
+            "thewilds:var_frostglass",
+            "thewilds:var_lichenback",
+            "thewilds:var_patchsnout",
+            "thewilds:var_pinecone",
+            "thewilds:var_red_mesa",
+            "thewilds:var_snowdrift",
+            "thewilds:var_sporecap"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_sunstripe"
+            "thewilds:var_sunstripe"
           ]
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:keep"
+            "thewilds:keep"
           ]
         }
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "remove": {
           "component_groups": [
-            "wilds:mode_1"
+            "thewilds:mode_1"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:mode_1": {
+      "thewilds:mode_1": {
         "remove": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_1"
+            "thewilds:mode_1"
           ]
         }
       },
@@ -476,7 +476,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_boglight"
+                "thewilds:var_boglight"
               ]
             }
           },
@@ -510,7 +510,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_sporecap"
+                "thewilds:var_sporecap"
               ]
             }
           },
@@ -572,7 +572,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_frostglass"
+                "thewilds:var_frostglass"
               ]
             }
           },
@@ -643,7 +643,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_snowdrift"
+                "thewilds:var_snowdrift"
               ]
             }
           },
@@ -723,7 +723,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_red_mesa"
+                "thewilds:var_red_mesa"
               ]
             }
           },
@@ -821,7 +821,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_lichenback"
+                "thewilds:var_lichenback"
               ]
             }
           },
@@ -928,7 +928,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_pinecone"
+                "thewilds:var_pinecone"
               ]
             }
           },
@@ -1044,7 +1044,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_cloverback"
+                "thewilds:var_cloverback"
               ]
             }
           },
@@ -1169,7 +1169,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_acaciathorn"
+                "thewilds:var_acaciathorn"
               ]
             }
           },
@@ -1312,7 +1312,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_patchsnout"
+                "thewilds:var_patchsnout"
               ]
             }
           },
@@ -1473,7 +1473,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_sunstripe"
+                "thewilds:var_sunstripe"
               ]
             }
           },
@@ -1643,7 +1643,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
@@ -1769,125 +1769,125 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:ground"
+                "thewilds:wild",
+                "thewilds:ground"
               ]
             }
           }
         ]
       },
-      "wilds:spawn_original": {
+      "thewilds:spawn_original": {
         "add": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_original",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_acaciathorn": {
+      "thewilds:spawn_acaciathorn": {
         "add": {
           "component_groups": [
-            "wilds:var_acaciathorn",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_acaciathorn",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_boglight": {
+      "thewilds:spawn_boglight": {
         "add": {
           "component_groups": [
-            "wilds:var_boglight",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_boglight",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_cloverback": {
+      "thewilds:spawn_cloverback": {
         "add": {
           "component_groups": [
-            "wilds:var_cloverback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_cloverback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_frostglass": {
+      "thewilds:spawn_frostglass": {
         "add": {
           "component_groups": [
-            "wilds:var_frostglass",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_frostglass",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_lichenback": {
+      "thewilds:spawn_lichenback": {
         "add": {
           "component_groups": [
-            "wilds:var_lichenback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_lichenback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_patchsnout": {
+      "thewilds:spawn_patchsnout": {
         "add": {
           "component_groups": [
-            "wilds:var_patchsnout",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_patchsnout",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_pinecone": {
+      "thewilds:spawn_pinecone": {
         "add": {
           "component_groups": [
-            "wilds:var_pinecone",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_pinecone",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_red_mesa": {
+      "thewilds:spawn_red_mesa": {
         "add": {
           "component_groups": [
-            "wilds:var_red_mesa",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_red_mesa",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_snowdrift": {
+      "thewilds:spawn_snowdrift": {
         "add": {
           "component_groups": [
-            "wilds:var_snowdrift",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_snowdrift",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_sporecap": {
+      "thewilds:spawn_sporecap": {
         "add": {
           "component_groups": [
-            "wilds:var_sporecap",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_sporecap",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_sunstripe": {
+      "thewilds:spawn_sunstripe": {
         "add": {
           "component_groups": [
-            "wilds:var_sunstripe",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_sunstripe",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       }

@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:frost_lynx_copperwood_leggings"
+      "identifier": "thewilds:frost_lynx_copperwood_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:fur_copperwood"
+        "item": "thewilds:fur_copperwood"
       }
     },
     "unlock": [
       {
-        "item": "wilds:fur_copperwood"
+        "item": "thewilds:fur_copperwood"
       }
     ],
     "result": {
-      "item": "wilds:frost_lynx_copperwood_leggings",
+      "item": "thewilds:frost_lynx_copperwood_leggings",
       "count": 1
     }
   }

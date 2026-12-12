@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "wilds:pilgrim_weave"
+      "identifier": "thewilds:pilgrim_weave"
     },
     "tags": [
       "crafting_table"
@@ -27,7 +27,7 @@
       }
     ],
     "result": {
-      "item": "wilds:pilgrim_weave",
+      "item": "thewilds:pilgrim_weave",
       "count": 1
     }
   }

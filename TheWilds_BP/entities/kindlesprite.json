@@ -2,37 +2,37 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:kindlesprite",
+      "identifier": "thewilds:kindlesprite",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_hearth": {
+      "thewilds:var_hearth": {
         "minecraft:variant": {
           "value": 0
         }
       },
-      "wilds:var_autumn": {
+      "thewilds:var_autumn": {
         "minecraft:variant": {
           "value": 1
         }
       },
-      "wilds:var_frost": {
+      "thewilds:var_frost": {
         "minecraft:variant": {
           "value": 2
         }
       },
-      "wilds:var_verdant": {
+      "thewilds:var_verdant": {
         "minecraft:variant": {
           "value": 3
         }
       },
-      "wilds:var_umbral": {
+      "thewilds:var_umbral": {
         "minecraft:variant": {
           "value": 4
         }
       },
-      "wilds:mode_free": {
+      "thewilds:mode_free": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -63,7 +63,7 @@
           ]
         }
       },
-      "wilds:mode_follow": {
+      "thewilds:mode_follow": {
         "minecraft:mark_variant": {
           "value": 1
         },
@@ -94,7 +94,7 @@
           ]
         }
       },
-      "wilds:mode_anchored": {
+      "thewilds:mode_anchored": {
         "minecraft:mark_variant": {
           "value": 2
         },
@@ -125,7 +125,7 @@
           ]
         }
       },
-      "wilds:mode_exit": {
+      "thewilds:mode_exit": {
         "minecraft:mark_variant": {
           "value": 3
         },
@@ -142,7 +142,7 @@
           }
         }
       },
-      "wilds:mode_enter": {
+      "thewilds:mode_enter": {
         "minecraft:mark_variant": {
           "value": 4
         },
@@ -159,7 +159,7 @@
           }
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 48,
@@ -176,7 +176,7 @@
           ]
         }
       },
-      "wilds:test_keep": {
+      "thewilds:test_keep": {
         "minecraft:type_family": {
           "family": [
             "wilds_kindlesprite",
@@ -187,7 +187,7 @@
           ]
         }
       },
-      "wilds:bonded": {
+      "thewilds:bonded": {
         "minecraft:persistent": {},
         "minecraft:type_family": {
           "family": [
@@ -206,7 +206,7 @@
           {
             "add": {
               "component_groups": [
-                "wilds:wild"
+                "thewilds:wild"
               ]
             }
           },
@@ -221,7 +221,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_umbral"
+                "thewilds:var_umbral"
               ]
             }
           },
@@ -252,7 +252,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_frost"
+                "thewilds:var_frost"
               ]
             }
           },
@@ -299,7 +299,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_verdant"
+                "thewilds:var_verdant"
               ]
             }
           },
@@ -358,7 +358,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_autumn"
+                "thewilds:var_autumn"
               ]
             }
           },
@@ -401,238 +401,238 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_hearth"
+                "thewilds:var_hearth"
               ]
             }
           }
         ]
       },
-      "wilds:test_keep": {
+      "thewilds:test_keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:test_keep"
+            "thewilds:test_keep"
           ]
         }
       },
-      "wilds:bond": {
+      "thewilds:bond": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:bonded"
+            "thewilds:bonded"
           ]
         }
       },
-      "wilds:var_hearth": {
+      "thewilds:var_hearth": {
         "remove": {
           "component_groups": [
-            "wilds:var_hearth",
-            "wilds:var_autumn",
-            "wilds:var_frost",
-            "wilds:var_verdant",
-            "wilds:var_umbral"
+            "thewilds:var_hearth",
+            "thewilds:var_autumn",
+            "thewilds:var_frost",
+            "thewilds:var_verdant",
+            "thewilds:var_umbral"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_hearth"
+            "thewilds:var_hearth"
           ]
         }
       },
-      "wilds:var_autumn": {
+      "thewilds:var_autumn": {
         "remove": {
           "component_groups": [
-            "wilds:var_hearth",
-            "wilds:var_autumn",
-            "wilds:var_frost",
-            "wilds:var_verdant",
-            "wilds:var_umbral"
+            "thewilds:var_hearth",
+            "thewilds:var_autumn",
+            "thewilds:var_frost",
+            "thewilds:var_verdant",
+            "thewilds:var_umbral"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_autumn"
+            "thewilds:var_autumn"
           ]
         }
       },
-      "wilds:var_frost": {
+      "thewilds:var_frost": {
         "remove": {
           "component_groups": [
-            "wilds:var_hearth",
-            "wilds:var_autumn",
-            "wilds:var_frost",
-            "wilds:var_verdant",
-            "wilds:var_umbral"
+            "thewilds:var_hearth",
+            "thewilds:var_autumn",
+            "thewilds:var_frost",
+            "thewilds:var_verdant",
+            "thewilds:var_umbral"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_frost"
+            "thewilds:var_frost"
           ]
         }
       },
-      "wilds:var_verdant": {
+      "thewilds:var_verdant": {
         "remove": {
           "component_groups": [
-            "wilds:var_hearth",
-            "wilds:var_autumn",
-            "wilds:var_frost",
-            "wilds:var_verdant",
-            "wilds:var_umbral"
+            "thewilds:var_hearth",
+            "thewilds:var_autumn",
+            "thewilds:var_frost",
+            "thewilds:var_verdant",
+            "thewilds:var_umbral"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_verdant"
+            "thewilds:var_verdant"
           ]
         }
       },
-      "wilds:var_umbral": {
+      "thewilds:var_umbral": {
         "remove": {
           "component_groups": [
-            "wilds:var_hearth",
-            "wilds:var_autumn",
-            "wilds:var_frost",
-            "wilds:var_verdant",
-            "wilds:var_umbral"
+            "thewilds:var_hearth",
+            "thewilds:var_autumn",
+            "thewilds:var_frost",
+            "thewilds:var_verdant",
+            "thewilds:var_umbral"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_umbral"
+            "thewilds:var_umbral"
           ]
         }
       },
-      "wilds:mode_free": {
+      "thewilds:mode_free": {
         "remove": {
           "component_groups": [
-            "wilds:mode_free",
-            "wilds:mode_follow",
-            "wilds:mode_anchored",
-            "wilds:mode_exit",
-            "wilds:mode_enter"
+            "thewilds:mode_free",
+            "thewilds:mode_follow",
+            "thewilds:mode_anchored",
+            "thewilds:mode_exit",
+            "thewilds:mode_enter"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_free"
+            "thewilds:mode_free"
           ]
         }
       },
-      "wilds:mode_follow": {
+      "thewilds:mode_follow": {
         "remove": {
           "component_groups": [
-            "wilds:mode_free",
-            "wilds:mode_follow",
-            "wilds:mode_anchored",
-            "wilds:mode_exit",
-            "wilds:mode_enter"
+            "thewilds:mode_free",
+            "thewilds:mode_follow",
+            "thewilds:mode_anchored",
+            "thewilds:mode_exit",
+            "thewilds:mode_enter"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_follow"
+            "thewilds:mode_follow"
           ]
         }
       },
-      "wilds:mode_anchored": {
+      "thewilds:mode_anchored": {
         "remove": {
           "component_groups": [
-            "wilds:mode_free",
-            "wilds:mode_follow",
-            "wilds:mode_anchored",
-            "wilds:mode_exit",
-            "wilds:mode_enter"
+            "thewilds:mode_free",
+            "thewilds:mode_follow",
+            "thewilds:mode_anchored",
+            "thewilds:mode_exit",
+            "thewilds:mode_enter"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_anchored"
+            "thewilds:mode_anchored"
           ]
         }
       },
-      "wilds:mode_exit": {
+      "thewilds:mode_exit": {
         "remove": {
           "component_groups": [
-            "wilds:mode_free",
-            "wilds:mode_follow",
-            "wilds:mode_anchored",
-            "wilds:mode_exit",
-            "wilds:mode_enter"
+            "thewilds:mode_free",
+            "thewilds:mode_follow",
+            "thewilds:mode_anchored",
+            "thewilds:mode_exit",
+            "thewilds:mode_enter"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_exit"
+            "thewilds:mode_exit"
           ]
         }
       },
-      "wilds:mode_enter": {
+      "thewilds:mode_enter": {
         "remove": {
           "component_groups": [
-            "wilds:mode_free",
-            "wilds:mode_follow",
-            "wilds:mode_anchored",
-            "wilds:mode_exit",
-            "wilds:mode_enter"
+            "thewilds:mode_free",
+            "thewilds:mode_follow",
+            "thewilds:mode_anchored",
+            "thewilds:mode_exit",
+            "thewilds:mode_enter"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_enter"
+            "thewilds:mode_enter"
           ]
         }
       },
-      "wilds:emerge_hearth": {
+      "thewilds:emerge_hearth": {
         "add": {
           "component_groups": [
-            "wilds:var_hearth",
-            "wilds:bonded",
-            "wilds:mode_exit"
+            "thewilds:var_hearth",
+            "thewilds:bonded",
+            "thewilds:mode_exit"
           ]
         }
       },
-      "wilds:emerge_autumn": {
+      "thewilds:emerge_autumn": {
         "add": {
           "component_groups": [
-            "wilds:var_autumn",
-            "wilds:bonded",
-            "wilds:mode_exit"
+            "thewilds:var_autumn",
+            "thewilds:bonded",
+            "thewilds:mode_exit"
           ]
         }
       },
-      "wilds:emerge_frost": {
+      "thewilds:emerge_frost": {
         "add": {
           "component_groups": [
-            "wilds:var_frost",
-            "wilds:bonded",
-            "wilds:mode_exit"
+            "thewilds:var_frost",
+            "thewilds:bonded",
+            "thewilds:mode_exit"
           ]
         }
       },
-      "wilds:emerge_verdant": {
+      "thewilds:emerge_verdant": {
         "add": {
           "component_groups": [
-            "wilds:var_verdant",
-            "wilds:bonded",
-            "wilds:mode_exit"
+            "thewilds:var_verdant",
+            "thewilds:bonded",
+            "thewilds:mode_exit"
           ]
         }
       },
-      "wilds:emerge_umbral": {
+      "thewilds:emerge_umbral": {
         "add": {
           "component_groups": [
-            "wilds:var_umbral",
-            "wilds:bonded",
-            "wilds:mode_exit"
+            "thewilds:var_umbral",
+            "thewilds:bonded",
+            "thewilds:mode_exit"
           ]
         }
       }

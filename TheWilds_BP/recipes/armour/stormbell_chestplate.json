@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:stormbell_chestplate"
+      "identifier": "thewilds:stormbell_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:stormbell_plate"
+        "item": "thewilds:stormbell_plate"
       }
     },
     "unlock": [
       {
-        "item": "wilds:stormbell_plate"
+        "item": "thewilds:stormbell_plate"
       }
     ],
     "result": {
-      "item": "wilds:stormbell_chestplate",
+      "item": "thewilds:stormbell_chestplate",
       "count": 1
     }
   }

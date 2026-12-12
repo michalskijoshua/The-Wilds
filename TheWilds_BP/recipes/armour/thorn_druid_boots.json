@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:thorn_druid_boots"
+      "identifier": "thewilds:thorn_druid_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:thornweave"
+        "item": "thewilds:thornweave"
       }
     },
     "unlock": [
       {
-        "item": "wilds:thornweave"
+        "item": "thewilds:thornweave"
       }
     ],
     "result": {
-      "item": "wilds:thorn_druid_boots",
+      "item": "thewilds:thorn_druid_boots",
       "count": 1
     }
   }

@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "wilds:petaljaw_morning_star",
+      "identifier": "thewilds:petaljaw_morning_star",
       "materials": {
         "default": "entity_alphatest",
         "enchanted": "entity_alphatest_glint"

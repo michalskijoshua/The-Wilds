@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "wilds:carapax_sunband_helmet",
+      "identifier": "thewilds:carapax_sunband_helmet",
       "materials": {
         "default": "armor",
         "enchanted": "armor_enchanted"

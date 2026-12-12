@@ -2,17 +2,17 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:timberhorn",
+      "identifier": "thewilds:timberhorn",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_timberhorn": {
+      "thewilds:var_timberhorn": {
         "minecraft:variant": {
           "value": 0
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 40,
@@ -24,10 +24,10 @@
           }
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "minecraft:persistent": {}
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -91,35 +91,35 @@
       }
     },
     "events": {
-      "wilds:var_timberhorn": {
+      "thewilds:var_timberhorn": {
         "remove": {
           "component_groups": []
         },
         "add": {
           "component_groups": [
-            "wilds:var_timberhorn"
+            "thewilds:var_timberhorn"
           ]
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:keep"
+            "thewilds:keep"
           ]
         }
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "remove": {
           "component_groups": []
         },
         "add": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         }
       },
@@ -132,26 +132,26 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_timberhorn"
+                "thewilds:var_timberhorn"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:ground"
+                "thewilds:wild",
+                "thewilds:ground"
               ]
             }
           }
         ]
       },
-      "wilds:spawn_timberhorn": {
+      "thewilds:spawn_timberhorn": {
         "add": {
           "component_groups": [
-            "wilds:var_timberhorn",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_timberhorn",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       }

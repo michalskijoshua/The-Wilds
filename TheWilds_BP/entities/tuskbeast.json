@@ -2,11 +2,11 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:tuskbeast",
+      "identifier": "thewilds:tuskbeast",
       "is_spawnable": false,
       "is_summonable": true,
       "properties": {
-        "wilds:wounded": {
+        "thewilds:wounded": {
           "type": "bool",
           "default": false,
           "client_sync": true
@@ -14,7 +14,7 @@
       }
     },
     "component_groups": {
-      "wilds:healthy": {
+      "thewilds:healthy": {
         "minecraft:movement": {
           "value": 0.2
         },
@@ -22,7 +22,7 @@
           "value": 0
         }
       },
-      "wilds:wounded": {
+      "thewilds:wounded": {
         "minecraft:movement": {
           "value": 0.08
         },
@@ -30,7 +30,7 @@
           "value": 1
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:variant": {
           "value": 0
         },
@@ -87,7 +87,7 @@
             }
           ],
           "tame_event": {
-            "event": "wilds:on_tame",
+            "event": "thewilds:on_tame",
             "target": "self"
           }
         },
@@ -101,7 +101,7 @@
           "table": "loot_tables/entities/wilds_tuskbeast_wild.json"
         }
       },
-      "wilds:tame": {
+      "thewilds:tame": {
         "minecraft:variant": {
           "value": 0
         },
@@ -133,7 +133,7 @@
         },
         "minecraft:can_power_jump": {}
       },
-      "wilds:howdah": {
+      "thewilds:howdah": {
         "minecraft:variant": {
           "value": 1
         },
@@ -210,22 +210,22 @@
         },
         "minecraft:can_power_jump": {}
       },
-      "wilds:kind_savanna": {
+      "thewilds:kind_savanna": {
         "minecraft:mark_variant": {
           "value": 0
         }
       },
-      "wilds:kind_badlands": {
+      "thewilds:kind_badlands": {
         "minecraft:mark_variant": {
           "value": 1
         }
       },
-      "wilds:kind_tundra": {
+      "thewilds:kind_tundra": {
         "minecraft:mark_variant": {
           "value": 2
         }
       },
-      "wilds:kneeling": {
+      "thewilds:kneeling": {
         "minecraft:movement": {
           "value": 0
         }
@@ -316,143 +316,143 @@
       "minecraft:entity_spawned": {
         "add": {
           "component_groups": [
-            "wilds:healthy",
-            "wilds:wild",
-            "wilds:kind_savanna"
+            "thewilds:healthy",
+            "thewilds:wild",
+            "thewilds:kind_savanna"
           ]
         }
       },
-      "wilds:become_wounded": {
+      "thewilds:become_wounded": {
         "remove": {
           "component_groups": [
-            "wilds:healthy"
+            "thewilds:healthy"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:wounded"
+            "thewilds:wounded"
           ]
         },
         "set_property": {
-          "wilds:wounded": true
+          "thewilds:wounded": true
         }
       },
-      "wilds:recover": {
+      "thewilds:recover": {
         "remove": {
           "component_groups": [
-            "wilds:wounded"
+            "thewilds:wounded"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:healthy"
+            "thewilds:healthy"
           ]
         },
         "set_property": {
-          "wilds:wounded": false
+          "thewilds:wounded": false
         }
       },
-      "wilds:on_tame": {
+      "thewilds:on_tame": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:tame"
+            "thewilds:tame"
           ]
         }
       },
-      "wilds:build_howdah": {
+      "thewilds:build_howdah": {
         "remove": {
           "component_groups": [
-            "wilds:wild",
-            "wilds:tame"
+            "thewilds:wild",
+            "thewilds:tame"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:howdah"
+            "thewilds:howdah"
           ]
         }
       },
-      "wilds:kind_savanna": {
+      "thewilds:kind_savanna": {
         "remove": {
           "component_groups": [
-            "wilds:kind_badlands",
-            "wilds:kind_tundra"
+            "thewilds:kind_badlands",
+            "thewilds:kind_tundra"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:kind_savanna"
+            "thewilds:kind_savanna"
           ]
         }
       },
-      "wilds:kind_badlands": {
+      "thewilds:kind_badlands": {
         "remove": {
           "component_groups": [
-            "wilds:kind_savanna",
-            "wilds:kind_tundra"
+            "thewilds:kind_savanna",
+            "thewilds:kind_tundra"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:kind_badlands"
+            "thewilds:kind_badlands"
           ]
         }
       },
-      "wilds:kind_tundra": {
+      "thewilds:kind_tundra": {
         "remove": {
           "component_groups": [
-            "wilds:kind_savanna",
-            "wilds:kind_badlands"
+            "thewilds:kind_savanna",
+            "thewilds:kind_badlands"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:kind_tundra"
+            "thewilds:kind_tundra"
           ]
         }
       },
-      "wilds:kneel_on": {
+      "thewilds:kneel_on": {
         "add": {
           "component_groups": [
-            "wilds:kneeling"
+            "thewilds:kneeling"
           ]
         }
       },
-      "wilds:kneel_off": {
+      "thewilds:kneel_off": {
         "sequence": [
           {
             "remove": {
               "component_groups": [
-                "wilds:kneeling"
+                "thewilds:kneeling"
               ]
             }
           },
           {
             "filters": {
               "test": "bool_property",
-              "domain": "wilds:wounded",
+              "domain": "thewilds:wounded",
               "value": false
             },
             "add": {
               "component_groups": [
-                "wilds:healthy"
+                "thewilds:healthy"
               ]
             }
           },
           {
             "filters": {
               "test": "bool_property",
-              "domain": "wilds:wounded",
+              "domain": "thewilds:wounded",
               "value": true
             },
             "add": {
               "component_groups": [
-                "wilds:wounded"
+                "thewilds:wounded"
               ]
             }
           }

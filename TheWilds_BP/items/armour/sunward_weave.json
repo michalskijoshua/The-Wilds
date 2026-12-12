@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
-      "identifier": "wilds:sunward_weave",
+      "identifier": "thewilds:sunward_weave",
       "menu_category": {
         "category": "items"
       }
@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "wilds_sunward_weave",
       "minecraft:display_name": {
-        "value": "item.wilds:sunward_weave.name"
+        "value": "item.thewilds:sunward_weave.name"
       },
       "minecraft:max_stack_size": 64
     }

@@ -34,18 +34,18 @@ export function buildHowdah(beast, player) {
   if (!beast.isValid || !player.isValid) return "§eThe Tuskbeast is gone.";
   if (!isTame(beast)) return "§eTame it first.";
   if (ownerOf(beast) !== player.id) return "§eOnly its owner can build a howdah.";
-  if (hasHowdah(beast) || beast.getDynamicProperty("wilds:howdah_building")) return "§7It already carries a howdah.";
+  if (hasHowdah(beast) || beast.getDynamicProperty("thewilds:howdah_building")) return "§7It already carries a howdah.";
   if (!lock(beast)) return "§7Someone is already doing something with this Tuskbeast.";
   try {
     const got = have(player), short = HOWDAH_COST.filter((c, k) => got[k] < c.n).map((c) => `${c.n - got[HOWDAH_COST.indexOf(c)]} more ${c.name}`);
     if (short.length) return `§eYou need ${short.join(", ")} to build a howdah.`;
     const refunds = [];
     for (const c of HOWDAH_COST) { const r = payAny(player, c.is, c.n); if (!r) { refunds.forEach((f) => f()); return "§eYou don't have enough any more."; } refunds.push(r); }
-    beast.setDynamicProperty("wilds:howdah_building", true);           // blocks a second build in the same tick
-    try { beast.triggerEvent("wilds:build_howdah"); } catch { beast.setDynamicProperty("wilds:howdah_building", undefined); refunds.forEach((f) => f()); return "§eThe howdah couldn't be built. Your emeralds are back."; }
+    beast.setDynamicProperty("thewilds:howdah_building", true);           // blocks a second build in the same tick
+    try { beast.triggerEvent("thewilds:build_howdah"); } catch { beast.setDynamicProperty("thewilds:howdah_building", undefined); refunds.forEach((f) => f()); return "§eThe howdah couldn't be built. Your emeralds are back."; }
     system.runTimeout(guard("howdah.check", () => {                     // the event applies on the next tick: confirm it
       let ok = false; try { ok = beast.isValid && hasHowdah(beast); } catch { /* */ }
-      try { if (beast.isValid) beast.setDynamicProperty("wilds:howdah_building", undefined); } catch { /* */ }
+      try { if (beast.isValid) beast.setDynamicProperty("thewilds:howdah_building", undefined); } catch { /* */ }
       if (!ok) { refunds.forEach((f) => f()); try { player.sendMessage("§eThe howdah couldn't be built. Your emeralds are back."); } catch { /* */ } }
     }), 5);
     try { player.playSound("random.anvil_use", { volume: 0.6 }); } catch { /* */ }
@@ -57,11 +57,11 @@ async function ridersMenu(p) {
   const online = world.getAllPlayers().filter((x) => x.id !== p.id), list = invites(p.id);
   const offline = list.filter((i) => !online.some((o) => o.id === i.id));
   const f = new ActionFormData().title("Riders")
-    .body("Invited players may ride all your Tuskbeasts.\nTap a name to invite or remove.\nYou can also type /wilds:invite <name>.");
+    .body("Invited players may ride all your Tuskbeasts.\nTap a name to invite or remove.\nYou can also type /thewilds:invite <name>.");
   const rows = [];
   for (const o of online) { const yes = list.some((i) => i.id === o.id); f.button(`${o.name}\n${yes ? "§2Invited: tap to remove" : "§8Not invited: tap to invite"}`); rows.push(() => toggleInvite(p, o)); }
   for (const i of offline) { f.button(`${i.name} (away)\n§2Invited: tap to remove`); rows.push(() => uninvite(p, i.name)); }
-  if (!rows.length) return p.sendMessage("§7Nobody else is here right now. Type /wilds:invite <name> when they are.");
+  if (!rows.length) return p.sendMessage("§7Nobody else is here right now. Type /thewilds:invite <name> when they are.");
   const r = await f.show(p);
   if (!r.canceled && r.selection !== undefined) rows[r.selection]();
 }
@@ -116,7 +116,7 @@ async function openMenu(p, beast) {
 }
 
 world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
-  if (e.target?.typeId !== "wilds:tuskbeast" || !e.player.isSneaking || e.itemStack) return;
+  if (e.target?.typeId !== "thewilds:tuskbeast" || !e.player.isSneaking || e.itemStack) return;
   e.cancel = true;
   const p = e.player, beast = e.target;
   system.run(guard("menu", () => { openMenu(p, beast).catch((err) => console.warn(`[wilds] menu: ${err}`)); }));

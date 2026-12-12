@@ -5,7 +5,7 @@
       "entries": [
         {
           "type": "item",
-          "name": "wilds:tuskbeast_hide",
+          "name": "thewilds:tuskbeast_hide",
           "weight": 1,
           "functions": [
             {

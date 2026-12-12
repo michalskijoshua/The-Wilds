@@ -2,11 +2,11 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:aetherseed",
+      "identifier": "thewilds:aetherseed",
       "is_spawnable": false,
       "is_summonable": true,
       "properties": {
-        "wilds:form": {
+        "thewilds:form": {
           "type": "int",
           "range": [
             0,
@@ -95,117 +95,117 @@
           {
             "weight": 70,
             "set_property": {
-              "wilds:form": 0
+              "thewilds:form": 0
             },
             "add": {
               "component_groups": [
-                "wilds:form_0"
+                "thewilds:form_0"
               ]
             },
             "remove": {
               "component_groups": [
-                "wilds:form_1",
-                "wilds:form_2"
+                "thewilds:form_1",
+                "thewilds:form_2"
               ]
             }
           },
           {
             "weight": 20,
             "set_property": {
-              "wilds:form": 1
+              "thewilds:form": 1
             },
             "add": {
               "component_groups": [
-                "wilds:form_1"
+                "thewilds:form_1"
               ]
             },
             "remove": {
               "component_groups": [
-                "wilds:form_0",
-                "wilds:form_2"
+                "thewilds:form_0",
+                "thewilds:form_2"
               ]
             }
           },
           {
             "weight": 10,
             "set_property": {
-              "wilds:form": 2
+              "thewilds:form": 2
             },
             "add": {
               "component_groups": [
-                "wilds:form_2"
+                "thewilds:form_2"
               ]
             },
             "remove": {
               "component_groups": [
-                "wilds:form_0",
-                "wilds:form_1"
+                "thewilds:form_0",
+                "thewilds:form_1"
               ]
             }
           }
         ]
       },
-      "wilds:form_original": {
+      "thewilds:form_original": {
         "set_property": {
-          "wilds:form": 0
+          "thewilds:form": 0
         },
         "add": {
           "component_groups": [
-            "wilds:form_0"
+            "thewilds:form_0"
           ]
         },
         "remove": {
           "component_groups": [
-            "wilds:form_1",
-            "wilds:form_2"
+            "thewilds:form_1",
+            "thewilds:form_2"
           ]
         }
       },
-      "wilds:form_bloom": {
+      "thewilds:form_bloom": {
         "set_property": {
-          "wilds:form": 1
+          "thewilds:form": 1
         },
         "add": {
           "component_groups": [
-            "wilds:form_1"
+            "thewilds:form_1"
           ]
         },
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_2"
+            "thewilds:form_0",
+            "thewilds:form_2"
           ]
         }
       },
-      "wilds:form_withered": {
+      "thewilds:form_withered": {
         "set_property": {
-          "wilds:form": 2
+          "thewilds:form": 2
         },
         "add": {
           "component_groups": [
-            "wilds:form_2"
+            "thewilds:form_2"
           ]
         },
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1"
+            "thewilds:form_0",
+            "thewilds:form_1"
           ]
         }
       }
     },
     "component_groups": {
-      "wilds:form_0": {
+      "thewilds:form_0": {
         "minecraft:mark_variant": {
           "value": 0
         }
       },
-      "wilds:form_1": {
+      "thewilds:form_1": {
         "minecraft:mark_variant": {
           "value": 1
         }
       },
-      "wilds:form_2": {
+      "thewilds:form_2": {
         "minecraft:mark_variant": {
           "value": 2
         }

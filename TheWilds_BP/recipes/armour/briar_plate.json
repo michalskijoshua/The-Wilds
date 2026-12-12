@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "wilds:briar_plate"
+      "identifier": "thewilds:briar_plate"
     },
     "tags": [
       "crafting_table"
@@ -27,7 +27,7 @@
       }
     ],
     "result": {
-      "item": "wilds:briar_plate",
+      "item": "thewilds:briar_plate",
       "count": 1
     }
   }

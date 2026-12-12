@@ -22,15 +22,15 @@ import { ownerOf, mayRide } from "./owners.js";
 
 export const MODES = ["defend", "attack"];
 export const MODE_NAME = { defend: "Defensive", attack: "Attack" };
-export const modeOf = (b) => { try { return b.getDynamicProperty("wilds:howdah_mode") === "attack" ? "attack" : "defend"; } catch { return "defend"; } };
-export function setModeOf(b, m) { b.setDynamicProperty("wilds:howdah_mode", m === "attack" ? "attack" : undefined); }
+export const modeOf = (b) => { try { return b.getDynamicProperty("thewilds:howdah_mode") === "attack" ? "attack" : "defend"; } catch { return "defend"; } };
+export function setModeOf(b, m) { b.setDynamicProperty("thewilds:howdah_mode", m === "attack" ? "attack" : undefined); }
 
 const NEUTRAL_MONSTERS = new Set(["minecraft:enderman", "minecraft:zombie_pigman"]);
 const CIVILIANS = new Set(["minecraft:villager", "minecraft:villager_v2", "minecraft:wandering_trader", "minecraft:cow", "minecraft:mooshroom", "minecraft:sheep",
   "minecraft:pig", "minecraft:chicken", "minecraft:goat", "minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:llama", "minecraft:trader_llama",
   "minecraft:rabbit", "minecraft:camel", "minecraft:armadillo", "minecraft:turtle", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:cat",
-  "wilds:tumbletusk", "wilds:shelltortoise", "wilds:bloomling"]);
-const NEVER = new Set(["wilds:seat_keeper", "minecraft:armor_stand", "minecraft:npc", "wilds:oni_cairn", "wilds:meadow_colossus", "wilds:serpentwreath"]);
+  "thewilds:tumbletusk", "thewilds:shelltortoise", "thewilds:bloomling"]);
+const NEVER = new Set(["thewilds:seat_keeper", "minecraft:armor_stand", "minecraft:npc", "thewilds:oni_cairn", "thewilds:meadow_colossus", "thewilds:serpentwreath"]);
 const SETTLED = ["minecraft:bed", "minecraft:bell", "minecraft:composter", "minecraft:lectern", "minecraft:smoker", "minecraft:blast_furnace", "minecraft:cartography_table",
   "minecraft:brewing_stand", "minecraft:fletching_table", "minecraft:smithing_table", "minecraft:stonecutter_block", "minecraft:loom", "minecraft:grindstone",
   "minecraft:cauldron", "minecraft:barrel"];
@@ -61,7 +61,7 @@ export function inTown(e) {
 
 /** Is this companion / tamed animal protected for this owner? (own, allied, or its owner can't be told) */
 function protectedPet(owner, ownerGuild, t) {
-  let o; try { o = t.getDynamicProperty("wilds:owner"); } catch { /* */ }
+  let o; try { o = t.getDynamicProperty("thewilds:owner"); } catch { /* */ }
   if (!o) { try { o = t.getComponent("minecraft:tameable")?.tamedToPlayerId; } catch { /* */ } }
   if (!o) return true;                                                  // tamed, owner unknown: leave it alone
   if (o === owner) return true;
@@ -76,7 +76,7 @@ export function mayShoot(beast, t, mode = modeOf(beast)) {
   try { if (t.dimension.id !== beast.dimension.id) return false; } catch { return false; }
   if (!alive(t) || ridersOf(beast).some((r) => r.id === t.id)) return false;
   if (has(t, "wilds_landmark")) return false;
-  if (t.typeId === "wilds:kindlesprite") { try { if (t.getDynamicProperty("wilds:bond")) return false; } catch { return false; } }
+  if (t.typeId === "thewilds:kindlesprite") { try { if (t.getDynamicProperty("thewilds:bond")) return false; } catch { return false; } }
   const owner = ownerOf(beast);
   const ownerP = owner && world.getAllPlayers().find((p) => p.id === owner);
   const ownerGuild = !guildsPresent() ? "" : ownerP ? guildOfPlayer(ownerP) : undefined;
@@ -91,7 +91,7 @@ export function mayShoot(beast, t, mode = modeOf(beast)) {
     const s = standing(ownerGuild, h.guild);
     return s === "neutral" || s === "hostile";
   }
-  let tame = false; try { tame = !!t.getComponent("minecraft:is_tamed") || !!t.getDynamicProperty("wilds:owner"); } catch { /* */ }
+  let tame = false; try { tame = !!t.getComponent("minecraft:is_tamed") || !!t.getDynamicProperty("thewilds:owner"); } catch { /* */ }
   if (tame && protectedPet(owner, ownerGuild, t)) return false;
   if (CIVILIANS.has(t.typeId) && inTown(t)) return false;
   if (mode === "attack") return true;

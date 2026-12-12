@@ -2,7 +2,7 @@
   "format_version": "1.8.0",
   "minecraft:spawn_rules": {
     "description": {
-      "identifier": "wilds:gloom_moth",
+      "identifier": "thewilds:gloom_moth",
       "population_control": "animal"
     },
     "conditions": [

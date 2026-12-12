@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "wilds:stormbell_plate"
+      "identifier": "thewilds:stormbell_plate"
     },
     "tags": [
       "crafting_table"
@@ -23,7 +23,7 @@
       }
     ],
     "result": {
-      "item": "wilds:stormbell_plate",
+      "item": "thewilds:stormbell_plate",
       "count": 2
     }
   }

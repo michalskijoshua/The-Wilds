@@ -18,17 +18,17 @@ import { mayShoot } from "./target.js";
 import { onDamage } from "../core/damage.js";
 import { entityById } from "../core/util.js";
 
-const BEAST = "wilds:tuskbeast";
+const BEAST = "thewilds:tuskbeast";
 const RANGED = new Set(RANGED_GUARDS);
 const isCrewType = (e) => RANGED.has(e?.typeId) || (e?.isValid && e.matches({ families: ["wilds_archer"] }));
 const mountedOn = (e) => { try { return e.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
 export const guardStats = { blocked: 0, refunded: 0, mode: "none" };
 
 /** The beast a shot belongs to. TW36-02 (0.0.37): an arrow carries its beast from the moment it is fired
- *  (wilds:beast), so it still follows the Howdah's rules if the guard gets off while it flies. Melee: the beast the
+ *  (thewilds:beast), so it still follows the Howdah's rules if the guard gets off while it flies. Melee: the beast the
  *  attacker sits on now. */
 function crewBeast(src) {
-  try { const id = src?.damagingProjectile?.getDynamicProperty("wilds:beast"); if (id) return entityById(id) ?? { gone: true }; } catch { /* */ }
+  try { const id = src?.damagingProjectile?.getDynamicProperty("thewilds:beast"); if (id) return entityById(id) ?? { gone: true }; } catch { /* */ }
   const shooter = src?.damagingEntity;
   if (!shooter?.isValid || !isCrewType(shooter)) return undefined;
   const b = mountedOn(shooter); return b?.typeId === BEAST ? b : undefined;
@@ -45,7 +45,7 @@ world.afterEvents.entitySpawn.subscribe(guard("crew.native", (ev) => {
   const ar = ev.entity; if (ar?.typeId !== "minecraft:arrow") return;
   system.run(() => {
     try {
-      if (!ar.isValid || ar.getDynamicProperty("wilds:scripted")) return;
+      if (!ar.isValid || ar.getDynamicProperty("thewilds:scripted")) return;
       const owner = ar.getComponent("minecraft:projectile")?.owner;
       if (!owner || !isCrewType(owner) || mountedOn(owner)?.typeId !== BEAST) return;
       ar.remove(); guardStats.nativeRemoved = (guardStats.nativeRemoved ?? 0) + 1;

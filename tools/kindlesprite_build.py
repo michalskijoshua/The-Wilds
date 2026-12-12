@@ -4,7 +4,7 @@ Reads assets/kindlesprite/kindlesprite_<variant>.bbmodel (models, base clips), k
 Phase II clips, 1 Dec 2026) and lantern/ (bonded lantern models, atlases, icons).
 Variant order (minecraft:variant / q.variant): 0 hearth, 1 autumn, 2 frost, 3 verdant, 4 umbral.
 Each model has a base texture and a "details" texture (flames, motes, light streaks) drawn as an emissive layer.
-Mode (minecraft:mark_variant / q.mark_variant, set by scripts/kindlesprite.js through wilds:mode_* events):
+Mode (minecraft:mark_variant / q.mark_variant, set by scripts/kindlesprite.js through thewilds:mode_* events):
   0 free (wild, or released with its lantern neither held nor placed), 1 follow (its lantern is held), 2 anchored (its
   lantern is placed), 3 exit (leaving its lantern: exit_lantern, held still), 4 enter (going into its lantern:
   enter_lantern, held still, removed at lantern contact). Abilities play their clip from the script (Entity.playAnimation).
@@ -55,7 +55,7 @@ clips2 = ["enter_lantern", "exit_lantern", "follow_drift", "anchored_idle", *ABI
 for c in clips2: assert A(c) in phase2["animations"], c
 
 desc = {
-    "identifier": "wilds:kindlesprite",
+    "identifier": "thewilds:kindlesprite",
     "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"},
     "textures": {**{v: f"textures/entity/kindlesprite/{v}" for v in VARIANTS},
                  **{f"{v}_details": f"textures/entity/kindlesprite/{v}_details" for v in VARIANTS}},
@@ -132,42 +132,42 @@ PICK = [("umbral", {"any_of": [bt("pale_garden")]}),
         ("frost", {"any_of": [bt("frozen"), bt("cold")]}),
         ("verdant", {"any_of": [bt("jungle"), bt("swamp"), bt("mangrove_swamp")]}),
         ("autumn", {"any_of": [bt("birch"), bt("roofed")]})]
-seq = [{"add": {"component_groups": ["wilds:wild"]}}]
+seq = [{"add": {"component_groups": ["thewilds:wild"]}}]
 done = []
 for v, f in PICK:
     cond = {"all_of": [f] + [{"none_of": d["any_of"]} for d in done]} if done else f
-    seq.append({"filters": cond, "add": {"component_groups": [f"wilds:var_{v}"]}}); done.append(f)
-seq.append({"filters": {"none_of": [x for d in done for x in d["any_of"]]}, "add": {"component_groups": ["wilds:var_hearth"]}})
+    seq.append({"filters": cond, "add": {"component_groups": [f"thewilds:var_{v}"]}}); done.append(f)
+seq.append({"filters": {"none_of": [x for d in done for x in d["any_of"]]}, "add": {"component_groups": ["thewilds:var_hearth"]}})
 
-groups = {f"wilds:var_{v}": {"minecraft:variant": {"value": i}} for i, v in enumerate(VARIANTS)}
+groups = {f"thewilds:var_{v}": {"minecraft:variant": {"value": i}} for i, v in enumerate(VARIANTS)}
 # Mode groups (see the top of this file). Every one carries the same four components: removing a group strips its
 # components outright, so the next mode must bring them all back. Exit and enter hold the sprite still and unhurt.
 SENSOR = {"triggers": [{"cause": c, "deals_damage": "no"} for c in ("fall", "fire", "fire_tick", "lava")]}
 for i, m in enumerate(MODES):
     still = m in ("exit", "enter")
-    groups[f"wilds:mode_{m}"] = {"minecraft:mark_variant": {"value": i},
+    groups[f"thewilds:mode_{m}"] = {"minecraft:mark_variant": {"value": i},
                                  "minecraft:movement": {"value": 0 if still else 0.25},
                                  "minecraft:flying_speed": {"value": 0 if still else 0.08},
                                  "minecraft:damage_sensor": {"triggers": {"cause": "all", "deals_damage": "no"}} if still else SENSOR}
-groups["wilds:wild"] = {
+groups["thewilds:wild"] = {
     "minecraft:despawn": {"despawn_from_distance": {"min_distance": 48, "max_distance": 96}},
     "minecraft:type_family": {"family": ["wilds_kindlesprite", "wilds", "kindlesprite", "mob", "wild_kindlesprite"]}}
 # server tests only: a wild sprite that doesn't despawn with no player near (the test server has none)
-groups["wilds:test_keep"] = {"minecraft:type_family": groups["wilds:wild"]["minecraft:type_family"]}
-groups["wilds:bonded"] = {
+groups["thewilds:test_keep"] = {"minecraft:type_family": groups["thewilds:wild"]["minecraft:type_family"]}
+groups["thewilds:bonded"] = {
     "minecraft:persistent": {},
     "minecraft:type_family": {"family": ["wilds_kindlesprite", "wilds", "kindlesprite", "mob", "bonded_kindlesprite"]}}
 events = {"minecraft:entity_spawned": {"sequence": seq},
-          "wilds:test_keep": {"remove": {"component_groups": ["wilds:wild"]}, "add": {"component_groups": ["wilds:test_keep"]}},
-          "wilds:bond": {"remove": {"component_groups": ["wilds:wild"]}, "add": {"component_groups": ["wilds:bonded"]}},
-          **{f"wilds:var_{v}": {"remove": {"component_groups": [f"wilds:var_{x}" for x in VARIANTS]},
-                                "add": {"component_groups": [f"wilds:var_{v}"]}} for v in VARIANTS},
-          **{f"wilds:mode_{m}": {"remove": {"component_groups": [f"wilds:mode_{x}" for x in MODES]},
-                                 "add": {"component_groups": [f"wilds:mode_{m}"]}} for m in MODES},
+          "thewilds:test_keep": {"remove": {"component_groups": ["thewilds:wild"]}, "add": {"component_groups": ["thewilds:test_keep"]}},
+          "thewilds:bond": {"remove": {"component_groups": ["thewilds:wild"]}, "add": {"component_groups": ["thewilds:bonded"]}},
+          **{f"thewilds:var_{v}": {"remove": {"component_groups": [f"thewilds:var_{x}" for x in VARIANTS]},
+                                "add": {"component_groups": [f"thewilds:var_{v}"]}} for v in VARIANTS},
+          **{f"thewilds:mode_{m}": {"remove": {"component_groups": [f"thewilds:mode_{x}" for x in MODES]},
+                                 "add": {"component_groups": [f"thewilds:mode_{m}"]}} for m in MODES},
           # spawn event of a bonded sprite leaving its lantern: colour, bond and exit mode from its very first frame
-          **{f"wilds:emerge_{v}": {"add": {"component_groups": [f"wilds:var_{v}", "wilds:bonded", "wilds:mode_exit"]}} for v in VARIANTS}}
+          **{f"thewilds:emerge_{v}": {"add": {"component_groups": [f"thewilds:var_{v}", "thewilds:bonded", "thewilds:mode_exit"]}} for v in VARIANTS}}
 bwrite("entities/kindlesprite.json", {"format_version": "1.21.90", "minecraft:entity": {
-    "description": {"identifier": "wilds:kindlesprite", "is_spawnable": True, "is_summonable": True},
+    "description": {"identifier": "thewilds:kindlesprite", "is_spawnable": True, "is_summonable": True},
     "component_groups": groups, "events": events,
     "components": {
         "minecraft:type_family": {"family": ["wilds_kindlesprite", "wilds", "kindlesprite", "mob"]},
@@ -192,7 +192,7 @@ bwrite("loot_tables/empty.json", {"pools": []})
 
 # natural spawning: dusk and night, near the ground, in wooded and wild biomes
 bwrite("spawn_rules/kindlesprite.json", {"format_version": "1.8.0", "minecraft:spawn_rules": {
-    "description": {"identifier": "wilds:kindlesprite", "population_control": "ambient"},
+    "description": {"identifier": "thewilds:kindlesprite", "population_control": "ambient"},
     "conditions": [{
         "minecraft:spawns_on_surface": {},
         "minecraft:brightness_filter": {"min": 0, "max": 7, "adjust_for_weather": True},
@@ -212,16 +212,16 @@ perms = []
 for i, v in enumerate(VARIANTS):
     for lit in (True, False):
         for hang in (False, True):
-            perms.append({"condition": f"q.block_state('wilds:variant') == {i} && q.block_state('wilds:lit') == {str(lit).lower()} && q.block_state('wilds:hanging') == {str(hang).lower()}",
+            perms.append({"condition": f"q.block_state('thewilds:variant') == {i} && q.block_state('thewilds:lit') == {str(lit).lower()} && q.block_state('thewilds:hanging') == {str(hang).lower()}",
                           "components": {"minecraft:material_instances": {"*": {"texture": f"wilds_kindle_lantern_{v}_{'lit' if lit else 'empty'}", "render_method": "alpha_test"}},
                                          "minecraft:light_emission": 15 if lit else 10,
                                          "minecraft:geometry": "geometry.wilds_kindle_lantern_hanging" if hang else "geometry.wilds_kindle_lantern",
                                          "minecraft:collision_box": BOX_HANG if hang else BOX,
                                          "minecraft:selection_box": BOX_HANG if hang else BOX}})
 bwrite("blocks/kindle_lantern.json", {"format_version": "1.21.90", "minecraft:block": {
-    "description": {"identifier": "wilds:kindle_lantern", "menu_category": {"category": "none"},
-                    "states": {"wilds:variant": [0, 1, 2, 3, 4], "wilds:lit": [True, False], "wilds:hanging": [False, True]}},
-    "components": {"minecraft:display_name": "tile.wilds:kindle_lantern.name",
+    "description": {"identifier": "thewilds:kindle_lantern", "menu_category": {"category": "none"},
+                    "states": {"thewilds:variant": [0, 1, 2, 3, 4], "thewilds:lit": [True, False], "thewilds:hanging": [False, True]}},
+    "components": {"minecraft:display_name": "tile.thewilds:kindle_lantern.name",
                    "minecraft:geometry": "geometry.wilds_kindle_lantern",
                    "minecraft:material_instances": {"*": {"texture": "wilds_kindle_lantern_hearth_lit", "render_method": "alpha_test"}},
                    "minecraft:light_emission": 15, "minecraft:light_dampening": 0,
@@ -232,17 +232,17 @@ bwrite("blocks/kindle_lantern.json", {"format_version": "1.21.90", "minecraft:bl
                    "minecraft:collision_box": BOX, "minecraft:selection_box": BOX},
     "permutations": perms}})
 
-lang = {"entity.wilds:kindlesprite.name": "Kindlesprite", "item.spawn_egg.entity.wilds:kindlesprite.name": "Kindlesprite Spawn Egg",
-        "tile.wilds:kindle_lantern.name": "Kindlesprite Lantern"}
+lang = {"entity.thewilds:kindlesprite.name": "Kindlesprite", "item.spawn_egg.entity.thewilds:kindlesprite.name": "Kindlesprite Spawn Egg",
+        "tile.thewilds:kindle_lantern.name": "Kindlesprite Lantern"}
 for v in VARIANTS:
     for lit in (True, False):
-        iid = f"wilds:kindle_lantern_{v}" + ("" if lit else "_empty")
+        iid = f"thewilds:kindle_lantern_{v}" + ("" if lit else "_empty")
         bwrite(f"items/kindle_lantern/kindle_lantern_{v}{'' if lit else '_empty'}.json", {"format_version": "1.21.90", "minecraft:item": {
             "description": {"identifier": iid, "menu_category": {"category": "items"}},
             "components": {"minecraft:icon": f"wilds_kindle_lantern_{v}_{'lit' if lit else 'empty'}",
                            "minecraft:display_name": {"value": f"item.{iid}.name"}, "minecraft:max_stack_size": 1,
-                           "minecraft:block_placer": {"block": "wilds:kindle_lantern"},
-                           "minecraft:tags": {"tags": ["wilds:kindle_lantern"]}}}})
+                           "minecraft:block_placer": {"block": "thewilds:kindle_lantern"},
+                           "minecraft:tags": {"tags": ["thewilds:kindle_lantern"]}}}})
         lang[f"item.{iid}.name"] = f"{NAMES[v]} Kindlesprite Lantern" + ("" if lit else " (empty)")
 merge_lang(lang)
 print("kindlesprite behaviour files written")

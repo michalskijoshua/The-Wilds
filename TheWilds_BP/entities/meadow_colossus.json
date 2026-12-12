@@ -2,12 +2,12 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:meadow_colossus",
+      "identifier": "thewilds:meadow_colossus",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:walking": {
+      "thewilds:walking": {
         "minecraft:behavior.random_stroll": {
           "priority": 6,
           "speed_multiplier": 0.8,
@@ -29,7 +29,7 @@
           ]
         }
       },
-      "wilds:curled": {
+      "thewilds:curled": {
         "minecraft:movement": {
           "value": 0
         },
@@ -50,35 +50,35 @@
       "minecraft:entity_spawned": {
         "add": {
           "component_groups": [
-            "wilds:walking"
+            "thewilds:walking"
           ]
         }
       },
-      "wilds:curl": {
+      "thewilds:curl": {
         "remove": {
           "component_groups": [
-            "wilds:walking"
+            "thewilds:walking"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:curled"
+            "thewilds:curled"
           ]
         }
       },
-      "wilds:uncurl": {
+      "thewilds:uncurl": {
         "sequence": [
           {
             "remove": {
               "component_groups": [
-                "wilds:curled"
+                "thewilds:curled"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:walking"
+                "thewilds:walking"
               ]
             }
           }

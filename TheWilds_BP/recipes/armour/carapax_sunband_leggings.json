@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:carapax_sunband_leggings"
+      "identifier": "thewilds:carapax_sunband_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:carapex_scute_sunband"
+        "item": "thewilds:carapex_scute_sunband"
       }
     },
     "unlock": [
       {
-        "item": "wilds:carapex_scute_sunband"
+        "item": "thewilds:carapex_scute_sunband"
       }
     ],
     "result": {
-      "item": "wilds:carapax_sunband_leggings",
+      "item": "thewilds:carapax_sunband_leggings",
       "count": 1
     }
   }

@@ -2,12 +2,12 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:carapex",
+      "identifier": "thewilds:carapex",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "minecraft:variant": {
           "value": 0
         },
@@ -15,7 +15,7 @@
           "table": "loot_tables/entities/carapex_original.json"
         }
       },
-      "wilds:var_cloverwing": {
+      "thewilds:var_cloverwing": {
         "minecraft:variant": {
           "value": 1
         },
@@ -23,7 +23,7 @@
           "table": "loot_tables/entities/carapex_cloverwing.json"
         }
       },
-      "wilds:var_duneglass": {
+      "thewilds:var_duneglass": {
         "minecraft:variant": {
           "value": 2
         },
@@ -31,7 +31,7 @@
           "table": "loot_tables/entities/carapex_duneglass.json"
         }
       },
-      "wilds:var_sunband": {
+      "thewilds:var_sunband": {
         "minecraft:variant": {
           "value": 3
         },
@@ -39,7 +39,7 @@
           "table": "loot_tables/entities/carapex_sunband.json"
         }
       },
-      "wilds:var_moonwing": {
+      "thewilds:var_moonwing": {
         "minecraft:variant": {
           "value": 4
         },
@@ -47,7 +47,7 @@
           "table": "loot_tables/entities/carapex_moonwing.json"
         }
       },
-      "wilds:var_emberback": {
+      "thewilds:var_emberback": {
         "minecraft:variant": {
           "value": 5
         },
@@ -55,7 +55,7 @@
           "table": "loot_tables/entities/carapex_emberback.json"
         }
       },
-      "wilds:var_mossback": {
+      "thewilds:var_mossback": {
         "minecraft:variant": {
           "value": 6
         },
@@ -63,7 +63,7 @@
           "table": "loot_tables/entities/carapex_mossback.json"
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 40,
@@ -75,10 +75,10 @@
           }
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "minecraft:persistent": {}
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -104,7 +104,7 @@
           "priority": 0
         }
       },
-      "wilds:air": {
+      "thewilds:air": {
         "minecraft:mark_variant": {
           "value": 1
         },
@@ -176,158 +176,158 @@
       }
     },
     "events": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "remove": {
           "component_groups": [
-            "wilds:var_cloverwing",
-            "wilds:var_duneglass",
-            "wilds:var_sunband",
-            "wilds:var_moonwing",
-            "wilds:var_emberback",
-            "wilds:var_mossback"
+            "thewilds:var_cloverwing",
+            "thewilds:var_duneglass",
+            "thewilds:var_sunband",
+            "thewilds:var_moonwing",
+            "thewilds:var_emberback",
+            "thewilds:var_mossback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_original"
+            "thewilds:var_original"
           ]
         }
       },
-      "wilds:var_cloverwing": {
+      "thewilds:var_cloverwing": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_duneglass",
-            "wilds:var_sunband",
-            "wilds:var_moonwing",
-            "wilds:var_emberback",
-            "wilds:var_mossback"
+            "thewilds:var_original",
+            "thewilds:var_duneglass",
+            "thewilds:var_sunband",
+            "thewilds:var_moonwing",
+            "thewilds:var_emberback",
+            "thewilds:var_mossback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_cloverwing"
+            "thewilds:var_cloverwing"
           ]
         }
       },
-      "wilds:var_duneglass": {
+      "thewilds:var_duneglass": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_cloverwing",
-            "wilds:var_sunband",
-            "wilds:var_moonwing",
-            "wilds:var_emberback",
-            "wilds:var_mossback"
+            "thewilds:var_original",
+            "thewilds:var_cloverwing",
+            "thewilds:var_sunband",
+            "thewilds:var_moonwing",
+            "thewilds:var_emberback",
+            "thewilds:var_mossback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_duneglass"
+            "thewilds:var_duneglass"
           ]
         }
       },
-      "wilds:var_sunband": {
+      "thewilds:var_sunband": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_cloverwing",
-            "wilds:var_duneglass",
-            "wilds:var_moonwing",
-            "wilds:var_emberback",
-            "wilds:var_mossback"
+            "thewilds:var_original",
+            "thewilds:var_cloverwing",
+            "thewilds:var_duneglass",
+            "thewilds:var_moonwing",
+            "thewilds:var_emberback",
+            "thewilds:var_mossback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_sunband"
+            "thewilds:var_sunband"
           ]
         }
       },
-      "wilds:var_moonwing": {
+      "thewilds:var_moonwing": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_cloverwing",
-            "wilds:var_duneglass",
-            "wilds:var_sunband",
-            "wilds:var_emberback",
-            "wilds:var_mossback"
+            "thewilds:var_original",
+            "thewilds:var_cloverwing",
+            "thewilds:var_duneglass",
+            "thewilds:var_sunband",
+            "thewilds:var_emberback",
+            "thewilds:var_mossback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_moonwing"
+            "thewilds:var_moonwing"
           ]
         }
       },
-      "wilds:var_emberback": {
+      "thewilds:var_emberback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_cloverwing",
-            "wilds:var_duneglass",
-            "wilds:var_sunband",
-            "wilds:var_moonwing",
-            "wilds:var_mossback"
+            "thewilds:var_original",
+            "thewilds:var_cloverwing",
+            "thewilds:var_duneglass",
+            "thewilds:var_sunband",
+            "thewilds:var_moonwing",
+            "thewilds:var_mossback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_emberback"
+            "thewilds:var_emberback"
           ]
         }
       },
-      "wilds:var_mossback": {
+      "thewilds:var_mossback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_cloverwing",
-            "wilds:var_duneglass",
-            "wilds:var_sunband",
-            "wilds:var_moonwing",
-            "wilds:var_emberback"
+            "thewilds:var_original",
+            "thewilds:var_cloverwing",
+            "thewilds:var_duneglass",
+            "thewilds:var_sunband",
+            "thewilds:var_moonwing",
+            "thewilds:var_emberback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_mossback"
+            "thewilds:var_mossback"
           ]
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:keep"
+            "thewilds:keep"
           ]
         }
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "remove": {
           "component_groups": [
-            "wilds:air"
+            "thewilds:air"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:air": {
+      "thewilds:air": {
         "remove": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:air"
+            "thewilds:air"
           ]
         }
       },
@@ -350,7 +350,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_cloverwing"
+                "thewilds:var_cloverwing"
               ]
             }
           },
@@ -384,7 +384,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_moonwing"
+                "thewilds:var_moonwing"
               ]
             }
           },
@@ -427,7 +427,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_emberback"
+                "thewilds:var_emberback"
               ]
             }
           },
@@ -479,7 +479,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_duneglass"
+                "thewilds:var_duneglass"
               ]
             }
           },
@@ -540,7 +540,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_sunband"
+                "thewilds:var_sunband"
               ]
             }
           },
@@ -610,7 +610,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_mossback"
+                "thewilds:var_mossback"
               ]
             }
           },
@@ -698,7 +698,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
@@ -762,80 +762,80 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:ground"
+                "thewilds:wild",
+                "thewilds:ground"
               ]
             }
           }
         ]
       },
-      "wilds:spawn_original": {
+      "thewilds:spawn_original": {
         "add": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_original",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_cloverwing": {
+      "thewilds:spawn_cloverwing": {
         "add": {
           "component_groups": [
-            "wilds:var_cloverwing",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_cloverwing",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_duneglass": {
+      "thewilds:spawn_duneglass": {
         "add": {
           "component_groups": [
-            "wilds:var_duneglass",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_duneglass",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_sunband": {
+      "thewilds:spawn_sunband": {
         "add": {
           "component_groups": [
-            "wilds:var_sunband",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_sunband",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_moonwing": {
+      "thewilds:spawn_moonwing": {
         "add": {
           "component_groups": [
-            "wilds:var_moonwing",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_moonwing",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_emberback": {
+      "thewilds:spawn_emberback": {
         "add": {
           "component_groups": [
-            "wilds:var_emberback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_emberback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_mossback": {
+      "thewilds:spawn_mossback": {
         "add": {
           "component_groups": [
-            "wilds:var_mossback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_mossback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       }

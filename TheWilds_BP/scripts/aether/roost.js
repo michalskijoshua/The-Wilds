@@ -7,8 +7,8 @@
 // seed, or the seed dying ends the bond. Withered seeds can't be homed. Roosts must be at least 8 blocks apart.
 // No cost, no guild needed, no limit on Roosts or caged seeds (population is managed by one seed per Roost + spacing).
 //
-// Records: world property wilds:roosts = { "<dim>|x,y,z": { dim, x, y, z, seed: entity id | null } }; the seed carries
-// wilds:roost = that key. Both sides are checked against each other, so a seed can have one Roost and a Roost one seed.
+// Records: world property thewilds:roosts = { "<dim>|x,y,z": { dim, x, y, z, seed: entity id | null } }; the seed carries
+// thewilds:roost = that key. Both sides are checked against each other, so a seed can have one Roost and a Roost one seed.
 // An unloaded seed is not "lost": its bond stays until it is seen to be gone (its death, the cage or a broken Roost).
 import { give } from "../core/txn.js";
 import { world, system, ItemStack } from "@minecraft/server";
@@ -17,13 +17,13 @@ import { guard, dbg } from "../core/util.js";
 import { recordStore } from "../core/store.js";
 import { glideToward } from "../core/move.js";
 
-const ROOST = "wilds:aetherseed_roost", SEED = "wilds:aetherseed";
+const ROOST = "thewilds:aetherseed_roost", SEED = "thewilds:aetherseed";
 export const ROOST_RULES = { spacing: 8, home: 2, assignRange: 8 };
 const keyOf = (dimId, l) => `${dimId}|${l.x},${l.y},${l.z}`;
 const STORE = recordStore("roost");                     // TW-62: one record per Roost (core/store.js)
 const reg = () => Object.fromEntries(STORE.entries());   // read-only view for scans
 const homeOf = (r) => ({ x: r.x + 0.5, y: r.y + 1.6, z: r.z + 0.5 });
-const formOf = (s) => s.getProperty("wilds:form");
+const formOf = (s) => s.getProperty("thewilds:form");
 export const roostStats = { placed: 0, refused: 0, homed: 0, freed: 0, returns: 0 };
 
 // placing: keep Roosts 8 blocks apart
@@ -51,7 +51,7 @@ export function placeRoost(b, player) {
 /** Ends a Roost's bond (and the record if `remove`). */
 export function freeRoost(k, remove = false) {
   const o = STORE.get(k); if (!o) return;
-  if (o.seed) { const s = world.getEntity(o.seed); try { if (s?.isValid) s.setDynamicProperty("wilds:roost", undefined); } catch { /* */ } roostStats.freed++; }
+  if (o.seed) { const s = world.getEntity(o.seed); try { if (s?.isValid) s.setDynamicProperty("thewilds:roost", undefined); } catch { /* */ } roostStats.freed++; }
   if (remove) STORE.del(k); else { STORE.set(k, { ...o, seed: null }); setLook(k, 0); }
 }
 world.afterEvents.playerBreakBlock.subscribe(guard("roost.break", (e) => {
@@ -60,26 +60,26 @@ world.afterEvents.playerBreakBlock.subscribe(guard("roost.break", (e) => {
 }));
 /** A seed leaves its Roost (it died, was caged, or turned Withered). */
 export function unhome(seed) {
-  let k; try { k = seed.getDynamicProperty("wilds:roost"); } catch { return; }
+  let k; try { k = seed.getDynamicProperty("thewilds:roost"); } catch { return; }
   if (!k) return;
   const o = STORE.get(k); if (o?.seed === seed.id) { STORE.set(k, { ...o, seed: null }); setLook(k, 0); roostStats.freed++; }
-  try { seed.setDynamicProperty("wilds:roost", undefined); } catch { /* */ }
+  try { seed.setDynamicProperty("thewilds:roost", undefined); } catch { /* */ }
 }
 world.afterEvents.entityDie.subscribe(guard("roost.die", (e) => unhome(e.deadEntity)), { entityTypes: [SEED] });
 
-// ---- the Roost's look follows its occupant (TW-86, 0.0.29): state wilds:occupant 0 empty, 1 Original, 2 Bloom
+// ---- the Roost's look follows its occupant (TW-86, 0.0.29): state thewilds:occupant 0 empty, 1 Original, 2 Bloom
 const FORM_NAME = ["Original", "Bloom", "Withered"];
 export function setLook(k, occupant) {
   const o = STORE.get(k); if (!o) return;
   let b; try { b = world.getDimension(o.dim).getBlock(o); } catch { return; }
   if (b?.typeId !== ROOST) return;                                        // unloaded: put right when next seen
-  try { if (b.permutation.getState("wilds:occupant") !== occupant) b.setPermutation(b.permutation.withState("wilds:occupant", occupant)); } catch { /* */ }
+  try { if (b.permutation.getState("thewilds:occupant") !== occupant) b.setPermutation(b.permutation.withState("thewilds:occupant", occupant)); } catch { /* */ }
 }
 /** Seeds that may move into the Roost at k: Original or Bloom, no home, within 8 blocks; nearest first. */
 export function candidates(k) {
   const o = STORE.get(k); if (!o) return [];
   return world.getDimension(o.dim).getEntities({ type: SEED, location: homeOf(o), maxDistance: ROOST_RULES.assignRange })
-    .filter((x) => formOf(x) !== 2 && !x.getDynamicProperty("wilds:roost"))
+    .filter((x) => formOf(x) !== 2 && !x.getDynamicProperty("thewilds:roost"))
     .sort((a, b) => Math.hypot(a.location.x - o.x, a.location.z - o.z) - Math.hypot(b.location.x - o.x, b.location.z - o.z));
 }
 /** Homes this seed at the Roost at key k, re-checking everything now. Returns a message. */
@@ -89,7 +89,7 @@ export function assign(k, seedId) {
   if (o.seed) return world.getEntity(o.seed)?.isValid ? "§7This Roost already has an Aetherseed." : "§7This Roost's Aetherseed is away (too far to see). Let it go first to give the home to another.";
   const s = candidates(k).find((x) => x.id === seedId);
   if (!s) return "§eThat Aetherseed can't move in any more (it left, found another home, or withered).";
-  STORE.set(k, { ...o, seed: s.id }); s.setDynamicProperty("wilds:roost", k); roostStats.homed++;
+  STORE.set(k, { ...o, seed: s.id }); s.setDynamicProperty("thewilds:roost", k); roostStats.homed++;
   setLook(k, formOf(s) + 1);
   return `§aThe ${FORM_NAME[formOf(s)]} Aetherseed has a home now. It will stay close to this Roost.`;
 }
@@ -100,7 +100,7 @@ export function assignNearest(k) {
 }
 
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
-  if (e.block.typeId !== ROOST || !e.isFirstEvent || e.itemStack?.typeId?.startsWith("wilds:cage")) return;
+  if (e.block.typeId !== ROOST || !e.isFirstEvent || e.itemStack?.typeId?.startsWith("thewilds:cage")) return;
   if (e.player.isSneaking && e.itemStack) return;                                  // sneak + item: normal block use
   e.cancel = true;
   const p = e.player, k = keyOf(e.block.dimension.id, e.block.location);
@@ -143,7 +143,7 @@ system.runInterval(guard("roost.home", () => {
     const s = world.getEntity(o.seed);
     if (!s?.isValid) continue;                                                    // unloaded: leave the bond alone
     try {
-      if (s.getDynamicProperty("wilds:roost") !== k || formOf(s) === 2) { freeRoost(k); if (formOf(s) === 2) s.setDynamicProperty("wilds:roost", undefined); continue; }
+      if (s.getDynamicProperty("thewilds:roost") !== k || formOf(s) === 2) { freeRoost(k); if (formOf(s) === 2) s.setDynamicProperty("thewilds:roost", undefined); continue; }
       setLook(k, formOf(s) + 1);                                                 // Original <-> Bloom by bone meal: the look follows
       const h = homeOf(o), d = Math.hypot(s.location.x - h.x, s.location.y - h.y, s.location.z - h.z);
       if (d > ROOST_RULES.home) { glideToward(s, h, 0.35, ROOST_RULES.home - 0.5); roostStats.returns++; }
@@ -160,7 +160,7 @@ system.runInterval(guard("roost.home", () => {
     for (const d of ["overworld", "nether", "the_end"]) {
       let list; try { list = world.getDimension(d).getEntities({ type: SEED }); } catch { continue; }
       const now = reg();
-      for (const s of list) { const k = s.getDynamicProperty("wilds:roost"); if (k && now[k]?.seed !== s.id) s.setDynamicProperty("wilds:roost", undefined); }
+      for (const s of list) { const k = s.getDynamicProperty("thewilds:roost"); if (k && now[k]?.seed !== s.id) s.setDynamicProperty("thewilds:roost", undefined); }
     }
   }
 }), 10);

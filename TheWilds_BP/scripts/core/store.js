@@ -1,5 +1,5 @@
-// Per-record world storage (TW-62, 0.0.27). One dynamic property per record (wilds:<ns>:r:<id>) plus a small index
-// split into chunks of 400 ids (wilds:<ns>:i:<n>), so no single property grows with the number of companions/Roosts
+// Per-record world storage (TW-62, 0.0.27). One dynamic property per record (thewilds:<ns>:r:<id>) plus a small index
+// split into chunks of 400 ids (thewilds:<ns>:i:<n>), so no single property grows with the number of companions/Roosts
 // (a property string is limited to 32 767 characters). Writing one record never rewrites the others.
 // A record with no index entry is still readable by id; an index entry with no record is skipped and pruned.
 import { world } from "@minecraft/server";
@@ -9,7 +9,7 @@ const parse = (v, d) => { try { return v === undefined ? d : JSON.parse(v); } ca
 export const storeStats = { writes: 0 };
 
 export function recordStore(ns) {
-  const rk = (id) => `wilds:${ns}:r:${id}`, ik = (n) => `wilds:${ns}:i:${n}`;
+  const rk = (id) => `thewilds:${ns}:r:${id}`, ik = (n) => `thewilds:${ns}:i:${n}`;
   const chunks = () => { const out = []; for (let n = 0; ; n++) { const c = parse(world.getDynamicProperty(ik(n)), null); if (!c) break; out.push(c); } return out; };
   const ids = () => chunks().flat();
   function addId(id) {

@@ -2,7 +2,7 @@
 // Plain, child-friendly pages: where it lives, how to meet it, what it eats, how to keep, carry or breed it, what it
 // gives and what to watch out for. Everything essential is visible from the start: nothing is hidden behind discovery.
 // Seen (master §18.9): each player's own list of creatures and looks they have met (a player dynamic property,
-// wilds:seen, kept through saves and in every dimension). A creature counts as seen after you stay within 16 blocks of it
+// thewilds:seen, kept through saves and in every dimension). A creature counts as seen after you stay within 16 blocks of it
 // (48 for the wonders) for 2 seconds, or when you tap it. The first time, a small note appears above the hotbar.
 // Creative players don't collect. No rewards, no currency: the guide just shows "Seen 3 of 7 looks".
 // Checks are staggered: every second at most two players are looked at, with one nearby-entity query each.
@@ -13,25 +13,25 @@ import { WILD } from "./wildlife_data.js";
 import { LOOKS as BLOOM_LOOKS } from "./bloomling.js";
 import { FORMS as MIMIC_FORMS } from "./mimic/affinity.js";
 
-export const GUIDE = "wilds:field_guide";
+export const GUIDE = "thewilds:field_guide";
 const title = (s) => s.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const mv = (e) => e.getComponent("minecraft:mark_variant")?.value ?? 0;
 const vv = (e) => e.getComponent("minecraft:variant")?.value ?? 0;
 // typeId -> { page, looks, lookOf, far (landmark radius) }
 const SEEN = {
-  "wilds:frost_lynx": { page: "Frost Lynx", looks: ["Silver", "Snow White", "Copperwood"], lookOf: vv },
-  "wilds:kindlesprite": { page: "Kindlesprite", looks: ["Hearth", "Autumn", "Frost", "Verdant", "Umbral"], lookOf: vv },
-  "wilds:tuskbeast": { page: "Tuskbeast", looks: ["Savanna", "Badlands", "Tundra"], lookOf: mv },
-  "wilds:pebble_mimic": { page: "Pebble Mimic", looks: MIMIC_FORMS.map((f) => title(f.name ?? f.key ?? "stone")), lookOf: mv },
-  "wilds:aetherseed": { page: "Aetherseed", looks: ["Original", "Bloom", "Withered"], lookOf: (e) => e.getProperty("wilds:form") ?? 0 },
-  "wilds:bloomling": { page: "Bloomling", looks: BLOOM_LOOKS.map(title), lookOf: mv },
-  "wilds:oni_cairn": { page: "Wonders", looks: ["Oni Cairn"], lookOf: () => 0, far: 48 },
-  "wilds:meadow_colossus": { page: "Wonders", looks: ["Meadow Colossus"], lookOf: () => 0, far: 48 },
-  "wilds:serpentwreath": { page: "Wonders", looks: ["Serpentwreath"], lookOf: () => 0, far: 48 },
+  "thewilds:frost_lynx": { page: "Frost Lynx", looks: ["Silver", "Snow White", "Copperwood"], lookOf: vv },
+  "thewilds:kindlesprite": { page: "Kindlesprite", looks: ["Hearth", "Autumn", "Frost", "Verdant", "Umbral"], lookOf: vv },
+  "thewilds:tuskbeast": { page: "Tuskbeast", looks: ["Savanna", "Badlands", "Tundra"], lookOf: mv },
+  "thewilds:pebble_mimic": { page: "Pebble Mimic", looks: MIMIC_FORMS.map((f) => title(f.name ?? f.key ?? "stone")), lookOf: mv },
+  "thewilds:aetherseed": { page: "Aetherseed", looks: ["Original", "Bloom", "Withered"], lookOf: (e) => e.getProperty("thewilds:form") ?? 0 },
+  "thewilds:bloomling": { page: "Bloomling", looks: BLOOM_LOOKS.map(title), lookOf: mv },
+  "thewilds:oni_cairn": { page: "Wonders", looks: ["Oni Cairn"], lookOf: () => 0, far: 48 },
+  "thewilds:meadow_colossus": { page: "Wonders", looks: ["Meadow Colossus"], lookOf: () => 0, far: 48 },
+  "thewilds:serpentwreath": { page: "Wonders", looks: ["Serpentwreath"], lookOf: () => 0, far: 48 },
 };
 const NEW = { carapex: "Carapex", gloom_moth: "Gloom Moth", shelltortoise: "Shelltortoise", tumbletusk: "Tumbletusk", cliffjaw: "Cliffjaw",
   sprucewarden: "Sprucewarden", timberhorn: "Timberhorn", vinecrawler: "Vinecrawler", vinecrawler_broodling: "Vinecrawler" };
-for (const [k, page] of Object.entries(NEW)) if (WILD[k]) SEEN[`wilds:${k}`] = { page, looks: WILD[k].names, lookOf: vv, key: k };
+for (const [k, page] of Object.entries(NEW)) if (WILD[k]) SEEN[`thewilds:${k}`] = { page, looks: WILD[k].names, lookOf: vv, key: k };
 
 const PAGES = [
   { name: "Frost Lynx", icon: "§b", text: [
@@ -164,14 +164,14 @@ const PAGES = [
 
 
 // ---- Seen
-const seenOf = (p) => { try { return JSON.parse(p.getDynamicProperty("wilds:seen") ?? "{}"); } catch { return {}; } };
+const seenOf = (p) => { try { return JSON.parse(p.getDynamicProperty("thewilds:seen") ?? "{}"); } catch { return {}; } };
 export const seenStats = { marked: 0, checks: 0 };
 function mark(p, e) {
   const reg = SEEN[e.typeId]; if (!reg) return;
   let i = 0; try { i = reg.lookOf(e) ?? 0; } catch { /* */ }
   const look = reg.looks[i] ?? reg.looks[0], key = `${e.typeId}|${look}`;
   const seen = seenOf(p); if (seen[key]) return;
-  seen[key] = Date.now(); p.setDynamicProperty("wilds:seen", JSON.stringify(seen)); seenStats.marked++;
+  seen[key] = Date.now(); p.setDynamicProperty("thewilds:seen", JSON.stringify(seen)); seenStats.marked++;
   const name = reg.looks.length > 1 && look !== reg.page ? `${look} ${reg.page}`.replace(`${reg.page} ${reg.page}`, reg.page) : look;
   try { p.onScreenDisplay.setActionBar(`§aField Guide: you met ${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}!`); } catch { /* */ }
 }

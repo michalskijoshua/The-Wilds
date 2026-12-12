@@ -2,12 +2,12 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:frost_lynx",
+      "identifier": "thewilds:frost_lynx",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:behavior.panic": {
           "priority": 1,
           "speed_multiplier": 2.0
@@ -113,14 +113,14 @@
           "value": 0
         }
       },
-      "wilds:tamed": {
+      "thewilds:tamed": {
         "minecraft:is_tamed": {},
         "minecraft:health": {
           "value": 20,
           "max": 20
         }
       },
-      "wilds:mode_follow": {
+      "thewilds:mode_follow": {
         "minecraft:behavior.follow_owner": {
           "priority": 4,
           "speed_multiplier": 1.1,
@@ -134,7 +134,7 @@
           "value": 0
         }
       },
-      "wilds:mode_stay": {
+      "thewilds:mode_stay": {
         "minecraft:movement": {
           "value": 0.0
         },
@@ -142,7 +142,7 @@
           "value": 1
         }
       },
-      "wilds:mode_wander": {
+      "thewilds:mode_wander": {
         "minecraft:behavior.random_stroll": {
           "priority": 7,
           "speed_multiplier": 0.8
@@ -161,7 +161,7 @@
           "speed_multiplier": 1.0
         }
       },
-      "wilds:guard": {
+      "thewilds:guard": {
         "minecraft:behavior.owner_hurt_by_target": {
           "priority": 1,
           "entity_types": [
@@ -225,7 +225,7 @@
           ]
         }
       },
-      "wilds:down": {
+      "thewilds:down": {
         "minecraft:movement": {
           "value": 0.0
         },
@@ -233,12 +233,12 @@
           "value": 2
         }
       },
-      "wilds:coat_silver": {
+      "thewilds:coat_silver": {
         "minecraft:variant": {
           "value": 0
         }
       },
-      "wilds:coat_snow": {
+      "thewilds:coat_snow": {
         "minecraft:variant": {
           "value": 1
         },
@@ -246,7 +246,7 @@
           "table": "loot_tables/entities/wilds_frost_lynx_snow_white.json"
         }
       },
-      "wilds:coat_copper": {
+      "thewilds:coat_copper": {
         "minecraft:variant": {
           "value": 2
         },
@@ -254,7 +254,7 @@
           "table": "loot_tables/entities/wilds_frost_lynx_copperwood.json"
         }
       },
-      "wilds:tameable": {
+      "thewilds:tameable": {
         "minecraft:tameable": {
           "probability": 0.33,
           "tame_items": [
@@ -265,12 +265,12 @@
             "minecraft:rabbit"
           ],
           "tame_event": {
-            "event": "wilds:on_tame",
+            "event": "thewilds:on_tame",
             "target": "self"
           }
         }
       },
-      "wilds:hunter": {
+      "thewilds:hunter": {
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 4,
           "must_see": true,
@@ -310,7 +310,7 @@
           ]
         }
       },
-      "wilds:injured": {
+      "thewilds:injured": {
         "minecraft:movement": {
           "value": 0.12
         },
@@ -395,8 +395,8 @@
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:tameable"
+                "thewilds:wild",
+                "thewilds:tameable"
               ]
             }
           },
@@ -406,7 +406,7 @@
                 "weight": 8,
                 "add": {
                   "component_groups": [
-                    "wilds:injured"
+                    "thewilds:injured"
                   ]
                 }
               },
@@ -414,7 +414,7 @@
                 "weight": 92,
                 "add": {
                   "component_groups": [
-                    "wilds:hunter"
+                    "thewilds:hunter"
                   ]
                 }
               }
@@ -446,7 +446,7 @@
                 "weight": 70,
                 "add": {
                   "component_groups": [
-                    "wilds:coat_snow"
+                    "thewilds:coat_snow"
                   ]
                 }
               },
@@ -454,7 +454,7 @@
                 "weight": 30,
                 "add": {
                   "component_groups": [
-                    "wilds:coat_silver"
+                    "thewilds:coat_silver"
                   ]
                 }
               }
@@ -486,7 +486,7 @@
                 "weight": 65,
                 "add": {
                   "component_groups": [
-                    "wilds:coat_copper"
+                    "thewilds:coat_copper"
                   ]
                 }
               },
@@ -494,7 +494,7 @@
                 "weight": 35,
                 "add": {
                   "component_groups": [
-                    "wilds:coat_silver"
+                    "thewilds:coat_silver"
                   ]
                 }
               }
@@ -502,156 +502,156 @@
           }
         ]
       },
-      "wilds:on_tame": {
+      "thewilds:on_tame": {
         "remove": {
           "component_groups": [
-            "wilds:wild",
-            "wilds:hunter",
-            "wilds:injured"
+            "thewilds:wild",
+            "thewilds:hunter",
+            "thewilds:injured"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:tamed",
-            "wilds:guard",
-            "wilds:mode_follow"
+            "thewilds:tamed",
+            "thewilds:guard",
+            "thewilds:mode_follow"
           ]
         }
       },
-      "wilds:mode_follow": {
+      "thewilds:mode_follow": {
         "remove": {
           "component_groups": [
-            "wilds:mode_stay",
-            "wilds:mode_wander",
-            "wilds:down"
+            "thewilds:mode_stay",
+            "thewilds:mode_wander",
+            "thewilds:down"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_follow"
+            "thewilds:mode_follow"
           ]
         }
       },
-      "wilds:mode_stay": {
+      "thewilds:mode_stay": {
         "remove": {
           "component_groups": [
-            "wilds:mode_follow",
-            "wilds:mode_wander",
-            "wilds:down"
+            "thewilds:mode_follow",
+            "thewilds:mode_wander",
+            "thewilds:down"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_stay"
+            "thewilds:mode_stay"
           ]
         }
       },
-      "wilds:mode_wander": {
+      "thewilds:mode_wander": {
         "remove": {
           "component_groups": [
-            "wilds:mode_follow",
-            "wilds:mode_stay",
-            "wilds:down"
+            "thewilds:mode_follow",
+            "thewilds:mode_stay",
+            "thewilds:down"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_wander"
+            "thewilds:mode_wander"
           ]
         }
       },
-      "wilds:guard_on": {
+      "thewilds:guard_on": {
         "add": {
           "component_groups": [
-            "wilds:guard"
+            "thewilds:guard"
           ]
         }
       },
-      "wilds:down": {
+      "thewilds:down": {
         "remove": {
           "component_groups": [
-            "wilds:guard",
-            "wilds:mode_follow",
-            "wilds:mode_stay",
-            "wilds:mode_wander"
+            "thewilds:guard",
+            "thewilds:mode_follow",
+            "thewilds:mode_stay",
+            "thewilds:mode_wander"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:down"
+            "thewilds:down"
           ]
         }
       },
-      "wilds:up": {
+      "thewilds:up": {
         "remove": {
           "component_groups": [
-            "wilds:down"
+            "thewilds:down"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:guard"
+            "thewilds:guard"
           ]
         }
       },
-      "wilds:coat_silver": {
+      "thewilds:coat_silver": {
         "remove": {
           "component_groups": [
-            "wilds:coat_silver",
-            "wilds:coat_snow",
-            "wilds:coat_copper"
+            "thewilds:coat_silver",
+            "thewilds:coat_snow",
+            "thewilds:coat_copper"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:coat_silver"
+            "thewilds:coat_silver"
           ]
         }
       },
-      "wilds:coat_snow": {
+      "thewilds:coat_snow": {
         "remove": {
           "component_groups": [
-            "wilds:coat_silver",
-            "wilds:coat_snow",
-            "wilds:coat_copper"
+            "thewilds:coat_silver",
+            "thewilds:coat_snow",
+            "thewilds:coat_copper"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:coat_snow"
+            "thewilds:coat_snow"
           ]
         }
       },
-      "wilds:coat_copper": {
+      "thewilds:coat_copper": {
         "remove": {
           "component_groups": [
-            "wilds:coat_silver",
-            "wilds:coat_snow",
-            "wilds:coat_copper"
+            "thewilds:coat_silver",
+            "thewilds:coat_snow",
+            "thewilds:coat_copper"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:coat_copper"
+            "thewilds:coat_copper"
           ]
         }
       },
-      "wilds:tame_done": {
+      "thewilds:tame_done": {
         "remove": {
           "component_groups": [
-            "wilds:tameable"
+            "thewilds:tameable"
           ]
         }
       },
-      "wilds:test_injured": {
+      "thewilds:test_injured": {
         "remove": {
           "component_groups": [
-            "wilds:hunter"
+            "thewilds:hunter"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:injured"
+            "thewilds:injured"
           ]
         }
       }

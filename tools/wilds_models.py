@@ -2,7 +2,7 @@
 their client entity, render controllers and animation controllers (24 Nov 2026).
 
 Usage: python3 tools/wilds_models.py "<folder holding 'Pebble Mimic' and 'Aetherseed'>"
-Looks are picked with q.mark_variant (= the form; the scripts keep it in step with wilds:form). Android: no entity
+Looks are picked with q.mark_variant (= the form; the scripts keep it in step with thewilds:form). Android: no entity
 properties for looks, no q.attack_time.
 """
 import json, os, sys
@@ -15,7 +15,7 @@ def out(rel): p = os.path.join(RP, rel); os.makedirs(os.path.dirname(p), exist_o
 def write(rel, data):
     with open(out(rel), "w") as f: json.dump(data, f, indent=1 if rel.startswith("animations") else 2); f.write("\n")
 
-MIMIC_FORMS = ["stone", "mossy", "sand", "clay", "coal", "copper", "iron", "gold", "diamond", "netherite"]   # = wilds:form
+MIMIC_FORMS = ["stone", "mossy", "sand", "clay", "coal", "copper", "iron", "gold", "diamond", "netherite"]   # = thewilds:form
 MIMIC_FILE = {f: f"Pebble Mimic/Blockbench/Ore and Shell Variants/Pebble Mimic - {f.title()}.bbmodel" for f in MIMIC_FORMS}
 MIMIC_FILE["stone"] = "Pebble Mimic/Blockbench/Pebble Mimic - Animated.bbmodel"
 SEED_FORMS = {"original": "Aetherseed - Animated", "bloom": "Aetherseed - Bloom", "withered": "Aetherseed - Withered"}
@@ -67,8 +67,8 @@ def client(creature, ident, forms, clips, glow, egg):
 MIMIC_CLIPS = {"idle": "standing_idle", "walk": "slow_crawl", "hurt": "hit_reaction", "death": "death_collapse"}
 SEED_CLIPS = {"idle": "idle_hover", "walk": "gentle_wander", "hurt": "hit_reaction", "death": "death_explosion"}
 build("pebble_mimic", MIMIC_FORMS, MIMIC_FILE, MIMIC_CLIPS, glow=False)
-client("pebble_mimic", "wilds:pebble_mimic", MIMIC_FORMS, MIMIC_CLIPS, False, {"base_color": "#7d7d7d", "overlay_color": "#c9b27a"})
+client("pebble_mimic", "thewilds:pebble_mimic", MIMIC_FORMS, MIMIC_CLIPS, False, {"base_color": "#7d7d7d", "overlay_color": "#c9b27a"})
 seed_files = {f: f"Aetherseed/Blockbench/{n}.bbmodel" for f, n in SEED_FORMS.items()}
 build("aetherseed", list(SEED_FORMS), seed_files, SEED_CLIPS, glow=True)
-client("aetherseed", "wilds:aetherseed", list(SEED_FORMS), SEED_CLIPS, True, {"base_color": "#6fae4b", "overlay_color": "#f2a7d8"})
+client("aetherseed", "thewilds:aetherseed", list(SEED_FORMS), SEED_CLIPS, True, {"base_color": "#6fae4b", "overlay_color": "#f2a7d8"})
 print("mimic and aetherseed models written")

@@ -2,17 +2,17 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:vinecrawler",
+      "identifier": "thewilds:vinecrawler",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_vinecrawler": {
+      "thewilds:var_vinecrawler": {
         "minecraft:variant": {
           "value": 0
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 40,
@@ -24,10 +24,10 @@
           }
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "minecraft:persistent": {}
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -92,35 +92,35 @@
       }
     },
     "events": {
-      "wilds:var_vinecrawler": {
+      "thewilds:var_vinecrawler": {
         "remove": {
           "component_groups": []
         },
         "add": {
           "component_groups": [
-            "wilds:var_vinecrawler"
+            "thewilds:var_vinecrawler"
           ]
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:keep"
+            "thewilds:keep"
           ]
         }
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "remove": {
           "component_groups": []
         },
         "add": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         }
       },
@@ -133,26 +133,26 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_vinecrawler"
+                "thewilds:var_vinecrawler"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:ground"
+                "thewilds:wild",
+                "thewilds:ground"
               ]
             }
           }
         ]
       },
-      "wilds:spawn_vinecrawler": {
+      "thewilds:spawn_vinecrawler": {
         "add": {
           "component_groups": [
-            "wilds:var_vinecrawler",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_vinecrawler",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       }

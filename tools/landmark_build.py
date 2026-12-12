@@ -46,7 +46,7 @@ for key, b in BEINGS.items():
     if os.path.exists(glow):
         import shutil; shutil.copy(glow, f"{RP}/textures/entity/landmarks/{key}_emissive.png")
     rcs = [f"controller.render.wilds.{key}"] + [f"controller.render.wilds.{key}_layer{i}" for i in range(1, len(geos))]
-    desc = {"identifier": f"wilds:{key}",
+    desc = {"identifier": f"thewilds:{key}",
             "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"},
             "textures": {"default": f"textures/entity/landmarks/{key}", **{f"layer{i}": f"textures/entity/landmarks/{key}_layer{i}" for i in range(1, len(geos))}},
             "geometry": {"default": f"geometry.wilds_{key}", **{f"layer{i}": f"geometry.wilds_{key}_layer{i}" for i in range(1, len(geos))}},
@@ -103,17 +103,17 @@ for key, b in BEINGS.items():
         comps.update({"minecraft:physics": {}, "minecraft:movement.basic": {}, "minecraft:navigation.walk": {"avoid_water": True}, "minecraft:jump.static": {}})
         no_dmg = {"triggers": [{"cause": "all", "deals_damage": "no"}]}
         groups = {
-            "wilds:calm": {"minecraft:skin_id": {"value": 0}, "minecraft:movement": {"value": 0.12}, "minecraft:damage_sensor": no_dmg,
+            "thewilds:calm": {"minecraft:skin_id": {"value": 0}, "minecraft:movement": {"value": 0.12}, "minecraft:damage_sensor": no_dmg,
                            "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.6, "xz_dist": 6, "interval": 400},
                            "minecraft:home": {"restriction_radius": 10, "restriction_type": "random_movement"}, "minecraft:behavior.move_towards_home_restriction": {"priority": 5}},
-            "wilds:trial": {"minecraft:skin_id": {"value": 1}, "minecraft:movement": {"value": 0.16},
+            "thewilds:trial": {"minecraft:skin_id": {"value": 1}, "minecraft:movement": {"value": 0.16},
                             "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}, {"cause": "suffocation", "deals_damage": "no"}, {"cause": "drowning", "deals_damage": "no"}]},
                             "minecraft:boss": {"name": "Oni Cairn", "should_darken_sky": False, "hud_range": 32}},
-            "wilds:dormant": {"minecraft:skin_id": {"value": 2}, "minecraft:movement": {"value": 0}, "minecraft:damage_sensor": no_dmg},
+            "thewilds:dormant": {"minecraft:skin_id": {"value": 2}, "minecraft:movement": {"value": 0}, "minecraft:damage_sensor": no_dmg},
         }
-        ALL = ["wilds:calm", "wilds:trial", "wilds:dormant"]
-        events = {"minecraft:entity_spawned": {"add": {"component_groups": ["wilds:calm"]}},
-                  **{f"wilds:{g.split(':')[1]}": {"remove": {"component_groups": [x for x in ALL if x != g]}, "add": {"component_groups": [g]}} for g in ALL}}
+        ALL = ["thewilds:calm", "thewilds:trial", "thewilds:dormant"]
+        events = {"minecraft:entity_spawned": {"add": {"component_groups": ["thewilds:calm"]}},
+                  **{f"thewilds:{g.split(':')[1]}": {"remove": {"component_groups": [x for x in ALL if x != g]}, "add": {"component_groups": [g]}} for g in ALL}}
     elif key == "meadow_colossus":
         comps.update({"minecraft:physics": {}, "minecraft:movement": {"value": 0.1}, "minecraft:movement.basic": {},
                       "minecraft:navigation.walk": {"avoid_water": True}, "minecraft:jump.static": {},
@@ -123,24 +123,24 @@ for key, b in BEINGS.items():
         # 0.0.34: both groups carry movement, skin and damage sensor (removing a group strips its components outright;
         # before, a Colossus that had curled once had no movement left)
         comps.pop("minecraft:movement"); comps.pop("minecraft:damage_sensor"); comps.pop("minecraft:skin_id")
-        groups = {"wilds:walking": {"minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8, "xz_dist": 16, "interval": 200}, "minecraft:skin_id": {"value": 0},
+        groups = {"thewilds:walking": {"minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8, "xz_dist": 16, "interval": 200}, "minecraft:skin_id": {"value": 0},
                                     "minecraft:movement": {"value": 0.1}, "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]}},
-                  "wilds:curled": {"minecraft:movement": {"value": 0}, "minecraft:skin_id": {"value": 1},
+                  "thewilds:curled": {"minecraft:movement": {"value": 0}, "minecraft:skin_id": {"value": 1},
                                    "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}
-        events = {"minecraft:entity_spawned": {"add": {"component_groups": ["wilds:walking"]}},
-                  "wilds:curl": {"remove": {"component_groups": ["wilds:walking"]}, "add": {"component_groups": ["wilds:curled"]}},
-                  "wilds:uncurl": {"sequence": [{"remove": {"component_groups": ["wilds:curled"]}},
-                                                {"add": {"component_groups": ["wilds:walking"]}}]}}
+        events = {"minecraft:entity_spawned": {"add": {"component_groups": ["thewilds:walking"]}},
+                  "thewilds:curl": {"remove": {"component_groups": ["thewilds:walking"]}, "add": {"component_groups": ["thewilds:curled"]}},
+                  "thewilds:uncurl": {"sequence": [{"remove": {"component_groups": ["thewilds:curled"]}},
+                                                {"add": {"component_groups": ["thewilds:walking"]}}]}}
     else:   # serpentwreath: script flies it in wide circles around its anchor
         comps.update({"minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:movement": {"value": 0.3},
                       "minecraft:can_fly": {}, "minecraft:flying_speed": {"value": 0.2},
                       "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}})
     write(BP, f"entities/{key}.json", {"format_version": "1.21.90", "minecraft:entity": {
-        "description": {"identifier": f"wilds:{key}", "is_spawnable": True, "is_summonable": True},
+        "description": {"identifier": f"thewilds:{key}", "is_spawnable": True, "is_summonable": True},
         "component_groups": groups, "events": events, "components": comps}})
 
 lang = {}
 for key, name in (("oni_cairn", "Oni Cairn"), ("meadow_colossus", "Meadow Colossus"), ("serpentwreath", "Serpentwreath")):
-    lang[f"entity.wilds:{key}.name"] = name; lang[f"item.spawn_egg.entity.wilds:{key}.name"] = f"{name} Spawn Egg"
+    lang[f"entity.thewilds:{key}.name"] = name; lang[f"item.spawn_egg.entity.thewilds:{key}.name"] = f"{name} Spawn Egg"
 merge_lang(lang)
 print("landmarks built:", ", ".join(BEINGS))

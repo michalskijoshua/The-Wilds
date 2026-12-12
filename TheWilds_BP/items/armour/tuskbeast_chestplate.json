@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
-      "identifier": "wilds:tuskbeast_chestplate",
+      "identifier": "thewilds:tuskbeast_chestplate",
       "menu_category": {
         "category": "equipment",
         "group": "minecraft:item.chestplate"
@@ -11,7 +11,7 @@
     "components": {
       "minecraft:icon": "wilds_tuskbeast_chestplate",
       "minecraft:display_name": {
-        "value": "item.wilds:tuskbeast_chestplate.name"
+        "value": "item.thewilds:tuskbeast_chestplate.name"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {
@@ -29,7 +29,7 @@
         "repair_items": [
           {
             "items": [
-              "wilds:tuskbeast_hide"
+              "thewilds:tuskbeast_hide"
             ],
             "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"
           }
@@ -38,9 +38,9 @@
       "minecraft:tags": {
         "tags": [
           "minecraft:is_armor",
-          "wilds:armour",
-          "wilds:armour_tuskbeast",
-          "wilds:armour_family_tuskbeast"
+          "thewilds:armour",
+          "thewilds:armour_tuskbeast",
+          "thewilds:armour_family_tuskbeast"
         ]
       }
     }

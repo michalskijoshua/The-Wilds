@@ -1,11 +1,11 @@
 // Bloomling (0.0.15, Batch D, Director 24 Nov 2026): a passive, common, rabbit-like flower creature.
-// 8 looks (q.mark_variant, events wilds:look_<n>); where and when each appears is in LOOK_RULES. "Day" and "night" are
+// 8 looks (q.mark_variant, events thewilds:look_<n>); where and when each appears is in LOOK_RULES. "Day" and "night" are
 // the in-game clock. A script spawner (not light-level spawn rules, which leak under thick canopy): every 20 s per
 // player, up to 8 Bloomlings around them; a small group of 2-4 of one look appears 20-40 blocks away.
 // Babies (bred with any small flower) take ONE parent's look at random; breeding never makes a new kind.
 // Eats flowers (entity file). Flees players who don't sneak, wolves, foxes, cats, ocelots, lynxes, zombies.
 // Drops what a rabbit drops. Can be caged; can't be tamed. Wild ones fade away like rabbits; released, bred or
-// spawn-egg ones stay (wilds:keep).
+// spawn-egg ones stay (thewilds:keep).
 import { world, system } from "@minecraft/server";
 import { guard, dbg, sfx, naturalSpawning } from "./core/util.js";
 import { biomeAt, groundAt, within3d } from "./core/spawner.js";
@@ -13,9 +13,9 @@ import { registerLife, born, isBaby } from "./core/lifecycle.js";
 
 export const FLOWERS = ["dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
   "oxeye_daisy", "cornflower", "lily_of_the_valley"].map((f) => `minecraft:${f}`);
-registerLife("wilds:bloomling", { breedItems: FLOWERS, grow: 24000, rest: 6000 });   // 20 min to grow up, 5 min rest (vanilla-style)
+registerLife("thewilds:bloomling", { breedItems: FLOWERS, grow: 24000, rest: 6000 });   // 20 min to grow up, 5 min rest (vanilla-style)
 
-const BL = "wilds:bloomling";
+const BL = "thewilds:bloomling";
 export const LOOKS = ["original", "ember_tulip", "sunbonnet", "moonbell", "froststar", "poppy_patch", "clover_puff", "dusk_orchid"];
 const B = {                                              // Bedrock biome ids (confirmed with the biomes test hook)
   plains: ["plains", "sunflower_plains"],
@@ -73,8 +73,8 @@ function openAt(dim, s) {
 }
 export function spawnBloomling(dim, at, look, wild = true, baby = false) {
   const e = baby ? dim.spawnEntity(BL, at, { spawnEvent: "minecraft:entity_born" }) : dim.spawnEntity(BL, at), i = Math.max(0, LOOKS.indexOf(look));
-  e.triggerEvent(`wilds:look_${i}`); e.setDynamicProperty("wilds:look", i);
-  if (!wild) e.triggerEvent("wilds:keep");
+  e.triggerEvent(`thewilds:look_${i}`); e.setDynamicProperty("thewilds:look", i);
+  if (!wild) e.triggerEvent("thewilds:keep");
   return e;
 }
 export const SPAWN = { every: 400, cap: 8, capRange: 48, group: [2, 4], minR: 20, maxR: 40, odds: 0.6 };
@@ -119,7 +119,7 @@ system.runInterval(guard("bloomlings", () => { if (naturalSpawning()) for (const
 world.afterEvents.entitySpawn.subscribe(guard("bloom.new", (e) => {
   const b = e.entity; if (b?.typeId !== BL) return;
   system.runTimeout(guard("bloom.new2", () => {
-    if (!b.isValid || b.getDynamicProperty("wilds:look") !== undefined) return;
+    if (!b.isValid || b.getDynamicProperty("thewilds:look") !== undefined) return;
     if (isBaby(b)) {
       // TW-67 (0.0.29), TW33-28 (0.0.34): the engine's own inheritance decides. The breedable's mutation_factor (0)
       // passes a parent's look (mark_variant) to the baby; the script never replaces it with a guess. born() only
@@ -127,11 +127,11 @@ world.afterEvents.entitySpawn.subscribe(guard("bloom.new", (e) => {
       const nativeLook = b.getComponent("minecraft:mark_variant")?.value ?? 0;
       const parents = born(b), i = nativeLook;
       bloomStats.nativeLook = (bloomStats.nativeLook ?? 0) + 1;
-      b.triggerEvent(`wilds:look_${i}`); b.setDynamicProperty("wilds:look", i); bloomStats.babies++;
+      b.triggerEvent(`thewilds:look_${i}`); b.setDynamicProperty("thewilds:look", i); bloomStats.babies++;
       dbg(`a ${LOOKS[i]} Bloomling was born (parents: ${parents.map((x) => LOOKS[x.getComponent("minecraft:mark_variant")?.value ?? 0]).join(" + ") || "not found"})`);
     } else {
-      b.setDynamicProperty("wilds:look", b.getComponent("minecraft:mark_variant")?.value ?? 0);
-      b.triggerEvent("wilds:keep");                     // not from the wild spawner: a spawn egg or a command
+      b.setDynamicProperty("thewilds:look", b.getComponent("minecraft:mark_variant")?.value ?? 0);
+      b.triggerEvent("thewilds:keep");                     // not from the wild spawner: a spawn egg or a command
     }
   }), 1);
 }));
@@ -141,4 +141,4 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("bloom.ate", (e) => {
   try { b.playAnimation(`animation.wilds_bloomling_${l}.graze`); } catch { /* */ }
   sfx(b.dimension, "wilds.bloomling.eat", b.location, 0.8);
   bloomStats.ate++;
-}), { entityTypes: [BL], eventTypes: ["wilds:ate_flower"] });
+}), { entityTypes: [BL], eventTypes: ["thewilds:ate_flower"] });

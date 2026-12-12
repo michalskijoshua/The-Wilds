@@ -51,7 +51,7 @@ species("carapex", name="Carapex", scale=0.3, box=(1.2, 0.9), health=24, speed=0
                warning="warning", attack="attack_ground", attack_air="attack_air", groom="groom"),
     flyer=True, spawn=dict(pop="animal", weight=3, herd=(1, 2), density=3, light=(0, 15),
         biomes=ANY("forest", "birch", "meadow", "flower_forest", "desert", "savanna", "roofed", "mesa", "taiga")),
-    loot=lambda v: [("wilds:carapex_scute_" + v, 2, 4)])
+    loot=lambda v: [("thewilds:carapex_scute_" + v, 2, 4)])
 
 species("gloom_moth", name="Gloom Moth", scale=0.35, box=(1.0, 1.0), health=16, speed=0.2, fly_speed=0.3,
     families=["wilds", "wilds_gloom_moth", "mob"],
@@ -62,7 +62,7 @@ species("gloom_moth", name="Gloom Moth", scale=0.35, box=(1.0, 1.0), health=16, 
     always_air=True, modes={1: ("perched", "perch_in", "lift")},
     spawn=dict(pop="animal", weight=3, herd=(1, 2), density=3, light=(0, 7), underground=True,
         biomes=ANY("roofed", "swamp", "mangrove_swamp", "lush_caves")),
-    loot=lambda v: [("wilds:gloomwing_membrane", 2, 4)])
+    loot=lambda v: [("thewilds:gloomwing_membrane", 2, 4)])
 
 SHELL = [("original", "Shelltortoise", "shelltortoise/original", ANY("plains")), ("canopyback", "Canopyback", "shelltortoise/canopyback", T("jungle")),
          ("claycrest", "Claycrest", "shelltortoise/claycrest", T("river")), ("cragback", "Cragback", "shelltortoise/cragback", ANY("extreme_hills", "stony_peaks", "jagged_peaks")),
@@ -164,9 +164,9 @@ def build_items():
                     if ch in it["pal"]: im.putpixel((x, y), (*it["pal"][ch], 255))
             im.save(dst)
         atlas[f"wilds_{k}"] = {"textures": f"textures/items/wilds/{k}"}
-        wj(os.path.join(BP, "items", f"{k}.json"), {"format_version": FMT, "minecraft:item": {"description": {"identifier": f"wilds:{k}", "menu_category": {"category": "items"}},
-           "components": {"minecraft:icon": f"wilds_{k}", "minecraft:display_name": {"value": f"item.wilds:{k}.name"}, "minecraft:max_stack_size": it["stack"]}}})
-        lang[f"item.wilds:{k}.name"] = it["name"]
+        wj(os.path.join(BP, "items", f"{k}.json"), {"format_version": FMT, "minecraft:item": {"description": {"identifier": f"thewilds:{k}", "menu_category": {"category": "items"}},
+           "components": {"minecraft:icon": f"wilds_{k}", "minecraft:display_name": {"value": f"item.thewilds:{k}.name"}, "minecraft:max_stack_size": it["stack"]}}})
+        lang[f"item.thewilds:{k}.name"] = it["name"]
     from wilds_common import merge_atlas
     merge_atlas("item", atlas)
     return lang
@@ -205,7 +205,7 @@ def build_rp(key, sp):
     wj(out(f"animations/{key}.animation.json"), {"format_version": "1.8.0", "animations": anims}, indent=1)
     V = [v[0] for v in sp["variants"]]
     used = sorted(set(sets.values()))
-    desc = {"identifier": f"wilds:{key}", "materials": CLIENT_MAT,
+    desc = {"identifier": f"thewilds:{key}", "materials": CLIENT_MAT,
             "textures": {vk: f"textures/entity/{key}/{vk}" for vk in V}, "geometry": {vk: f"geometry.wilds_{key}_{vk}" for vk in V},
             "animations": {**{f"{s}.{c}": f"animation.wilds_{key}.{s}.{bb}" for s in used for c, bb in sp["clips"].items()},
                            "ctrl": f"controller.animation.wilds.{key}"},
@@ -282,11 +282,11 @@ def build_bp(key, sp):
     for i, (vk, *_ ) in enumerate(V):
         g = {"minecraft:variant": {"value": i}}
         if sp.get("loot"): g["minecraft:loot"] = {"table": f"loot_tables/entities/{key}_{vk}.json"}
-        groups[f"wilds:var_{vk}"] = g
-        events[f"wilds:var_{vk}"] = {"remove": {"component_groups": [f"wilds:var_{x[0]}" for x in V if x[0] != vk]}, "add": {"component_groups": [f"wilds:var_{vk}"]}}
-    groups["wilds:wild"] = {"minecraft:despawn": {"despawn_from_distance": {"min_distance": 40, "max_distance": 96}, "filters": {"test": "has_nametag", "value": False}}}
-    groups["wilds:keep"] = {"minecraft:persistent": {}}
-    events["wilds:keep"] = {"remove": {"component_groups": ["wilds:wild"]}, "add": {"component_groups": ["wilds:keep"]}}
+        groups[f"thewilds:var_{vk}"] = g
+        events[f"thewilds:var_{vk}"] = {"remove": {"component_groups": [f"thewilds:var_{x[0]}" for x in V if x[0] != vk]}, "add": {"component_groups": [f"thewilds:var_{vk}"]}}
+    groups["thewilds:wild"] = {"minecraft:despawn": {"despawn_from_distance": {"min_distance": 40, "max_distance": 96}, "filters": {"test": "has_nametag", "value": False}}}
+    groups["thewilds:keep"] = {"minecraft:persistent": {}}
+    events["thewilds:keep"] = {"remove": {"component_groups": ["thewilds:wild"]}, "add": {"component_groups": ["thewilds:keep"]}}
     base = {
         "minecraft:type_family": {"family": sp["families"]},
         "minecraft:collision_box": {"width": sp["box"][0], "height": sp["box"][1]},
@@ -315,36 +315,36 @@ def build_bp(key, sp):
                      "minecraft:behavior.random_hover": {"priority": 6, "xz_dist": 8, "y_dist": 4, "y_offset": -1, "interval": 1, "hover_height": [1, 4]}}
     perch = lambda m: {"minecraft:mark_variant": {"value": m}, "minecraft:physics": {"has_gravity": False}, "minecraft:can_fly": {},
                        "minecraft:movement.hover": {}, "minecraft:flying_speed": {"value": 0}, "minecraft:movement": {"value": 0}, "minecraft:navigation.hover": {}}
-    MODE_KEYS = ["wilds:ground", "wilds:air"] + [f"wilds:mode_{m}" for m in sp.get("modes", {})]
+    MODE_KEYS = ["thewilds:ground", "thewilds:air"] + [f"thewilds:mode_{m}" for m in sp.get("modes", {})]
     if sp.get("always_air"):
-        groups["wilds:air"] = fly(0)
-        for m in sp.get("modes", {}): groups[f"wilds:mode_{m}"] = perch(m)
+        groups["thewilds:air"] = fly(0)
+        for m in sp.get("modes", {}): groups[f"thewilds:mode_{m}"] = perch(m)
     else:
-        groups["wilds:ground"] = walk(0)
-        if sp.get("flyer"): groups["wilds:air"] = fly(1)
-        for m in sp.get("modes", {}): groups[f"wilds:mode_{m}"] = still(m)
+        groups["thewilds:ground"] = walk(0)
+        if sp.get("flyer"): groups["thewilds:air"] = fly(1)
+        for m in sp.get("modes", {}): groups[f"thewilds:mode_{m}"] = still(m)
     for g in MODE_KEYS:
         if g in groups: events[g] = {"remove": {"component_groups": [x for x in MODE_KEYS if x != g and x in groups]}, "add": {"component_groups": [g]}}
-    start = "wilds:air" if sp.get("always_air") else "wilds:ground"
+    start = "thewilds:air" if sp.get("always_air") else "thewilds:ground"
     # look from the biome: first matching filter in `order` (each entry also excludes the earlier ones)
     seq, earlier = [], []
     order = sp.get("order") or [v[0] for v in V]
     byk = {v[0]: v for v in V}
     if sp.get("random_variant"):
-        seq.append({"randomize": [{"weight": w, "add": {"component_groups": [f"wilds:var_{V[i][0]}"]}} for i, w in enumerate(sp["random_variant"])]})
+        seq.append({"randomize": [{"weight": w, "add": {"component_groups": [f"thewilds:var_{V[i][0]}"]}} for i, w in enumerate(sp["random_variant"])]})
     else:
         for vk in order:
             f = byk[vk][3]
             if f is None: continue
             cond = {"all_of": [f] + [{"none_of": [e]} for e in earlier]} if earlier else f
-            seq.append({"filters": cond, "add": {"component_groups": [f"wilds:var_{vk}"]}}); earlier.append(f)
-        seq.append({"filters": {"none_of": earlier} if earlier else {"test": "is_family", "value": "wilds"}, "add": {"component_groups": [f"wilds:var_{order[-1]}" if earlier else f"wilds:var_{V[0][0]}"]}})
-    seq.append({"add": {"component_groups": ["wilds:wild", start]}})
+            seq.append({"filters": cond, "add": {"component_groups": [f"thewilds:var_{vk}"]}}); earlier.append(f)
+        seq.append({"filters": {"none_of": earlier} if earlier else {"test": "is_family", "value": "wilds"}, "add": {"component_groups": [f"thewilds:var_{order[-1]}" if earlier else f"thewilds:var_{V[0][0]}"]}})
+    seq.append({"add": {"component_groups": ["thewilds:wild", start]}})
     events["minecraft:entity_spawned"] = {"sequence": seq}
-    # spawned by a script at a chosen look: wilds:spawn_<variant> (no biome pick, kept)
+    # spawned by a script at a chosen look: thewilds:spawn_<variant> (no biome pick, kept)
     for vk, *_ in V:
-        events[f"wilds:spawn_{vk}"] = {"add": {"component_groups": [f"wilds:var_{vk}", "wilds:keep", start]}}
-    ent = {"format_version": FMT, "minecraft:entity": {"description": {"identifier": f"wilds:{key}", "is_spawnable": True, "is_summonable": True},
+        events[f"thewilds:spawn_{vk}"] = {"add": {"component_groups": [f"thewilds:var_{vk}", "thewilds:keep", start]}}
+    ent = {"format_version": FMT, "minecraft:entity": {"description": {"identifier": f"thewilds:{key}", "is_spawnable": True, "is_summonable": True},
            "component_groups": groups, "components": base, "events": events}}
     wj(os.path.join(BP, "entities", f"{key}.json"), ent)
     if sp.get("spawn"):
@@ -359,13 +359,13 @@ def build_bp(key, sp):
             u = {k: v for k, v in cond.items() if k != "minecraft:spawns_on_surface"}; u["minecraft:spawns_underground"] = {}
             u["minecraft:density_limit"] = {"underground": s["density"]}; conds.append(u)
         wj(os.path.join(BP, "spawn_rules", f"{key}.json"), {"format_version": "1.8.0", "minecraft:spawn_rules": {
-            "description": {"identifier": f"wilds:{key}", "population_control": s["pop"]}, "conditions": conds}})
+            "description": {"identifier": f"thewilds:{key}", "population_control": s["pop"]}, "conditions": conds}})
     if sp.get("loot"):
         for vk, *_ in V:
             pools = [{"rolls": 1, "conditions": [{"condition": "killed_by_player"}], "entries": [{"type": "item", "name": i, "weight": 1,
                       "functions": [{"function": "set_count", "count": {"min": a, "max": b}}]}]} for i, a, b in sp["loot"](vk)]
             wj(os.path.join(BP, "loot_tables", "entities", f"{key}_{vk}.json"), {"pools": pools})
-    lang = {f"entity.wilds:{key}.name": sp["name"], f"item.spawn_egg.entity.wilds:{key}.name": f"{sp['name']} Spawn Egg"}
+    lang = {f"entity.thewilds:{key}.name": sp["name"], f"item.spawn_egg.entity.thewilds:{key}.name": f"{sp['name']} Spawn Egg"}
     return lang
 
 

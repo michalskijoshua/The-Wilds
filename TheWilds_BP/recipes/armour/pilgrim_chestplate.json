@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:pilgrim_chestplate"
+      "identifier": "thewilds:pilgrim_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:pilgrim_weave"
+        "item": "thewilds:pilgrim_weave"
       }
     },
     "unlock": [
       {
-        "item": "wilds:pilgrim_weave"
+        "item": "thewilds:pilgrim_weave"
       }
     ],
     "result": {
-      "item": "wilds:pilgrim_chestplate",
+      "item": "thewilds:pilgrim_chestplate",
       "count": 1
     }
   }

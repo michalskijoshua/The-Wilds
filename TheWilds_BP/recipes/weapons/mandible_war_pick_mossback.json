@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:mandible_war_pick_mossback"
+      "identifier": "thewilds:mandible_war_pick_mossback"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "S": {
-        "item": "wilds:carapex_scute_mossback"
+        "item": "thewilds:carapex_scute_mossback"
       },
       "/": {
         "item": "minecraft:stick"
@@ -22,11 +22,11 @@
     },
     "unlock": [
       {
-        "item": "wilds:carapex_scute_mossback"
+        "item": "thewilds:carapex_scute_mossback"
       }
     ],
     "result": {
-      "item": "wilds:mandible_war_pick",
+      "item": "thewilds:mandible_war_pick",
       "count": 1
     }
   }

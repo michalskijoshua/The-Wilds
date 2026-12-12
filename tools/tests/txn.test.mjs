@@ -18,7 +18,7 @@ let p = player([new ItemStack("minecraft:beef", 64)]); let r = pay(p, 0, "minecr
 assert(count(p, "minecraft:beef") === 63, "pay takes 1 (63 left)"); r(); assert(count(p, "minecraft:beef") === 64, "refund restores 64, not 127");
 r(); assert(count(p, "minecraft:beef") === 64, "second refund call does nothing");
 // last item, refund into empty slot, keeps name/lore
-p = player([Object.assign(new ItemStack("wilds:cage", 1), { nameTag: "Bob", lore: ["x"] })]); r = pay(p, 0, "wilds:cage", 1);
+p = player([Object.assign(new ItemStack("thewilds:cage", 1), { nameTag: "Bob", lore: ["x"] })]); r = pay(p, 0, "thewilds:cage", 1);
 assert(!p.items[0], "last item taken"); r(); assert(p.items[0]?.nameTag === "Bob" && p.items[0]?.lore[0] === "x" && p.items[0].amount === 1, "refund keeps name and lore");
 // slot switched: no payment
 p = player([new ItemStack("minecraft:beef", 5)]); p.selectedSlotIndex = 1; assert(pay(p, 0, "minecraft:beef", 1) === undefined && count(p, "minecraft:beef") === 5, "switched slot: nothing taken");
@@ -28,7 +28,7 @@ assert(count(p, "minecraft:beef") === 1 && p.dropped.length === 1, "full invento
 // disconnected player: owed, delivered once on join
 p = player([new ItemStack("minecraft:emerald", 30)]); r = payAny(p, (it) => it.typeId === "minecraft:emerald", 20);
 assert(count(p, "minecraft:emerald") === 10, "howdah: 20 taken from 30"); p.isValid = false; r();
-assert(count(p, "minecraft:emerald") === 10 && world.getDynamicProperty("wilds:owed:P1"), "player left: 20 owed, not lost");
+assert(count(p, "minecraft:emerald") === 10 && world.getDynamicProperty("thewilds:owed:P1"), "player left: 20 owed, not lost");
 p.isValid = true; world._spawn({ initialSpawn: true, player: p }); assert(count(p, "minecraft:emerald") === 30, "owed emeralds delivered on join");
 world._spawn({ initialSpawn: true, player: p }); assert(count(p, "minecraft:emerald") === 30, "not delivered twice");
 // split stacks

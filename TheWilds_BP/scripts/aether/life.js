@@ -11,8 +11,8 @@ import { squareSpawner, biomeAt, groundAt, groundNear } from "../core/spawner.js
 import { near, lock, unlock, pay } from "../core/txn.js";
 import { glideToward } from "../core/move.js";
 
-const SEED = "wilds:aetherseed", FORMS = ["original", "bloom", "withered"];
-const formOf = (s) => s.getProperty("wilds:form");
+const SEED = "thewilds:aetherseed", FORMS = ["original", "bloom", "withered"];
+const formOf = (s) => s.getProperty("thewilds:form");
 export const lifeStats = { snuffed: 0, zombies: 0, zombiesGone: 0, villageSeeds: 0 };
 const DIMS = ["overworld", "nether", "the_end"];
 const seeds = () => DIMS.flatMap((d) => { try { return world.getDimension(d).getEntities({ type: SEED }); } catch { return []; } });
@@ -26,7 +26,7 @@ export const SEED_BIOMES = {
 const formForBiome = (b) => Object.keys(SEED_BIOMES).find((f) => SEED_BIOMES[f].includes(b));
 export function spawnSeed(dim, at, form) {
   const s = dim.spawnEntity(SEED, at);
-  s.triggerEvent(`wilds:form_${form}`);
+  s.triggerEvent(`thewilds:form_${form}`);
   return s;
 }
 export const seedSpawner = squareSpawner({
@@ -42,7 +42,7 @@ export function villageCheck(p, force = false) {
   const vs = p.dimension.getEntities({ type: "minecraft:villager_v2", location: p.location, maxDistance: 64 });
   if (vs.length < 3) return "no village";
   const c = { x: vs.reduce((a, v) => a + v.location.x, 0) / vs.length, y: p.location.y, z: vs.reduce((a, v) => a + v.location.z, 0) / vs.length };
-  const k = `wilds:vw:${Math.floor(c.x / VILLAGE.square)},${Math.floor(c.z / VILLAGE.square)}`;
+  const k = `thewilds:vw:${Math.floor(c.x / VILLAGE.square)},${Math.floor(c.z / VILLAGE.square)}`;
   if (!force && Date.now() - (jget(k, 0) ?? 0) < VILLAGE.cooldownMs) return "cooldown";
   if (p.dimension.getEntities({ type: SEED, location: c, maxDistance: 96 }).some((s) => formOf(s) === 2)) return "already one";
   if (!force && Math.random() > VILLAGE.odds) return "not this time";
@@ -62,7 +62,7 @@ system.runInterval(guard("seed.village", () => { if (naturalSpawning()) for (con
 // ---- bone meal
 export function boneMeal(seed) {
   const f = formOf(seed), to = f === 2 ? (Math.random() < 0.5 ? 0 : 1) : 1 - f;
-  seed.triggerEvent(`wilds:form_${FORMS[to]}`);
+  seed.triggerEvent(`thewilds:form_${FORMS[to]}`);
   try { seed.dimension.spawnParticle("minecraft:crop_growth_emitter", seed.location); seed.dimension.playSound("item.bone_meal.use", seed.location); } catch { /* */ }
   if (f === 2) dismissZombies(seed);
   return FORMS[to];
@@ -80,7 +80,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
 // dies: its summoned zombies go and its spell ends
 world.beforeEvents.entityRemove.subscribe((e) => {
   const s = e.removedEntity; if (s?.typeId !== SEED) return;
-  let zs, spell; try { zs = s.getDynamicProperty("wilds:zombies"); spell = s.getDynamicProperty("wilds:spell"); } catch { return; }
+  let zs, spell; try { zs = s.getDynamicProperty("thewilds:zombies"); spell = s.getDynamicProperty("thewilds:spell"); } catch { return; }
   const id = s.id, dying = (() => { try { return (s.getComponent("minecraft:health")?.currentValue ?? 1) <= 0; } catch { return false; } })();
   system.run(guard("seed.gone", () => {
     if (dying && zs) for (const z of JSON.parse(zs)) vanish(world.getEntity(typeof z === "string" ? z : z.id));
@@ -105,8 +105,8 @@ const isPlacedTorch = (b) => LIGHT_TORCH.test(b?.typeId ?? "");
 // TW-22 (0.0.19): each run of summons ("a Withered spell") has its own id, stamped on its zombies. When the seed dies,
 // is caged or is healed, that id goes on a world list of ended spells; a zombie of an ended spell vanishes when it is
 // next loaded. A zombie whose seed is merely unloaded is left alone. Records: [{ id, t }] (t = when it was summoned).
-const ENDED = "wilds:ended_spells", ENDED_KEEP_MS = 7 * 24 * 3600 * 1000, UNSEEN_COUNTS_MS = 10 * 60 * 1000;
-const zombiesOf = (s) => { try { return JSON.parse(s.getDynamicProperty("wilds:zombies") ?? "[]").map((z) => (typeof z === "string" ? { id: z, t: Date.now() } : z)); } catch { return []; } };
+const ENDED = "thewilds:ended_spells", ENDED_KEEP_MS = 7 * 24 * 3600 * 1000, UNSEEN_COUNTS_MS = 10 * 60 * 1000;
+const zombiesOf = (s) => { try { return JSON.parse(s.getDynamicProperty("thewilds:zombies") ?? "[]").map((z) => (typeof z === "string" ? { id: z, t: Date.now() } : z)); } catch { return []; } };
 function vanish(z) { if (!z?.isValid) return; try { z.dimension.spawnParticle("minecraft:obsidian_glow_dust_particle", z.location); z.remove(); lifeStats.zombiesGone++; } catch { /* */ } }
 function endSpell(spell) {
   if (!spell) return;
@@ -114,10 +114,10 @@ function endSpell(spell) {
   ended[spell] = now; jset(ENDED, ended);
 }
 export function dismissZombies(s) {
-  let spell; try { spell = s.getDynamicProperty("wilds:spell"); } catch { /* */ }
+  let spell; try { spell = s.getDynamicProperty("thewilds:spell"); } catch { /* */ }
   for (const z of zombiesOf(s)) vanish(world.getEntity(z.id));
   endSpell(spell);
-  try { s.setDynamicProperty("wilds:zombies", undefined); s.setDynamicProperty("wilds:spell", undefined); } catch { /* */ }
+  try { s.setDynamicProperty("thewilds:zombies", undefined); s.setDynamicProperty("thewilds:spell", undefined); } catch { /* */ }
 }
 export const WITHERED = { followRange: 16, snuffRange: 4, zombieMax: 2, zombieGapMs: [120000, 240000], firstZombieMs: [60000, 120000] };
 const rnd = ([a, b]) => a + Math.random() * (b - a);
@@ -126,15 +126,15 @@ export function summonZombie(s) {
   if (peaceful()) return "peaceful";                                    // TW-87: no hostile summons in Peaceful
   // still counted: zombies that are here, and zombies not seen for less than 10 minutes (they may just be unloaded)
   const now = Date.now(), zs = zombiesOf(s).filter((z) => world.getEntity(z.id)?.isValid || now - z.t < UNSEEN_COUNTS_MS);
-  if (zs.length >= WITHERED.zombieMax) { s.setDynamicProperty("wilds:zombies", JSON.stringify(zs)); return "enough"; }
-  let spell = s.getDynamicProperty("wilds:spell");
-  if (!spell) { spell = `${s.id}:${now.toString(36)}`; s.setDynamicProperty("wilds:spell", spell); }
+  if (zs.length >= WITHERED.zombieMax) { s.setDynamicProperty("thewilds:zombies", JSON.stringify(zs)); return "enough"; }
+  let spell = s.getDynamicProperty("thewilds:spell");
+  if (!spell) { spell = `${s.id}:${now.toString(36)}`; s.setDynamicProperty("thewilds:spell", spell); }
   for (let i = 0; i < 6; i++) {
     const a = Math.random() * Math.PI * 2, x = Math.floor(s.location.x + Math.cos(a) * 4), z = Math.floor(s.location.z + Math.sin(a) * 4);
     const y = groundNear(s.dimension, x, z, s.location.y, 3, 4); if (y === undefined) continue;   // TW36-19: beside the seed, not the surface above a cave
     const zb = s.dimension.spawnEntity("minecraft:zombie", { x: x + 0.5, y, z: z + 0.5 });
-    zb.setDynamicProperty("wilds:summoner", s.id); zb.setDynamicProperty("wilds:spell", spell);
-    zs.push({ id: zb.id, t: now }); s.setDynamicProperty("wilds:zombies", JSON.stringify(zs)); lifeStats.zombies++;
+    zb.setDynamicProperty("thewilds:summoner", s.id); zb.setDynamicProperty("thewilds:spell", spell);
+    zs.push({ id: zb.id, t: now }); s.setDynamicProperty("thewilds:zombies", JSON.stringify(zs)); lifeStats.zombies++;
     sfx(s.dimension, "wilds.aetherseed.withered_summon", s.location);
     try { s.dimension.spawnParticle("minecraft:obsidian_glow_dust_particle", zb.location); } catch { /* */ }
     return "summoned";
@@ -166,22 +166,22 @@ system.runInterval(guard("seed.withered", () => {
     }
     if (beat % 4 === 0) snuff(s);
     // zombies now and then
-    const due = s.getDynamicProperty("wilds:next_zombie");
-    if (due === undefined) s.setDynamicProperty("wilds:next_zombie", now + rnd(WITHERED.firstZombieMs));
-    else if (now >= due) { summonZombie(s); s.setDynamicProperty("wilds:next_zombie", now + rnd(WITHERED.zombieGapMs)); }
+    const due = s.getDynamicProperty("thewilds:next_zombie");
+    if (due === undefined) s.setDynamicProperty("thewilds:next_zombie", now + rnd(WITHERED.firstZombieMs));
+    else if (now >= due) { summonZombie(s); s.setDynamicProperty("thewilds:next_zombie", now + rnd(WITHERED.zombieGapMs)); }
   });
   if (beat % 20 === 0) {                                   // a summoned zombie whose seed is gone vanishes too
     for (const d of DIMS) {
       let zs; try { zs = world.getDimension(d).getEntities({ type: "minecraft:zombie" }); } catch { continue; }
       const ended = jget(ENDED, {});
-      for (const z of zs) { const sp = z.getDynamicProperty("wilds:spell"); if (sp && ended[sp]) vanish(z); }   // TW-22: only ended spells
+      for (const z of zs) { const sp = z.getDynamicProperty("thewilds:spell"); if (sp && ended[sp]) vanish(z); }   // TW-22: only ended spells
     }
   }
 }), 10);
 
 export function seedReport(p) {
   const near = p.dimension.getEntities({ type: SEED, location: p.location, maxDistance: 32 })
-    .map((s) => `${FORMS[formOf(s)]}@${Math.floor(s.location.x)},${Math.floor(s.location.y)},${Math.floor(s.location.z)} zombies=${zombiesOf(s).length} spell=${s.getDynamicProperty("wilds:spell") ?? "-"}`);
+    .map((s) => `${FORMS[formOf(s)]}@${Math.floor(s.location.x)},${Math.floor(s.location.y)},${Math.floor(s.location.z)} zombies=${zombiesOf(s).length} spell=${s.getDynamicProperty("thewilds:spell") ?? "-"}`);
   return `seeds [${near.join("; ")}] | ${JSON.stringify(lifeStats)}`;
 }
 
@@ -191,10 +191,10 @@ system.runInterval(guard("seed.sounds", () => {
   const now = Date.now();
   for (const s of seeds()) {
     if (!s.isValid) continue;
-    const due = s.getDynamicProperty("wilds:next_sound") ?? 0;
+    const due = s.getDynamicProperty("thewilds:next_sound") ?? 0;
     if (now < due) continue;
     if (due) sfx(s.dimension, `wilds.aetherseed.${SEED_FORMS[formOf(s)]}_idle`, s.location, 0.8);
-    s.setDynamicProperty("wilds:next_sound", now + 8000 + Math.random() * 14000);
+    s.setDynamicProperty("thewilds:next_sound", now + 8000 + Math.random() * 14000);
   }
 }), 20);
 world.afterEvents.entityHurt.subscribe(guard("seed.hurt", (e) => {

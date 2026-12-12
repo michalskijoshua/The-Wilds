@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "wilds:frostglass_shard"
+      "identifier": "thewilds:frostglass_shard"
     },
     "tags": [
       "crafting_table"
@@ -23,7 +23,7 @@
       }
     ],
     "result": {
-      "item": "wilds:frostglass_shard",
+      "item": "thewilds:frostglass_shard",
       "count": 2
     }
   }

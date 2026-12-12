@@ -22,7 +22,7 @@ for k, b in LOOKS:
     for c in CLIPS: anims[f"{look(k, b)}.{c}"] = f"animation.{look(k, b)}.{c}"
 
 entity = {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-    "identifier": "wilds:tuskbeast",
+    "identifier": "thewilds:tuskbeast",
     "materials": {"default": "entity_alphatest"},
     "textures": {look(k, b): f"textures/entity/tuskbeast/{look(k, b)}" for k, b in LOOKS},
     "geometry": {look(k, b): f"geometry.{look(k, b)}" for k, b in LOOKS},

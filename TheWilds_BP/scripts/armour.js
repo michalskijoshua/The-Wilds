@@ -1,6 +1,6 @@
 // Specialty armour full-set effects (0.0.24; every Phase II set 0.0.34). Items, recipes and looks: tools/armour_build.py.
 // One evaluator for every set: a player has a set bonus only with all four pieces of one FAMILY on (each item carries
-// the tag wilds:armour_family_<family>: Carapax colours mix, Frost Lynx coats mix). Effects are applied before damage
+// the tag thewilds:armour_family_<family>: Carapax colours mix, Frost Lynx coats mix). Effects are applied before damage
 // lands (world.beforeEvents.entityHurt: the damage is changed or cancelled, nothing is refunded after a death), they
 // never hit back recursively, and none of them touches PvP unless said.
 //   Basalt (III):        no fire, burning or campfire damage; lava damage halved; lava doesn't set you alight.
@@ -44,7 +44,7 @@ const SLOTS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, Equi
 export const armourStats = { fireBlocked: 0, lavaHalved: 0, extinguished: 0, freezeBlocked: 0, knockCut: 0, undeadCut: 0, lynxBoosts: 0,
   fallCut: 0, thorns: 0, lastStand: 0, shield: 0, sunstrike: 0, poisonBlocked: 0, foodLonger: 0 };
 
-const familyOf = (it) => { try { return it?.getTags().find((t) => t.startsWith("wilds:armour_family_"))?.slice(20); } catch { return undefined; } };
+const familyOf = (it) => { try { return it?.getTags().find((t) => t.startsWith("thewilds:armour_family_"))?.slice("thewilds:armour_family_".length); } catch { return undefined; } };
 /** The family name if all four slots hold pieces of one family, else undefined. */
 export function fullSet(entity) {
   let eq; try { eq = entity.getComponent("minecraft:equippable"); } catch { return undefined; }

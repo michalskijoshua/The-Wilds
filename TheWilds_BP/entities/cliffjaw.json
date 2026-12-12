@@ -2,32 +2,32 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:cliffjaw",
+      "identifier": "thewilds:cliffjaw",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "minecraft:variant": {
           "value": 0
         }
       },
-      "wilds:var_acaciacrest": {
+      "thewilds:var_acaciacrest": {
         "minecraft:variant": {
           "value": 1
         }
       },
-      "wilds:var_cinderback": {
+      "thewilds:var_cinderback": {
         "minecraft:variant": {
           "value": 2
         }
       },
-      "wilds:var_sandveil": {
+      "thewilds:var_sandveil": {
         "minecraft:variant": {
           "value": 3
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 40,
@@ -39,10 +39,10 @@
           }
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "minecraft:persistent": {}
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -68,7 +68,7 @@
           "priority": 0
         }
       },
-      "wilds:air": {
+      "thewilds:air": {
         "minecraft:mark_variant": {
           "value": 1
         },
@@ -140,95 +140,95 @@
       }
     },
     "events": {
-      "wilds:var_original": {
+      "thewilds:var_original": {
         "remove": {
           "component_groups": [
-            "wilds:var_acaciacrest",
-            "wilds:var_cinderback",
-            "wilds:var_sandveil"
+            "thewilds:var_acaciacrest",
+            "thewilds:var_cinderback",
+            "thewilds:var_sandveil"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_original"
+            "thewilds:var_original"
           ]
         }
       },
-      "wilds:var_acaciacrest": {
+      "thewilds:var_acaciacrest": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_cinderback",
-            "wilds:var_sandveil"
+            "thewilds:var_original",
+            "thewilds:var_cinderback",
+            "thewilds:var_sandveil"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_acaciacrest"
+            "thewilds:var_acaciacrest"
           ]
         }
       },
-      "wilds:var_cinderback": {
+      "thewilds:var_cinderback": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciacrest",
-            "wilds:var_sandveil"
+            "thewilds:var_original",
+            "thewilds:var_acaciacrest",
+            "thewilds:var_sandveil"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_cinderback"
+            "thewilds:var_cinderback"
           ]
         }
       },
-      "wilds:var_sandveil": {
+      "thewilds:var_sandveil": {
         "remove": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:var_acaciacrest",
-            "wilds:var_cinderback"
+            "thewilds:var_original",
+            "thewilds:var_acaciacrest",
+            "thewilds:var_cinderback"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:var_sandveil"
+            "thewilds:var_sandveil"
           ]
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:keep"
+            "thewilds:keep"
           ]
         }
       },
-      "wilds:ground": {
+      "thewilds:ground": {
         "remove": {
           "component_groups": [
-            "wilds:air"
+            "thewilds:air"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:air": {
+      "thewilds:air": {
         "remove": {
           "component_groups": [
-            "wilds:ground"
+            "thewilds:ground"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:air"
+            "thewilds:air"
           ]
         }
       },
@@ -242,7 +242,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_cinderback"
+                "thewilds:var_cinderback"
               ]
             }
           },
@@ -267,7 +267,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_sandveil"
+                "thewilds:var_sandveil"
               ]
             }
           },
@@ -301,7 +301,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_acaciacrest"
+                "thewilds:var_acaciacrest"
               ]
             }
           },
@@ -358,7 +358,7 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
@@ -403,53 +403,53 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_original"
+                "thewilds:var_original"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:ground"
+                "thewilds:wild",
+                "thewilds:ground"
               ]
             }
           }
         ]
       },
-      "wilds:spawn_original": {
+      "thewilds:spawn_original": {
         "add": {
           "component_groups": [
-            "wilds:var_original",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_original",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_acaciacrest": {
+      "thewilds:spawn_acaciacrest": {
         "add": {
           "component_groups": [
-            "wilds:var_acaciacrest",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_acaciacrest",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_cinderback": {
+      "thewilds:spawn_cinderback": {
         "add": {
           "component_groups": [
-            "wilds:var_cinderback",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_cinderback",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       },
-      "wilds:spawn_sandveil": {
+      "thewilds:spawn_sandveil": {
         "add": {
           "component_groups": [
-            "wilds:var_sandveil",
-            "wilds:keep",
-            "wilds:ground"
+            "thewilds:var_sandveil",
+            "thewilds:keep",
+            "thewilds:ground"
           ]
         }
       }

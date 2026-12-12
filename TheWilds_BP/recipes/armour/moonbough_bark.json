@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "wilds:moonbough_bark"
+      "identifier": "thewilds:moonbough_bark"
     },
     "tags": [
       "crafting_table"
@@ -23,7 +23,7 @@
       }
     ],
     "result": {
-      "item": "wilds:moonbough_bark",
+      "item": "thewilds:moonbough_bark",
       "count": 4
     }
   }

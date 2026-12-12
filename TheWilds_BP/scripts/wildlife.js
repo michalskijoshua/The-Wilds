@@ -27,8 +27,8 @@ const ev = (e, name) => { try { e.triggerEvent(name); return true; } catch { ret
 const isDay = () => { try { const t = world.getTimeOfDay(); return t < 12500 || t > 23500; } catch { return true; } };
 
 // ---------------------------------------------------------------- spawn caps
-export const CAPS = { "wilds:carapex": [3, 48], "wilds:gloom_moth": [3, 48], "wilds:shelltortoise": [6, 48], "wilds:tumbletusk": [6, 48],
-  "wilds:cliffjaw": [2, 64], "wilds:sprucewarden": [2, 64], "wilds:timberhorn": [3, 48], "wilds:vinecrawler": [1, 64] };
+export const CAPS = { "thewilds:carapex": [3, 48], "thewilds:gloom_moth": [3, 48], "thewilds:shelltortoise": [6, 48], "thewilds:tumbletusk": [6, 48],
+  "thewilds:cliffjaw": [2, 64], "thewilds:sprucewarden": [2, 64], "thewilds:timberhorn": [3, 48], "thewilds:vinecrawler": [1, 64] };
 const creativeNear = (e) => world.getAllPlayers().some((p) => { try { return p.dimension.id === e.dimension.id && dist(p.location, e.location) < 10 && String(p.getGameMode()).toLowerCase() === "creative"; } catch { return false; } });
 world.afterEvents.entitySpawn.subscribe(guard("wild.cap", (e) => {
   const c = e.entity, cap = CAPS[c?.typeId]; if (!cap || String(e.cause) !== "Spawned") return;
@@ -41,9 +41,9 @@ world.afterEvents.entitySpawn.subscribe(guard("wild.cap", (e) => {
 }));
 
 // ---------------------------------------------------------------- Carapex
-const CX = "wilds:carapex";
-const takeoff = (e) => { if (mode(e) !== 1) { ev(e, "wilds:air"); sfx(e.dimension, "wilds.carapex.wings", e.location); } };
-const land = (e) => { if (mode(e) === 1) ev(e, "wilds:ground"); };
+const CX = "thewilds:carapex";
+const takeoff = (e) => { if (mode(e) !== 1) { ev(e, "thewilds:air"); sfx(e.dimension, "wilds.carapex.wings", e.location); } };
+const land = (e) => { if (mode(e) === 1) ev(e, "thewilds:ground"); };
 registerFighter(CX, {
   sp: "carapex", warn: { clip: "warning", ticks: 20, sfx: "wilds.carapex.warn" }, leash: 16, forgetMs: 12000, push: 0.11, gap: 60,   // 3 s between attacks
   fly: (e, t, s) => s.air,
@@ -134,14 +134,14 @@ system.runInterval(guard("carapex.plant", () => {
 }), 10);
 
 // ---------------------------------------------------------------- Gloom Moth
-const GM = "wilds:gloom_moth";
+const GM = "thewilds:gloom_moth";
 const LIGHTS = ["minecraft:lantern", "minecraft:soul_lantern", "minecraft:copper_lantern", "minecraft:exposed_copper_lantern", "minecraft:weathered_copper_lantern",
   "minecraft:oxidized_copper_lantern", "minecraft:waxed_copper_lantern", "minecraft:waxed_exposed_copper_lantern", "minecraft:waxed_weathered_copper_lantern",
-  "minecraft:waxed_oxidized_copper_lantern", "wilds:kindle_lantern", "minecraft:light_block_12"];   // the last: a Gloomlantern Staff's light
+  "minecraft:waxed_oxidized_copper_lantern", "thewilds:kindle_lantern", "minecraft:light_block_12"];   // the last: a Gloomlantern Staff's light
 registerFighter(GM, {
   sp: "gloom_moth", leash: 12, forgetMs: 6000, maxAttacks: 1, push: 0.08,
   onHurt: (e, a) => {                                       // startled: back away first
-    play(e, "gloom_moth", "retreat"); if (mode(e) !== 0) ev(e, "wilds:air"); moths.delete(e.id);
+    play(e, "gloom_moth", "retreat"); if (mode(e) !== 0) ev(e, "thewilds:air"); moths.delete(e.id);
     const away = { x: 2 * e.location.x - a.location.x, y: e.location.y + 1, z: 2 * e.location.z - a.location.z };
     push(e, away, 0.5, true);
   },
@@ -154,7 +154,7 @@ function gustFx(e, t) {
   try {
     const dx = (t?.location.x ?? e.location.x) - e.location.x, dz = (t?.location.z ?? e.location.z + 1) - e.location.z, n = Math.hypot(dx, dz) || 1, m = new MolangVariableMap();
     m.setFloat("variable.wilds_dx", dx / n); m.setFloat("variable.wilds_dz", dz / n);
-    e.dimension.spawnParticle("wilds:gloom_gust", { x: e.location.x, y: e.location.y + 0.6, z: e.location.z }, m);
+    e.dimension.spawnParticle("thewilds:gloom_gust", { x: e.location.x, y: e.location.y + 0.6, z: e.location.z }, m);
   } catch { /* */ }
 }
 const moths = new Map();         // moth id -> { light, until, phase }
@@ -166,13 +166,13 @@ system.runInterval(guard("gloom", () => {
   for (const e of all(GM)) {
     if (fighting(e)) continue;
     const m = moths.get(e.id);
-    if (m?.perch) { if (now > m.until) { moths.delete(e.id); ev(e, "wilds:air"); } continue; }
-    if (!m && mode(e) === 1) { ev(e, "wilds:air"); wildStats.unperched = (wildStats.unperched ?? 0) + 1; continue; }   // TW34-22: perched with no timer (reloaded): fly
+    if (m?.perch) { if (now > m.until) { moths.delete(e.id); ev(e, "thewilds:air"); } continue; }
+    if (!m && mode(e) === 1) { ev(e, "thewilds:air"); wildStats.unperched = (wildStats.unperched ?? 0) + 1; continue; }   // TW34-22: perched with no timer (reloaded): fly
     if (!m) {
       if ((gmBeat + slotOf(e.id, 15)) % 15 !== 0) continue;                 // each one looks every ~15 s
       const lamps = findBlocks(e.dimension, e.location, 8, 4, LIGHTS).filter((l) => {
         const k = `${e.dimension.id}|${l.x},${l.y},${l.z}`; if (now - (litAt.get(k) ?? 0) < 60000) return false;
-        try { const b = e.dimension.getBlock(l); return b.typeId !== "wilds:kindle_lantern" || b.permutation.getState("wilds:lit"); } catch { return false; }
+        try { const b = e.dimension.getBlock(l); return b.typeId !== "thewilds:kindle_lantern" || b.permutation.getState("thewilds:lit"); } catch { return false; }
       }).sort((a, b) => dist(a, e.location) - dist(b, e.location));
       if (lamps.length) { moths.set(e.id, { light: lamps[0], until: now + 12000, phase: "go" }); wildStats.mothLights++; continue; }
       if (Math.random() < 0.2) perch(e, now);
@@ -189,7 +189,7 @@ system.runInterval(guard("gloom.fly", () => {
     const e = world.getEntity(id); if (!e?.isValid) { moths.delete(id); continue; }
     if (fighting(e)) continue;
     // TW36-08: the light must still be there (a Gloomlantern Staff's light moves on; a lantern can be broken)
-    let lit = false; try { const b = e.dimension.getBlock(m.light); lit = !!b && LIGHTS.includes(b.typeId) && (b.typeId !== "wilds:kindle_lantern" || !!b.permutation.getState("wilds:lit")); } catch { /* */ }
+    let lit = false; try { const b = e.dimension.getBlock(m.light); lit = !!b && LIGHTS.includes(b.typeId) && (b.typeId !== "thewilds:kindle_lantern" || !!b.permutation.getState("thewilds:lit")); } catch { /* */ }
     if (!lit) { moths.delete(id); wildStats.lightLost = (wildStats.lightLost ?? 0) + 1; continue; }
     const at = { x: m.light.x + 0.5, y: m.light.y + 1.6, z: m.light.z + 0.5 };
     if (dist(e.location, at) > 1.2) { if (glideToward(e, at, 0.22, 0.8) === "blocked") m.until = Math.min(m.until, now + 2000); }
@@ -200,10 +200,10 @@ function perch(e, now) {
   const below = (() => { for (let dy = 1; dy <= 4; dy++) { try { const b = e.dimension.getBlock({ x: Math.floor(e.location.x), y: Math.floor(e.location.y) - dy, z: Math.floor(e.location.z) }); if (b && !b.isAir && !b.isLiquid) return b; } catch { return undefined; } } return undefined; })();
   if (!below) return;
   try { e.teleport({ x: below.location.x + 0.5, y: below.location.y + 1, z: below.location.z + 0.5 }); } catch { return; }
-  ev(e, "wilds:mode_1"); moths.set(e.id, { perch: true, until: now + 6000 + Math.random() * 6000 }); wildStats.perches++;
+  ev(e, "thewilds:mode_1"); moths.set(e.id, { perch: true, until: now + 6000 + Math.random() * 6000 }); wildStats.perches++;
 }
 world.afterEvents.entityRemove.subscribe((e) => moths.delete(e.removedEntityId), { entityTypes: [GM] });
-world.afterEvents.entityLoad.subscribe(guard("gloom.load", (e) => { const m = e.entity; if (m?.typeId === GM && !moths.has(m.id) && mode(m) === 1) ev(m, "wilds:air"); }));   // TW34-22
+world.afterEvents.entityLoad.subscribe(guard("gloom.load", (e) => { const m = e.entity; if (m?.typeId === GM && !moths.has(m.id) && mode(m) === 1) ev(m, "thewilds:air"); }));   // TW34-22
 // TW34-19: a lantern's "left alone" mark expires after its 60 s
 system.runInterval(() => { const old = Date.now() - 60000; for (const [k, t] of litAt) if (t < old) litAt.delete(k); }, 1200);
 
@@ -213,16 +213,16 @@ export { engage as wildEngage };
 // ================================================================ wave 5 (handoff Part II section 5, first-pass values)
 // Shelltortoise (8 looks): grazes, rests and walks (0.12). Hurt: it tucks into its shell and comes out after 4 s of
 //   calm. Never fights back, no drops.
-const ST = "wilds:shelltortoise", calmAt = new Map();
+const ST = "thewilds:shelltortoise", calmAt = new Map();
 world.afterEvents.entityHurt.subscribe(guard("shell.hurt", (e) => {
   const t = e.hurtEntity; if (t?.typeId !== ST) return;
-  calmAt.set(t.id, Date.now() + 4000); if (mode(t) !== 1) { ev(t, "wilds:mode_1"); sfx(t.dimension, "wilds.shelltortoise.tuck", t.location); }
+  calmAt.set(t.id, Date.now() + 4000); if (mode(t) !== 1) { ev(t, "thewilds:mode_1"); sfx(t.dimension, "wilds.shelltortoise.tuck", t.location); }
 }), { entityTypes: [ST] });
 // Tumbletusk (12 looks): a herd grazer (0.20): forages, lies down to rest now and then, flees when hurt (native panic).
-const TT = "wilds:tumbletusk", restUntil = new Map();
+const TT = "thewilds:tumbletusk", restUntil = new Map();
 world.afterEvents.entityHurt.subscribe(guard("tumble.hurt", (e) => {
   const t = e.hurtEntity; if (t?.typeId !== TT) return;
-  restUntil.delete(t.id); if (mode(t) === 1) ev(t, "wilds:ground");
+  restUntil.delete(t.id); if (mode(t) === 1) ev(t, "thewilds:ground");
 }), { entityTypes: [TT] });
 let grazeBeat = 0;
 system.runInterval(guard("grazers", () => {
@@ -230,17 +230,17 @@ system.runInterval(guard("grazers", () => {
   const now = Date.now();
   for (const t of all(ST)) {
     const c = calmAt.get(t.id);
-    if (c !== undefined) { if (now > c) { calmAt.delete(t.id); ev(t, "wilds:ground"); } continue; }
-    if (mode(t) === 1 && !calmAt.has(t.id)) { ev(t, "wilds:ground"); continue; }      // tucked by a reload: come out
+    if (c !== undefined) { if (now > c) { calmAt.delete(t.id); ev(t, "thewilds:ground"); } continue; }
+    if (mode(t) === 1 && !calmAt.has(t.id)) { ev(t, "thewilds:ground"); continue; }      // tucked by a reload: come out
     if ((grazeBeat + slotOf(t.id, 6)) % 6 === 0 && Math.random() < 0.5) play(t, "shelltortoise", "graze");
   }
   for (const t of all(TT)) {
     const r = restUntil.get(t.id);
-    if (r !== undefined) { if (now > r) { restUntil.delete(t.id); ev(t, "wilds:ground"); } continue; }
-    if (mode(t) === 1) { ev(t, "wilds:ground"); continue; }
+    if (r !== undefined) { if (now > r) { restUntil.delete(t.id); ev(t, "thewilds:ground"); } continue; }
+    if (mode(t) === 1) { ev(t, "thewilds:ground"); continue; }
     if ((grazeBeat + slotOf(t.id, 6)) % 6 !== 0) continue;
     const roll = Math.random();
-    if (roll < 0.12) { restUntil.set(t.id, now + 20000 + Math.random() * 20000); ev(t, "wilds:mode_1"); }
+    if (roll < 0.12) { restUntil.set(t.id, now + 20000 + Math.random() * 20000); ev(t, "thewilds:mode_1"); }
     else if (roll < 0.55) play(t, "tumbletusk", "forage");
   }
 }), 40);
@@ -250,7 +250,7 @@ world.afterEvents.entityRemove.subscribe((e) => { calmAt.delete(e.removedEntityI
 //   is out in the open (sky above), warns for 1 s, then bites (5 HP) on the ground or strikes from the air (7 HP),
 //   at least 4 s apart; gives up beyond 20 blocks or after 12 s. Never chases into caves or buildings, never attacks
 //   pets or other animals, none in Peaceful. No special drops.
-const CJ = "wilds:cliffjaw";
+const CJ = "thewilds:cliffjaw";
 const openSky = (p) => { try { const top = p.dimension.getTopmostBlock({ x: p.location.x, z: p.location.z }); return !top || top.location.y <= p.location.y + 1; } catch { return false; } };
 registerFighter(CJ, {
   sp: "cliffjaw", hostile: true, acquire: 16, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20, sfx: "wilds.cliffjaw.screech" }, gap: 80,   // 4 s apart
@@ -264,23 +264,23 @@ registerFighter(CJ, {
   ],
   move: (e, t, s) => {
     if (s.air === undefined) s.air = t.location.y > e.location.y + 1 || Math.random() < 0.5;
-    if (s.air) { if (mode(e) !== 1) ev(e, "wilds:air"); push(e, { x: t.location.x, y: t.location.y + 2, z: t.location.z }, 0.1, true); }
-    else { if (mode(e) === 1) ev(e, "wilds:ground"); push(e, t.location, 0.13); }
+    if (s.air) { if (mode(e) !== 1) ev(e, "thewilds:air"); push(e, { x: t.location.x, y: t.location.y + 2, z: t.location.z }, 0.1, true); }
+    else { if (mode(e) === 1) ev(e, "thewilds:ground"); push(e, t.location, 0.13); }
   },
 });
 // when idle a Cliffjaw sometimes glides about its cliffs (air group: native hovering), then lands again
 system.runInterval(guard("cliffjaw.idle", () => {
   for (const e of all(CJ)) {
     if (fighting(e)) continue;
-    if (mode(e) === 1) { if (Math.random() < 0.35) ev(e, "wilds:ground"); }
-    else if (Math.random() < 0.2) { ev(e, "wilds:air"); play(e, "cliffjaw", "launch"); }
+    if (mode(e) === 1) { if (Math.random() < 0.35) ev(e, "thewilds:ground"); }
+    else if (Math.random() < 0.2) { ev(e, "thewilds:air"); play(e, "cliffjaw", "launch"); }
   }
 }), 400);
 
 // Sprucewarden (plain, or armoured 1 in 5: the same creature): a neutral spruce guardian (40 HP). It sniffs the snow and
 //   roams. Hurt: a 1 s bellow, then a paw swipe (6 HP) or a bite (5 HP) on its attacker only, 3 s apart; gives up beyond
 //   16 blocks or after 10 s. Never hunts players or pets. No drops.
-const SW = "wilds:sprucewarden";
+const SW = "thewilds:sprucewarden";
 registerFighter(SW, {
   sp: "sprucewarden", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20, sfx: "wilds.sprucewarden.bellow" }, push: 0.13, gap: 60,   // TW34-04: 3 s between any two
   attacks: [
@@ -294,7 +294,7 @@ system.runInterval(guard("sprucewarden.idle", () => { for (const e of all(SW)) i
 //   strip it: that one log becomes its stripped log, same direction (Director: on purpose, even in buildings). Nothing
 //   else is touched; nothing drops. Hurt: a 1 s warning stomp, then a charge at its attacker: 6 HP and a push, once per
 //   charge, 5 s apart; never beyond 16 blocks.
-const TH = "wilds:timberhorn";
+const TH = "thewilds:timberhorn";
 const LOGS = { "minecraft:oak_log": "minecraft:stripped_oak_log", "minecraft:spruce_log": "minecraft:stripped_spruce_log" };
 registerFighter(TH, {
   sp: "timberhorn", leash: 16, forgetMs: 10000, warn: { clip: "warning", ticks: 20, sfx: "wilds.timberhorn.stomp" }, push: 0.16, gap: 100,
@@ -363,7 +363,7 @@ world.afterEvents.entityRemove.subscribe((e) => { bark.delete(e.removedEntityId)
 //   gives up beyond 20 blocks or after 12 s. When an adult first appears it brings at most 2 Broodlings, once (they
 //   remember their parent; unloading never makes more). A Broodling freezes, then pounces (3 HP, 0.6 s tell, 3 s apart);
 //   hurt below half health it runs back toward its parent. They never target pets; none in Peaceful; no drops.
-const VC = "wilds:vinecrawler", VB = "wilds:vinecrawler_broodling";
+const VC = "thewilds:vinecrawler", VB = "thewilds:vinecrawler_broodling";
 registerFighter(VC, {
   sp: "vinecrawler", hostile: true, acquire: 12, leash: 20, forgetMs: 12000, warn: { clip: "warning", ticks: 20, sfx: "wilds.vinecrawler.threat" }, push: 0.12, gap: 80,   // TW34-04: 4 s between any two
   onStart: (e) => { play(e, "vinecrawler", "awaken"); sfx(e.dimension, "wilds.vinecrawler.awaken", e.location); },
@@ -392,7 +392,7 @@ system.runInterval(guard("brood.flee", () => {
   const now = Date.now();
   for (const [id, f] of fleeing) {
     const e = world.getEntity(id); if (!e?.isValid || now > f.until) { fleeing.delete(id); continue; }
-    let parent; try { parent = world.getEntity(e.getDynamicProperty("wilds:parent") ?? ""); } catch { /* */ }
+    let parent; try { parent = world.getEntity(e.getDynamicProperty("thewilds:parent") ?? ""); } catch { /* */ }
     if (parent?.isValid && parent.dimension.id === e.dimension.id && dist(parent.location, e.location) < 48) {
       if (dist(parent.location, e.location) <= 3) { fleeing.delete(id); continue; }
       push(e, parent.location, 0.16); face(e, parent);
@@ -404,7 +404,7 @@ system.runInterval(guard("brood.flee", () => {
 }), 4);
 world.afterEvents.entityRemove.subscribe((e) => fleeing.delete(e.removedEntityId), { entityTypes: [VB] });
 // TW34-08 (0.0.35): the brood is decided once (1 or 2) and saved with how many came and how many tries were used
-// (wilds:brood = { want, got, tries }). Each try looks at up to 16 spots 2-4 blocks around the adult, from 3 above its
+// (thewilds:brood = { want, got, tries }). Each try looks at up to 16 spots 2-4 blocks around the adult, from 3 above its
 // feet to 4 below (the jungle floor under a canopy counts), and needs firm ground and two open blocks. A spot that
 // can't be found now is tried again when the adult next loads, at most 3 tries in all: never endless replacements.
 const OPEN_BROOD = /^minecraft:(air|short_grass|tall_grass|fern|large_fern|vine|.*_flower|poppy|dandelion|leaf_litter)$/;
@@ -425,16 +425,16 @@ function broodSpot(a) {
 }
 function brood(a) {
   if (!a?.isValid || a.typeId !== VC) return;
-  let st; try { const raw = a.getDynamicProperty("wilds:brood"); st = raw === true ? { want: 0, got: 0, tries: 3 } : raw ? JSON.parse(raw) : undefined; } catch { st = undefined; }
+  let st; try { const raw = a.getDynamicProperty("thewilds:brood"); st = raw === true ? { want: 0, got: 0, tries: 3 } : raw ? JSON.parse(raw) : undefined; } catch { st = undefined; }
   if (!st) st = { want: 1 + (Math.random() < 0.5 ? 1 : 0), got: 0, tries: 0 };
   if (st.got >= st.want || st.tries >= 3) return;
   st.tries++;
   while (st.got < st.want) {
     const at = broodSpot(a); if (!at) break;
-    try { const b = a.dimension.spawnEntity(VB, at); b.setDynamicProperty("wilds:parent", a.id); st.got++; wildStats.brood = (wildStats.brood ?? 0) + 1; } catch { break; }
+    try { const b = a.dimension.spawnEntity(VB, at); b.setDynamicProperty("thewilds:parent", a.id); st.got++; wildStats.brood = (wildStats.brood ?? 0) + 1; } catch { break; }
   }
-  try { a.setDynamicProperty("wilds:brood", JSON.stringify(st)); } catch { /* */ }
+  try { a.setDynamicProperty("thewilds:brood", JSON.stringify(st)); } catch { /* */ }
 }
 world.afterEvents.entitySpawn.subscribe(guard("vine.brood", (ev) => { const a = ev.entity; if (a?.typeId === VC) system.runTimeout(guard("vine.brood2", () => brood(a)), 10); }));
 world.afterEvents.entityLoad.subscribe(guard("vine.brood3", (ev) => { const a = ev.entity; if (a?.typeId === VC) system.runTimeout(guard("vine.brood4", () => brood(a)), 20); }));
-export const testBrood = (a) => { brood(a); return a.getDynamicProperty("wilds:brood"); };
+export const testBrood = (a) => { brood(a); return a.getDynamicProperty("thewilds:brood"); };

@@ -10,7 +10,7 @@ player bone names (head, body, rightArm, leftArm, rightLeg, leftLeg) so the atta
 0.0.34: sets from Codex's whole-body .bbmodel files (tools/armour_models.py splits them into the four pieces):
   Carapax (7 colourways, Tier I), Gloom Moth (Tier I), Frost Lynx (3 coats, Tier III), Pilgrim and Briarward (Tier I),
   Grave Sentinel, Sunforged Paladin and Thorn Druid (Tier IV, animated capes). Pieces of one family (all Carapax
-  colours, all Lynx coats) count together for the set bonus: every item carries the tag wilds:armour_family_<family>.
+  colours, all Lynx coats) count together for the set bonus: every item carries the tag thewilds:armour_family_<family>.
 Usage: python3 tools/armour_build.py
 """
 import json, os, re, shutil
@@ -118,7 +118,7 @@ SETS["thorn_druid"] = dict(name="Thorn Druid", tier=4, family="thorn_druid", tex
     titles={"helmet": "Hood"},
     bb=cape_set("thorn_druid/thorn_druid.bbmodel"),
     material=dict(id="thornweave", name="Thornweave", repair="minecraft:leather",
-                  recipe=dict(ingredients=[("wilds:oni_heart", 1), ("minecraft:leather", 8)], count=24)),
+                  recipe=dict(ingredients=[("thewilds:oni_heart", 1), ("minecraft:leather", 8)], count=24)),
     palette=dict(o=(20, 30, 16), d=(44, 70, 34), m=(80, 120, 50), l=(150, 190, 90), c=(220, 120, 160), r=(230, 240, 200)))
 
 
@@ -246,7 +246,7 @@ ANIMS, ACS, WRITTEN = {}, {}, set()
 
 
 def build(key, s):
-    t = TIERS[s["tier"]]; mat = s["material"]; mid = f"wilds:{mat['id']}"
+    t = TIERS[s["tier"]]; mat = s["material"]; mid = f"thewilds:{mat['id']}"
     lang, atlas = {}, {}
     src = f"{ROOT}/assets/armour/{key}"
     icon_dir = f"{RP}/textures/items/wilds/armour"; os.makedirs(icon_dir, exist_ok=True)
@@ -279,7 +279,7 @@ def build(key, s):
         geos, cape = bb_geometry(key, s)
 
     for i, slot in enumerate(SLOTS):
-        iid = f"wilds:{key}_{slot}"; name = f"{key}_{slot}"
+        iid = f"thewilds:{key}_{slot}"; name = f"{key}_{slot}"
         place_icon(name, ICON[slot])
         wj(f"{BP}/items/armour/{name}.json", {"format_version": FMT, "minecraft:item": {
             "description": {"identifier": iid, "menu_category": {"category": "equipment", "group": f"minecraft:item.{slot}"}},
@@ -290,7 +290,7 @@ def build(key, s):
                 "minecraft:durability": {"max_durability": t["dur"][i]},
                 "minecraft:enchantable": {"slot": ENCH[slot], "value": t["ench"]},
                 "minecraft:repairable": {"repair_items": [{"items": [repair], "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"}]},
-                "minecraft:tags": {"tags": ["minecraft:is_armor", "wilds:armour", f"wilds:armour_{key}", f"wilds:armour_family_{fam}"]}}}})
+                "minecraft:tags": {"tags": ["minecraft:is_armor", "thewilds:armour", f"thewilds:armour_{key}", f"thewilds:armour_family_{fam}"]}}}})
         lang[f"item.{iid}.name"] = f"{s['name']} {s.get('titles', {}).get(slot, TITLE[slot])}"
         wj(f"{BP}/recipes/armour/{name}.json", {"format_version": FMT, "minecraft:recipe_shaped": {
             "description": {"identifier": iid}, "tags": ["crafting_table"], "pattern": PATTERN[slot],
@@ -316,7 +316,7 @@ def build(key, s):
                 desc["animations"][short] = nid; desc["scripts"]["animate"].append(short)
             desc["particle_effects"] = {}
             for alias, pf in an.get("particles", {}).items():
-                pj = json.load(open(f"{ROOT}/assets/armour/{pf}")); pid = f"wilds:{alias}"
+                pj = json.load(open(f"{ROOT}/assets/armour/{pf}")); pid = f"thewilds:{alias}"
                 pj["particle_effect"]["description"]["identifier"] = pid
                 tex_src = f"{ROOT}/assets/armour/{os.path.dirname(pf)}/{alias}.png"
                 if os.path.exists(tex_src):

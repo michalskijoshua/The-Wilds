@@ -2,11 +2,11 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:pebble_mimic",
+      "identifier": "thewilds:pebble_mimic",
       "is_spawnable": false,
       "is_summonable": true,
       "properties": {
-        "wilds:affinity": {
+        "thewilds:affinity": {
           "type": "int",
           "range": [
             0,
@@ -15,12 +15,12 @@
           "default": 0,
           "client_sync": false
         },
-        "wilds:rolled": {
+        "thewilds:rolled": {
           "type": "bool",
           "default": false,
           "client_sync": false
         },
-        "wilds:form": {
+        "thewilds:form": {
           "type": "int",
           "range": [
             0,
@@ -29,7 +29,7 @@
           "default": 0,
           "client_sync": true
         },
-        "wilds:size": {
+        "thewilds:size": {
           "type": "int",
           "range": [
             0,
@@ -41,7 +41,7 @@
       }
     },
     "component_groups": {
-      "wilds:small": {
+      "thewilds:small": {
         "minecraft:scale": {
           "value": 0.25
         },
@@ -54,7 +54,7 @@
           "max": 10
         }
       },
-      "wilds:large": {
+      "thewilds:large": {
         "minecraft:scale": {
           "value": 0.5
         },
@@ -67,65 +67,65 @@
           "max": 24
         }
       },
-      "wilds:form_0": {
+      "thewilds:form_0": {
         "minecraft:mark_variant": {
           "value": 0
         }
       },
-      "wilds:form_1": {
+      "thewilds:form_1": {
         "minecraft:mark_variant": {
           "value": 1
         }
       },
-      "wilds:form_2": {
+      "thewilds:form_2": {
         "minecraft:mark_variant": {
           "value": 2
         }
       },
-      "wilds:form_3": {
+      "thewilds:form_3": {
         "minecraft:mark_variant": {
           "value": 3
         }
       },
-      "wilds:form_4": {
+      "thewilds:form_4": {
         "minecraft:mark_variant": {
           "value": 4
         }
       },
-      "wilds:form_5": {
+      "thewilds:form_5": {
         "minecraft:mark_variant": {
           "value": 5
         }
       },
-      "wilds:form_6": {
+      "thewilds:form_6": {
         "minecraft:mark_variant": {
           "value": 6
         }
       },
-      "wilds:form_7": {
+      "thewilds:form_7": {
         "minecraft:mark_variant": {
           "value": 7
         }
       },
-      "wilds:form_8": {
+      "thewilds:form_8": {
         "minecraft:mark_variant": {
           "value": 8
         }
       },
-      "wilds:form_9": {
+      "thewilds:form_9": {
         "minecraft:mark_variant": {
           "value": 9
         }
       },
-      "wilds:adult": {
+      "thewilds:adult": {
         "minecraft:breedable": {
           "require_tame": false,
           "breed_items": [
             "minecraft:cobblestone"
           ],
           "breeds_with": {
-            "mate_type": "wilds:pebble_mimic",
-            "baby_type": "wilds:pebble_mimic",
+            "mate_type": "thewilds:pebble_mimic",
+            "baby_type": "thewilds:pebble_mimic",
             "breed_event": {
               "event": "minecraft:entity_born",
               "target": "baby"
@@ -137,7 +137,7 @@
           "speed_multiplier": 1.0
         }
       },
-      "wilds:baby": {
+      "thewilds:baby": {
         "minecraft:is_baby": {},
         "minecraft:scale": {
           "value": 0.12
@@ -153,7 +153,7 @@
         "minecraft:ageable": {
           "duration": 2400,
           "grow_up": {
-            "event": "wilds:grow_up",
+            "event": "thewilds:grow_up",
             "target": "self"
           },
           "feed_items": [
@@ -234,43 +234,43 @@
           {
             "add": {
               "component_groups": [
-                "wilds:adult"
+                "thewilds:adult"
               ]
             }
           },
           {
             "set_property": {
-              "wilds:rolled": true
+              "thewilds:rolled": true
             },
             "randomize": [
               {
                 "weight": 700,
                 "set_property": {
-                  "wilds:affinity": 0
+                  "thewilds:affinity": 0
                 }
               },
               {
                 "weight": 200,
                 "set_property": {
-                  "wilds:affinity": 1
+                  "thewilds:affinity": 1
                 }
               },
               {
                 "weight": 50,
                 "set_property": {
-                  "wilds:affinity": 2
+                  "thewilds:affinity": 2
                 }
               },
               {
                 "weight": 45,
                 "set_property": {
-                  "wilds:affinity": 3
+                  "thewilds:affinity": 3
                 }
               },
               {
                 "weight": 5,
                 "set_property": {
-                  "wilds:affinity": 4
+                  "thewilds:affinity": 4
                 }
               }
             ]
@@ -281,278 +281,278 @@
                 "weight": 1,
                 "add": {
                   "component_groups": [
-                    "wilds:small"
+                    "thewilds:small"
                   ]
                 },
                 "set_property": {
-                  "wilds:size": 0
+                  "thewilds:size": 0
                 }
               },
               {
                 "weight": 1,
                 "add": {
                   "component_groups": [
-                    "wilds:large"
+                    "thewilds:large"
                   ]
                 },
                 "set_property": {
-                  "wilds:size": 1
+                  "thewilds:size": 1
                 }
               }
             ]
           }
         ]
       },
-      "wilds:form_0": {
+      "thewilds:form_0": {
         "remove": {
           "component_groups": [
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_0"
+            "thewilds:form_0"
           ]
         }
       },
-      "wilds:form_1": {
+      "thewilds:form_1": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_1"
+            "thewilds:form_1"
           ]
         }
       },
-      "wilds:form_2": {
+      "thewilds:form_2": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_2"
+            "thewilds:form_2"
           ]
         }
       },
-      "wilds:form_3": {
+      "thewilds:form_3": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_3"
+            "thewilds:form_3"
           ]
         }
       },
-      "wilds:form_4": {
+      "thewilds:form_4": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_4"
+            "thewilds:form_4"
           ]
         }
       },
-      "wilds:form_5": {
+      "thewilds:form_5": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_5"
+            "thewilds:form_5"
           ]
         }
       },
-      "wilds:form_6": {
+      "thewilds:form_6": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_7",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_7",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_6"
+            "thewilds:form_6"
           ]
         }
       },
-      "wilds:form_7": {
+      "thewilds:form_7": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_8",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_8",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_7"
+            "thewilds:form_7"
           ]
         }
       },
-      "wilds:form_8": {
+      "thewilds:form_8": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_9"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_9"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_8"
+            "thewilds:form_8"
           ]
         }
       },
-      "wilds:form_9": {
+      "thewilds:form_9": {
         "remove": {
           "component_groups": [
-            "wilds:form_0",
-            "wilds:form_1",
-            "wilds:form_2",
-            "wilds:form_3",
-            "wilds:form_4",
-            "wilds:form_5",
-            "wilds:form_6",
-            "wilds:form_7",
-            "wilds:form_8"
+            "thewilds:form_0",
+            "thewilds:form_1",
+            "thewilds:form_2",
+            "thewilds:form_3",
+            "thewilds:form_4",
+            "thewilds:form_5",
+            "thewilds:form_6",
+            "thewilds:form_7",
+            "thewilds:form_8"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:form_9"
+            "thewilds:form_9"
           ]
         }
       },
-      "wilds:size_large": {
+      "thewilds:size_large": {
         "remove": {
           "component_groups": [
-            "wilds:small"
+            "thewilds:small"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:large"
+            "thewilds:large"
           ]
         },
         "set_property": {
-          "wilds:size": 1
+          "thewilds:size": 1
         }
       },
       "minecraft:entity_born": {
         "sequence": [
           {
             "set_property": {
-              "wilds:rolled": true
+              "thewilds:rolled": true
             },
             "randomize": [
               {
                 "weight": 700,
                 "set_property": {
-                  "wilds:affinity": 0
+                  "thewilds:affinity": 0
                 }
               },
               {
                 "weight": 200,
                 "set_property": {
-                  "wilds:affinity": 1
+                  "thewilds:affinity": 1
                 }
               },
               {
                 "weight": 50,
                 "set_property": {
-                  "wilds:affinity": 2
+                  "thewilds:affinity": 2
                 }
               },
               {
                 "weight": 45,
                 "set_property": {
-                  "wilds:affinity": 3
+                  "thewilds:affinity": 3
                 }
               },
               {
                 "weight": 5,
                 "set_property": {
-                  "wilds:affinity": 4
+                  "thewilds:affinity": 4
                 }
               }
             ]
@@ -562,13 +562,13 @@
               {
                 "weight": 1,
                 "set_property": {
-                  "wilds:size": 0
+                  "thewilds:size": 0
                 }
               },
               {
                 "weight": 1,
                 "set_property": {
-                  "wilds:size": 1
+                  "thewilds:size": 1
                 }
               }
             ]
@@ -576,23 +576,23 @@
           {
             "add": {
               "component_groups": [
-                "wilds:baby"
+                "thewilds:baby"
               ]
             }
           }
         ]
       },
-      "wilds:grow_up": {
+      "thewilds:grow_up": {
         "sequence": [
           {
             "remove": {
               "component_groups": [
-                "wilds:baby"
+                "thewilds:baby"
               ]
             },
             "add": {
               "component_groups": [
-                "wilds:adult"
+                "thewilds:adult"
               ]
             }
           },
@@ -600,12 +600,12 @@
             "filters": {
               "test": "int_property",
               "subject": "self",
-              "domain": "wilds:size",
+              "domain": "thewilds:size",
               "value": 0
             },
             "add": {
               "component_groups": [
-                "wilds:small"
+                "thewilds:small"
               ]
             }
           },
@@ -613,12 +613,12 @@
             "filters": {
               "test": "int_property",
               "subject": "self",
-              "domain": "wilds:size",
+              "domain": "thewilds:size",
               "value": 1
             },
             "add": {
               "component_groups": [
-                "wilds:large"
+                "thewilds:large"
               ]
             }
           }

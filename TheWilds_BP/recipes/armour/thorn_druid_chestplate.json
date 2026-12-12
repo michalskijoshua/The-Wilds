@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:thorn_druid_chestplate"
+      "identifier": "thewilds:thorn_druid_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:thornweave"
+        "item": "thewilds:thornweave"
       }
     },
     "unlock": [
       {
-        "item": "wilds:thornweave"
+        "item": "thewilds:thornweave"
       }
     ],
     "result": {
-      "item": "wilds:thorn_druid_chestplate",
+      "item": "thewilds:thorn_druid_chestplate",
       "count": 1
     }
   }

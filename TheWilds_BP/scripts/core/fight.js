@@ -52,7 +52,7 @@ const tamed = (x) => { try { return !!x.getComponent("minecraft:is_tamed"); } ca
 export function fair(e, t) {
   if (!t?.isValid || t.id === e.id) return false;
   if (t.typeId === "minecraft:player") return survival(t);
-  if (isGuard(t) || tamed(t) || t.typeId.startsWith("wilds:")) return false;
+  if (isGuard(t) || tamed(t) || t.typeId.startsWith("thewilds:")) return false;
   try { return t.matches({ families: ["monster"] }); } catch { return false; }
 }
 export function sees(e, t) {

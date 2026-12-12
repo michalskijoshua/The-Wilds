@@ -2,14 +2,14 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "wilds:thornweave"
+      "identifier": "thewilds:thornweave"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "wilds:oni_heart",
+        "item": "thewilds:oni_heart",
         "count": 1
       },
       {
@@ -19,11 +19,11 @@
     ],
     "unlock": [
       {
-        "item": "wilds:oni_heart"
+        "item": "thewilds:oni_heart"
       }
     ],
     "result": {
-      "item": "wilds:thornweave",
+      "item": "thewilds:thornweave",
       "count": 24
     }
   }

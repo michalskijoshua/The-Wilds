@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:petaljaw_morning_star"
+      "identifier": "thewilds:petaljaw_morning_star"
     },
     "tags": [
       "crafting_table"
@@ -29,7 +29,7 @@
       }
     ],
     "result": {
-      "item": "wilds:petaljaw_morning_star",
+      "item": "thewilds:petaljaw_morning_star",
       "count": 1
     }
   }

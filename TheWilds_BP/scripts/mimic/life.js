@@ -11,16 +11,16 @@ import { guard, dbg, naturalSpawning } from "../core/util.js";
 import { registerLife, born, isBaby } from "../core/lifecycle.js";
 import { groundAt, within3d } from "../core/spawner.js";
 
-const MIMIC = "wilds:pebble_mimic";
+const MIMIC = "thewilds:pebble_mimic";
 registerLife(MIMIC, { breedItems: ["minecraft:cobblestone"], grow: 24000, rest: 6000 });
 export const mimicLifeStats = { births: 0, spawned: 0 };
 
 world.afterEvents.entitySpawn.subscribe(guard("mimic.born", (e) => {
   const m = e.entity; if (m?.typeId !== MIMIC) return;
   system.runTimeout(guard("mimic.born2", () => {
-    if (!m.isValid || !isBaby(m) || m.getDynamicProperty("wilds:born_at") !== undefined) return;
+    if (!m.isValid || !isBaby(m) || m.getDynamicProperty("thewilds:born_at") !== undefined) return;
     born(m); mimicLifeStats.births++;
-    dbg(`a Pebble Mimic was born (affinity ${m.getProperty("wilds:affinity")}, will be ${m.getProperty("wilds:size") ? "large" : "small"})`);
+    dbg(`a Pebble Mimic was born (affinity ${m.getProperty("thewilds:affinity")}, will be ${m.getProperty("thewilds:size") ? "large" : "small"})`);
   }), 1);
 }));
 

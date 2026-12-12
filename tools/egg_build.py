@@ -41,7 +41,7 @@ os.makedirs(os.path.join(RP, "textures/items/wilds_eggs"), exist_ok=True); os.ma
 tex, lang = {}, {}
 data = []
 for creature, look, label, path in EGGS:
-    ident = f"wilds:egg_{creature}_{look}"; icon = f"wilds_egg_{creature}_{look}"
+    ident = f"thewilds:egg_{creature}_{look}"; icon = f"wilds_egg_{creature}_{look}"
     base, spot = palette(path)
     Image.alpha_composite(tint(egg, base), tint(over, spot)).save(os.path.join(RP, f"textures/items/wilds_eggs/{icon}.png"))
     tex[icon] = {"textures": f"textures/items/wilds_eggs/{icon}"}

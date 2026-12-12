@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
-      "identifier": "wilds:egg_pebble_mimic_stone",
+      "identifier": "thewilds:egg_pebble_mimic_stone",
       "menu_category": {
         "category": "nature",
         "group": "minecraft:itemGroup.name.mobEgg"
@@ -11,7 +11,7 @@
     "components": {
       "minecraft:icon": "wilds_egg_pebble_mimic_stone",
       "minecraft:display_name": {
-        "value": "item.wilds:egg_pebble_mimic_stone.name"
+        "value": "item.thewilds:egg_pebble_mimic_stone.name"
       },
       "minecraft:max_stack_size": 64
     }

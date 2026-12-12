@@ -15,7 +15,7 @@ import { world, system, EntityDamageCause } from "@minecraft/server";
 import { guard, dbg, dist, sfx, isGuardType } from "../core/util.js";
 import { sees } from "../core/fight.js";
 
-const TB = "wilds:tuskbeast";
+const TB = "thewilds:tuskbeast";
 const KINDS = ["savanna", "badlands", "tundra"];
 export const TUNE = { grazeChance: 0.3, trumpetCooldownMs: 90000, ramDamage: 6, ramKnock: 1.2, chargeCooldownMs: 8000,
   stompDamage: 8, stompKnock: 1.6, stompLift: 0.45, stompRadius: 4, stompCooldownMs: 5000 };
@@ -31,7 +31,7 @@ export function play(b, clip, opts = {}) { try { b.playAnimation(clipFor(b, clip
 const state = new Map();   // beast id -> { busyUntil, lastHurt, shaken, lastTrumpet, charging, lastCharge, lastStomp, onGround, kneelers:Set, kneelLoop }
 const st = (b) => { let s = state.get(b.id); if (!s) { s = { busyUntil: 0, lastHurt: 0, shaken: false, lastTrumpet: 0, lastCharge: 0, lastStomp: 0, onGround: true, kneelers: new Set() }; state.set(b.id, s); } return s; };
 const isTame = (b) => { try { return !!b.getComponent("minecraft:is_tamed"); } catch { return false; } };
-const wounded = (b) => { try { return !!b.getProperty("wilds:wounded"); } catch { return false; } };
+const wounded = (b) => { try { return !!b.getProperty("thewilds:wounded"); } catch { return false; } };
 const riders = (b) => { try { return b.getComponent("minecraft:rideable")?.getRiders() ?? []; } catch { return []; } };
 const speed = (b) => { try { const v = b.getVelocity(); return Math.hypot(v.x, v.z); } catch { return 0; } };
 const healthFrac = (b) => { try { const h = b.getComponent("minecraft:health"); return h.currentValue / h.effectiveMax; } catch { return 1; } };
@@ -75,7 +75,7 @@ export function kneelOpen(b, p) {
   if (s.charging || speed(b) > 0.15 || Date.now() - s.lastHurt < 3000) return false;   // unsafe: the menu still opens
   const first = s.kneelers.size === 0; s.kneelers.add(p.id);
   if (first) {
-    try { b.triggerEvent("wilds:kneel_on"); b.setDynamicProperty("wilds:kneeling", true); } catch { /* */ }
+    try { b.triggerEvent("thewilds:kneel_on"); b.setDynamicProperty("thewilds:kneeling", true); } catch { /* */ }
     play(b, "kneel"); animStats.kneels++;
     s.kneelLoop = system.runInterval(() => {
       if (!b.isValid || !s.kneelers.size) { system.clearRun(s.kneelLoop); s.kneelLoop = undefined; return; }   // TW33-18: never left running
@@ -91,16 +91,16 @@ export function kneelClose(b, p) {
   if (s.kneelLoop !== undefined) { system.clearRun(s.kneelLoop); s.kneelLoop = undefined; }
   if (!b.isValid) return;
   play(b, "kneel_rise"); s.busyUntil = Date.now() + 1300;
-  try { b.triggerEvent("wilds:kneel_off"); b.setDynamicProperty("wilds:kneeling", undefined); } catch { /* */ }
+  try { b.triggerEvent("thewilds:kneel_off"); b.setDynamicProperty("thewilds:kneeling", undefined); } catch { /* */ }
 }
 // TW33-18 (0.0.34): the kneel lives in the saved entity (movement 0), the menus that hold it only in memory. A beast
 // that loads (or is found by the 5 s loop) kneeling with no open menu on it stands up again.
 function unstick(b) {
   try {
-    if (!b.isValid || !b.getDynamicProperty("wilds:kneeling")) return;
+    if (!b.isValid || !b.getDynamicProperty("thewilds:kneeling")) return;
     const s = state.get(b.id); if (s?.kneelers.size) return;
     if (s?.kneelLoop !== undefined) { system.clearRun(s.kneelLoop); s.kneelLoop = undefined; }
-    b.triggerEvent("wilds:kneel_off"); b.setDynamicProperty("wilds:kneeling", undefined); animStats.unstuck = (animStats.unstuck ?? 0) + 1;
+    b.triggerEvent("thewilds:kneel_off"); b.setDynamicProperty("thewilds:kneeling", undefined); animStats.unstuck = (animStats.unstuck ?? 0) + 1;
   } catch { /* */ }
 }
 world.afterEvents.entityLoad.subscribe(guard("tusk.unstick", (e) => { if (e.entity?.typeId === TB) system.runTimeout(() => unstick(e.entity), 20); }));

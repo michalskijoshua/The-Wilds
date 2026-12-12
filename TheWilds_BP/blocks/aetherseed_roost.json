@@ -2,12 +2,12 @@
   "format_version": "1.21.90",
   "minecraft:block": {
     "description": {
-      "identifier": "wilds:aetherseed_roost",
+      "identifier": "thewilds:aetherseed_roost",
       "menu_category": {
         "category": "items"
       },
       "states": {
-        "wilds:occupant": [
+        "thewilds:occupant": [
           0,
           1,
           2
@@ -15,7 +15,7 @@
       }
     },
     "components": {
-      "minecraft:display_name": "tile.wilds:aetherseed_roost.name",
+      "minecraft:display_name": "tile.thewilds:aetherseed_roost.name",
       "minecraft:geometry": "geometry.wilds_aetherseed_roost",
       "minecraft:material_instances": {
         "*": {
@@ -57,7 +57,7 @@
     },
     "permutations": [
       {
-        "condition": "q.block_state('wilds:occupant') == 0",
+        "condition": "q.block_state('thewilds:occupant') == 0",
         "components": {
           "minecraft:geometry": "geometry.wilds_aetherseed_roost",
           "minecraft:material_instances": {
@@ -69,7 +69,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:occupant') == 1",
+        "condition": "q.block_state('thewilds:occupant') == 1",
         "components": {
           "minecraft:geometry": "geometry.wilds_aetherseed_roost_occupied",
           "minecraft:material_instances": {
@@ -81,7 +81,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:occupant') == 2",
+        "condition": "q.block_state('thewilds:occupant') == 2",
         "components": {
           "minecraft:geometry": "geometry.wilds_aetherseed_roost_occupied",
           "minecraft:material_instances": {

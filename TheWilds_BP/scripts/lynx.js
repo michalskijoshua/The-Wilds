@@ -17,11 +17,11 @@ import { near, lock, unlock, pay } from "./core/txn.js";
 import { registerCompanion, isDown, healDown, note } from "./companions.js";
 import { squareTaken } from "./core/spawner.js";
 
-const LYNX = "wilds:frost_lynx";
+const LYNX = "thewilds:frost_lynx";
 export const MEAT = ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"];
 export const TRICKS = ["trick_spin", "trick_offer_paw", "listen_and_peek", "hide"];   // "hide": slip into hiding, stay hidden, pop out (0.0.31)
-registerCompanion("wilds:frost_lynx", { name: "Frost Lynx", food: ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"],
-  foodName: "raw meat", heal: 4, recoverAt: 10, downEvent: "wilds:down", upEvent: "wilds:up", modeEvent: (m) => `wilds:mode_${m}`,
+registerCompanion("thewilds:frost_lynx", { name: "Frost Lynx", food: ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"],
+  foodName: "raw meat", heal: 4, recoverAt: 10, downEvent: "thewilds:down", upEvent: "thewilds:up", modeEvent: (m) => `thewilds:mode_${m}`,
   coat: (e) => e.getComponent("minecraft:variant")?.value ?? 0 });
 export const lynxStats = { tamed: 0, tricks: 0, bites: 0, anims: 0 };
 const anim = (e, clip) => {
@@ -30,7 +30,7 @@ const anim = (e, clip) => {
   try { e.runCommand(`playanimation @s ${name} default 0.2`); lynxStats.anims++; return true; } catch { return false; }
 };
 const tameOf = (e) => e.getComponent("minecraft:tameable");
-const ownerId = (e) => { try { return e.getDynamicProperty("wilds:owner"); } catch { return undefined; } };   // TW-59: the recorded tamer only
+const ownerId = (e) => { try { return e.getDynamicProperty("thewilds:owner"); } catch { return undefined; } };   // TW-59: the recorded tamer only
 const isTamed = (e) => !!e.getComponent("minecraft:is_tamed");
 
 // 0.0.24: wild lynxes come from the native spawn rule (spawn_rules/frost_lynx.json), not the one-per-square spawner.
@@ -40,7 +40,7 @@ export const coatOf = (e) => COATS[e.getComponent("minecraft:variant")?.value ??
 
 // tamed: remember the owner (also for players who are offline) and greet.
 // TW-59 (0.0.26): the owner is the player the game itself recorded as the tamer. The taming component lives in its own
-// group (wilds:tameable) that taming does not remove, so it can still be read here; then it is removed. Only if the
+// group (thewilds:tameable) that taming does not remove, so it can still be read here; then it is removed. Only if the
 // game has no tamer, a single feeder in the last 2 seconds counts. Never the nearest player: unknown stays unowned.
 const feeders = new Map();     // lynx id -> Map(player id -> tick)
 world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("lynx.tame", (e) => {
@@ -51,17 +51,17 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("lynx.tame", (e) => {
     if (recent.length === 1) pid = recent[0];
   }
   feeders.delete(l.id);
-  try { l.triggerEvent("wilds:tame_done"); } catch { /* */ }
+  try { l.triggerEvent("thewilds:tame_done"); } catch { /* */ }
   const p = pid && world.getAllPlayers().find((x) => x.id === pid);
-  if (pid) { l.setDynamicProperty("wilds:owner", pid); if (p) l.setDynamicProperty("wilds:owner_name", p.name); l.setDynamicProperty("wilds:mode", "follow"); p?.sendMessage("§aThe Frost Lynx trusts you now! Tap it with an empty hand to tell it to Follow, Stay or Wander."); }
-  else { l.setDynamicProperty("wilds:owner_unresolved", true); dbg("lynx tamed but the tamer is unknown: left unowned"); }
+  if (pid) { l.setDynamicProperty("thewilds:owner", pid); if (p) l.setDynamicProperty("thewilds:owner_name", p.name); l.setDynamicProperty("thewilds:mode", "follow"); p?.sendMessage("§aThe Frost Lynx trusts you now! Tap it with an empty hand to tell it to Follow, Stay or Wander."); }
+  else { l.setDynamicProperty("thewilds:owner_unresolved", true); dbg("lynx tamed but the tamer is unknown: left unowned"); }
   anim(l, "taming_nuzzle"); lynxStats.tamed++;
   note(l);                                                 // into the companion registry
   squareTaken(l);
-}), { entityTypes: [LYNX], eventTypes: ["wilds:on_tame"] });
+}), { entityTypes: [LYNX], eventTypes: ["thewilds:on_tame"] });
 // ---- Phase II: injured wild Lynx rescue (0.0.30, master section 2; numbers are first-pass tuning)
 // About 1 in 12 naturally spawned wild lynxes is injured (decided once, at spawn, by the entity file: group
-// wilds:injured, skin_id 3). It starts at RESCUE.startHp, rests and limps (slow), can't hunt, and doesn't heal on its
+// thewilds:injured, skin_id 3). It starts at RESCUE.startHp, rests and limps (slow), can't hunt, and doesn't heal on its
 // own. Raw meat heals it RESCUE.heal per piece (paid like any exchange: exact, refunded on failure). When it reaches
 // RESCUE.bondAt it bonds with the player whose meat got it there, through the game's own taming (so ownership is the
 // game's record, TW-59). Hurting a healthy wild lynx never makes it "injured": the state only comes from spawning.
@@ -71,8 +71,8 @@ const isInjured = (l) => { try { return !isTamed(l) && l.getComponent("minecraft
 world.afterEvents.entitySpawn.subscribe(guard("lynx.injured", (e) => {
   const l = e.entity; if (l?.typeId !== LYNX) return;
   system.runTimeout(() => {
-    if (!l.isValid || !isInjured(l) || l.getDynamicProperty("wilds:injured_at")) return;
-    l.setDynamicProperty("wilds:injured_at", Date.now());
+    if (!l.isValid || !isInjured(l) || l.getDynamicProperty("thewilds:injured_at")) return;
+    l.setDynamicProperty("thewilds:injured_at", Date.now());
     try { l.getComponent("minecraft:health").setCurrentValue(RESCUE.startHp); } catch { /* */ }
     dbg(`an injured Frost Lynx appeared at ${Math.floor(l.location.x)} ${Math.floor(l.location.z)}`);
   }, 2);
@@ -96,24 +96,24 @@ function rescueFeed(p, l, slot, item) {
 export function testRescueFeed(p, l) {
   if (!isInjured(l)) return "not injured";
   const h = l.getComponent("minecraft:health"); h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + RESCUE.heal));
-  if (h.currentValue >= RESCUE.bondAt) { l.triggerEvent("wilds:on_tame"); return `recovered at ${h.currentValue}`; }
+  if (h.currentValue >= RESCUE.bondAt) { l.triggerEvent("thewilds:on_tame"); return `recovered at ${h.currentValue}`; }
   return `healed to ${h.currentValue}`;
 }
 export const lynxInjured = (l) => isInjured(l);
 
 export function setMode(l, mode) {
   endHide(l, false);                                         // TW34-29: a new order ends a hiding trick first
-  l.setDynamicProperty("wilds:mode", mode);
+  l.setDynamicProperty("thewilds:mode", mode);
   if (isDown(l)) return;                                     // knocked out: it takes the mode when it gets up
   if (mode === "wander") {                                   // TW-32: home = where it is now (the entity file's home radius is 12)
-    const h = l.location; l.setDynamicProperty("wilds:home", JSON.stringify({ dim: l.dimension.id, x: Math.floor(h.x), y: Math.floor(h.y), z: Math.floor(h.z) }));
+    const h = l.location; l.setDynamicProperty("thewilds:home", JSON.stringify({ dim: l.dimension.id, x: Math.floor(h.x), y: Math.floor(h.y), z: Math.floor(h.z) }));
   }
-  l.triggerEvent(`wilds:mode_${mode}`);
+  l.triggerEvent(`thewilds:mode_${mode}`);
   if (mode === "stay") anim(l, "sit_down");
   note(l);
 }
 async function menu(p, l) {
-  const cur = l.getDynamicProperty("wilds:mode") ?? "follow";
+  const cur = l.getDynamicProperty("thewilds:mode") ?? "follow";
   const f = new ActionFormData().title("Frost Lynx").body(`Now: ${cur === "follow" ? "following you" : cur === "stay" ? "staying put" : "wandering"}.\nRaw meat makes it do a trick.`)
     .button("§2Follow§r\n§8Walks with you").button("§6Stay§r\n§8Sits right here").button("§9Wander§r\n§8Roams nearby");
   const r = await f.show(p);
@@ -124,20 +124,20 @@ async function menu(p, l) {
 // 3 s, then emerge_from_hiding. Purely a show: it isn't invisible or safe while hidden, and it doesn't move.
 // TW33-20 (0.0.34): while hiding it holds still (the stay group, its saved mode untouched) and no other trick starts;
 // afterwards its own mode comes back. Getting hurt or knocked out ends the trick at once.
-// TW34-29 (0.0.35): the trick is also marked on the lynx (wilds:hiding_until), so a lynx saved, unloaded or reloaded
+// TW34-29 (0.0.35): the trick is also marked on the lynx (thewilds:hiding_until), so a lynx saved, unloaded or reloaded
 // mid-trick is put back in its own saved mode the next time it is seen (deliberate Stay and knocked out are kept).
 const hiding = new Map();   // lynx id -> run ids
 function endHide(l, emerge) {
   const h = hiding.get(l.id); if (!h) return;
   hiding.delete(l.id); for (const r of h) system.clearRun(r);
   if (!l.isValid) return;
-  try { l.setDynamicProperty("wilds:hiding_until", undefined); } catch { /* */ }
+  try { l.setDynamicProperty("thewilds:hiding_until", undefined); } catch { /* */ }
   if (emerge && !isDown(l)) anim(l, "emerge_from_hiding");
-  if (!isDown(l)) { try { l.triggerEvent(`wilds:mode_${l.getDynamicProperty("wilds:mode") ?? "follow"}`); } catch { /* */ } }
+  if (!isDown(l)) { try { l.triggerEvent(`thewilds:mode_${l.getDynamicProperty("thewilds:mode") ?? "follow"}`); } catch { /* */ } }
 }
 function hideTrick(l) {
   anim(l, "slip_into_hiding");
-  try { l.setDynamicProperty("wilds:hiding_until", Date.now() + 6000); l.triggerEvent("wilds:mode_stay"); } catch { /* */ }
+  try { l.setDynamicProperty("thewilds:hiding_until", Date.now() + 6000); l.triggerEvent("thewilds:mode_stay"); } catch { /* */ }
   hiding.set(l.id, [
     system.runTimeout(() => { if (l.isValid && !isDown(l)) anim(l, "hidden_idle"); }, 27),
     system.runTimeout(() => endHide(l, true), 27 + 70),
@@ -145,13 +145,13 @@ function hideTrick(l) {
 }
 world.afterEvents.entityHurt.subscribe((e) => { const l = e.hurtEntity; if (l?.typeId === LYNX && hiding.has(l.id)) endHide(l, false); }, { entityTypes: [LYNX] });
 /** Test hook: a lynx left mid-trick by a reload (marker set, stay group on, no timers). */
-export function testHideLeft(l) { l.setDynamicProperty("wilds:hiding_until", Date.now() + 6000); l.triggerEvent("wilds:mode_stay"); }
+export function testHideLeft(l) { l.setDynamicProperty("thewilds:hiding_until", Date.now() + 6000); l.triggerEvent("thewilds:mode_stay"); }
 /** A lynx marked as hiding with no trick running here (it was reloaded): back to its own mode. */
 function unhide(l) {
   try {
-    if (!l?.isValid || hiding.has(l.id) || l.getDynamicProperty("wilds:hiding_until") === undefined) return;
-    l.setDynamicProperty("wilds:hiding_until", undefined);
-    if (!isDown(l) && isTamed(l)) l.triggerEvent(`wilds:mode_${l.getDynamicProperty("wilds:mode") ?? "follow"}`);
+    if (!l?.isValid || hiding.has(l.id) || l.getDynamicProperty("thewilds:hiding_until") === undefined) return;
+    l.setDynamicProperty("thewilds:hiding_until", undefined);
+    if (!isDown(l) && isTamed(l)) l.triggerEvent(`thewilds:mode_${l.getDynamicProperty("thewilds:mode") ?? "follow"}`);
     lynxStats.unhidden = (lynxStats.unhidden ?? 0) + 1;
   } catch { /* */ }
 }
@@ -201,7 +201,7 @@ world.afterEvents.entityHurt.subscribe(guard("lynx.bite", (e) => {
   anim(a, isTamed(a) ? "pin_and_bite" : "rabbit_pounce"); lynxStats.bites++;
   sfx(a.dimension, "wilds.frost_lynx.pounce", a.location);
 }));
-export const lynxInfo = (l) => `lynx (${coatOf(l)}) ${Math.floor(l.location.x)},${Math.floor(l.location.y)},${Math.floor(l.location.z)}: tamed ${isTamed(l)}, owner ${ownerId(l) ?? "-"}, mode ${l.getDynamicProperty("wilds:mode") ?? "-"}, staying ${l.getComponent("minecraft:skin_id")?.value === 1}, speed ${l.getComponent("minecraft:movement")?.defaultValue ?? l.getComponent("minecraft:movement")?.currentValue}, hp ${l.getComponent("minecraft:health")?.currentValue}`;
+export const lynxInfo = (l) => `lynx (${coatOf(l)}) ${Math.floor(l.location.x)},${Math.floor(l.location.y)},${Math.floor(l.location.z)}: tamed ${isTamed(l)}, owner ${ownerId(l) ?? "-"}, mode ${l.getDynamicProperty("thewilds:mode") ?? "-"}, staying ${l.getComponent("minecraft:skin_id")?.value === 1}, speed ${l.getComponent("minecraft:movement")?.defaultValue ?? l.getComponent("minecraft:movement")?.currentValue}, hp ${l.getComponent("minecraft:health")?.currentValue}`;
 
 // ---- sounds (Codex, 0.0.18): a hiss when a wild lynx bolts from a player, a purr near its owner now and then
 const lastHiss = new Map();
@@ -217,10 +217,10 @@ system.runInterval(guard("lynx.sounds", () => {
         if (near && now - (lastHiss.get(l.id) ?? 0) > 12000) { lastHiss.set(l.id, now); sfx(l.dimension, "wilds.frost_lynx.flee", l.location); }
       } else {
         const owner = entityById(ownerId(l) ?? "");
-        const due = l.getDynamicProperty("wilds:next_purr") ?? 0;
+        const due = l.getDynamicProperty("thewilds:next_purr") ?? 0;
         if (!isDown(l) && owner?.isValid && owner.dimension.id === l.dimension.id && dist(owner.location, l.location) <= 4 && now >= due) {
           if (due) sfx(l.dimension, "wilds.frost_lynx.purr", l.location, 0.9);
-          l.setDynamicProperty("wilds:next_purr", now + 15000 + Math.random() * 20000);
+          l.setDynamicProperty("thewilds:next_purr", now + 15000 + Math.random() * 20000);
         }
       }
     }

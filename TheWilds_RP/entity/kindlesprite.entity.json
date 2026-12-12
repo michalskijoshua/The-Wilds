@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "wilds:kindlesprite",
+      "identifier": "thewilds:kindlesprite",
       "materials": {
         "default": "entity_alphatest",
         "glow": "entity_emissive_alpha"

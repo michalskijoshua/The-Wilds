@@ -17,23 +17,23 @@ export function hatch(id, dim, at) {
   const egg = BY_ID[id]; if (!egg) return undefined;
   let e;
   if (egg.creature === "tuskbeast") {
-    e = dim.spawnEntity("wilds:tuskbeast", at);
-    e.triggerEvent(`wilds:kind_${egg.look}`); e.setDynamicProperty("wilds:kind", egg.look);   // the chosen kind, not the biome's
+    e = dim.spawnEntity("thewilds:tuskbeast", at);
+    e.triggerEvent(`thewilds:kind_${egg.look}`); e.setDynamicProperty("thewilds:kind", egg.look);   // the chosen kind, not the biome's
   } else if (egg.creature === "aetherseed") e = spawnSeed(dim, { x: at.x, y: at.y + 1, z: at.z }, egg.look);
   else if (egg.creature === "bloomling") e = spawnBloomling(dim, at, egg.look, false);
   else if (egg.creature === "pebble_mimic") {
     const f = MIMIC_FORMS.findIndex((x) => x.name === egg.look);
-    e = dim.spawnEntity("wilds:pebble_mimic", at);
-    e.triggerEvent("wilds:size_large");
-    e.setProperty("wilds:affinity", Math.max(e.getProperty("wilds:affinity"), MIMIC_FORMS[f].tier));   // allowed to be this form
-    e.setProperty("wilds:form", f); e.triggerEvent(`wilds:form_${f}`);
-    e.setDynamicProperty("wilds:changed", true);                       // it keeps the chosen form (counts as its one change)
+    e = dim.spawnEntity("thewilds:pebble_mimic", at);
+    e.triggerEvent("thewilds:size_large");
+    e.setProperty("thewilds:affinity", Math.max(e.getProperty("thewilds:affinity"), MIMIC_FORMS[f].tier));   // allowed to be this form
+    e.setProperty("thewilds:form", f); e.triggerEvent(`thewilds:form_${f}`);
+    e.setDynamicProperty("thewilds:changed", true);                       // it keeps the chosen form (counts as its one change)
   }
   eggStats.hatched++;
   return e;
 }
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
-  const id = e.itemStack?.typeId; if (!id?.startsWith("wilds:egg_") || !e.isFirstEvent) return;
+  const id = e.itemStack?.typeId; if (!id?.startsWith("thewilds:egg_") || !e.isFirstEvent) return;
   e.cancel = true;
   const p = e.player, b = e.block, f = e.blockFace;
   const off = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] }[f] ?? [0, 1, 0];

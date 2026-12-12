@@ -15,9 +15,9 @@ import { mayShoot, modeOf } from "./target.js";
 import { invites } from "./owners.js";
 import { safeNear } from "../companions.js";
 
-const BEAST = "wilds:tuskbeast";
+const BEAST = "thewilds:tuskbeast";
 const RANGED = new Set(RANGED_GUARDS);   // 0.0.43: Guilds+ 0.9.45 (guilds:) and 0.9.46 (guildsplus:)
-const CREW = "wilds:crew";              // beast dynamic property: JSON [merc entity ids]
+const CREW = "thewilds:crew";              // beast dynamic property: JSON [merc entity ids]
 const BOARD_RANGE = 24, SEATS = 5;      // driver + 4 passengers
 
 const isPlayer = (e) => e?.typeId === "minecraft:player";
@@ -83,7 +83,7 @@ export function dismountCrew(beast, player) {
 /** The driver's seat (seat 0) is for players only (Director 24 Nov 2026). With a player aboard, a player sits there.
  *  With only guards aboard, an invisible seat keeper holds it, so the guards stay in the howdah. When a rider gets off,
  *  Minecraft slides everyone forward one seat; this puts them back within half a second. */
-const KEEPER = "wilds:seat_keeper";
+const KEEPER = "thewilds:seat_keeper";
 const isKeeper = (e) => e?.typeId === KEEPER;
 const shuffling = new Set();                               // beasts whose riders are being put back in order
 function arrange(beast) {
@@ -249,7 +249,7 @@ function fire(beast, from, t, shooter, gun) {
   aim.y += len * 0.02;                                                         // arc for gravity
   const n = Math.hypot(aim.x, aim.y, aim.z), dir = { x: aim.x / n, y: aim.y / n, z: aim.z / n };
   const arrow = dim.spawnEntity("minecraft:arrow", { x: from.x + dir.x * 0.6, y: from.y + dir.y * 0.6, z: from.z + dir.z * 0.6 });
-  arrow.setDynamicProperty("wilds:scripted", true); arrow.setDynamicProperty("wilds:beast", beast.id);   // TW36-02: its rules travel with it
+  arrow.setDynamicProperty("thewilds:scripted", true); arrow.setDynamicProperty("thewilds:beast", beast.id);   // TW36-02: its rules travel with it
   if (gun.bonus) { bolts.set(arrow.id, [gun.bonus, system.currentTick, beast.id]); stats.bolts++; }
   const pr = arrow.getComponent("minecraft:projectile");
   pr.owner = shooter;                                                          // the guard: friendly-fire guard and Guilds+ know him
@@ -302,7 +302,7 @@ world.afterEvents.entitySpawn.subscribe(guard("shotcount", (e) => {
   const a = e.entity;
   if (a?.typeId !== "minecraft:arrow") return;
   system.run(guard("shotcount2", () => {
-    if (!a.isValid || a.getDynamicProperty("wilds:scripted")) return;
+    if (!a.isValid || a.getDynamicProperty("thewilds:scripted")) return;
     const owner = a.getComponent("minecraft:projectile")?.owner;
     if (!owner || !isCrewType(owner) || ridingOn(owner)?.typeId !== BEAST) return;
     stats.nativeShots++;

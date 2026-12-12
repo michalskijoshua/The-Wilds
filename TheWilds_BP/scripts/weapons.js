@@ -26,18 +26,18 @@ import { onDamage, onLanded } from "./core/damage.js";
 import { hireFairGame } from "./core/diplomacy.js";
 
 export const weaponStats = { wingcut: 0, cleave: 0, chill: 0, stagger: 0, blossom: 0, moon: 0, reaped: 0, lights: 0, worn: 0, heavyEarly: 0, lightsCleaned: 0 };
-const W = (k) => `wilds:${k}`;
+const W = (k) => `thewilds:${k}`;
 const FLYERS = new Set(["minecraft:phantom", "minecraft:vex", "minecraft:blaze", "minecraft:ghast", "minecraft:breeze", "minecraft:bee", "minecraft:bat",
-  "minecraft:parrot", "wilds:cliffjaw", "wilds:gloom_moth", "wilds:carapex"]);
+  "minecraft:parrot", "thewilds:cliffjaw", "thewilds:gloom_moth", "thewilds:carapex"]);
 const NEVER_CLEAVE = new Set(["minecraft:villager", "minecraft:villager_v2", "minecraft:wandering_trader", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:armor_stand", "minecraft:npc",
-  "wilds:oni_cairn", "wilds:meadow_colossus", "wilds:serpentwreath", "wilds:seat_keeper"]);
+  "thewilds:oni_cairn", "thewilds:meadow_colossus", "thewilds:serpentwreath", "thewilds:seat_keeper"]);
 const PACE = { [W("petaljaw_morning_star")]: 800, [W("ridgeback_maul")]: 1200 };
 const isPlayer = (e) => e?.typeId === "minecraft:player";
 const mainhand = (p) => { try { return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand); } catch { return undefined; } };
 const offhand = (p) => { try { return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand); } catch { return undefined; } };
 const night = () => { try { const t = world.getTimeOfDay(); return t > 12800 && t < 23200; } catch { return false; } };
 const covered = (e) => { try { const top = e.dimension.getTopmostBlock({ x: e.location.x, z: e.location.z }); return !!top && top.location.y > e.location.y + 1.5; } catch { return false; } };
-const owned = (x) => { try { return !!x.getComponent("minecraft:is_tamed") || !!x.getDynamicProperty("wilds:owner") || !!x.getDynamicProperty("wilds:bond"); } catch { return true; } };
+const owned = (x) => { try { return !!x.getComponent("minecraft:is_tamed") || !!x.getDynamicProperty("thewilds:owner") || !!x.getDynamicProperty("thewilds:bond"); } catch { return true; } };
 const ridingIds = (p) => { const out = new Set(); try { const m = p.getComponent("minecraft:riding")?.entityRidingOn; if (m) { out.add(m.id); for (const r of m.getComponent("minecraft:rideable")?.getRiders() ?? []) out.add(r.id); } } catch { /* */ } return out; };
 const creative = (p) => { try { return String(p.getGameMode()).toLowerCase() === "creative"; } catch { return false; } };
 const melee = (src) => src?.cause === "entityAttack" && !src.damagingProjectile;
@@ -62,11 +62,11 @@ const lastSwing = new Map(), early = new Set(), lastBloom = new Map(), cleaving 
 onDamage("modify", "weapons", (ev) => {
   const src = ev.damageSource, a = src?.damagingEntity, v = ev.hurtEntity;
   if (src?.damagingProjectile) {
-    try { if (src.damagingProjectile.getDynamicProperty("wilds:moon")) { ev.damage += 2; weaponStats.moon++; } } catch { /* */ }
+    try { if (src.damagingProjectile.getDynamicProperty("thewilds:moon")) { ev.damage += 2; weaponStats.moon++; } } catch { /* */ }
     return;
   }
   if (!isPlayer(a) || !melee(src) || !v || v.id === a.id || cleaving.has(v.id)) return;
-  const id = mainhand(a)?.typeId; if (!id?.startsWith("wilds:")) return;
+  const id = mainhand(a)?.typeId; if (!id?.startsWith("thewilds:")) return;
   const pace = PACE[id];
   if (pace) {
     const k = `${a.id}|${id}`, now = Date.now(), last = lastSwing.get(k) ?? 0; lastSwing.set(k, now);
@@ -80,7 +80,7 @@ onLanded("weapons", (ev) => {
   const src = ev.damageSource, a = src?.damagingEntity, v = ev.hurtEntity;
   if (!isPlayer(a) || !melee(src) || !v || v.id === a.id) return;
   if (cleaving.has(v.id)) return;                                               // the cleave's own extra hit: nothing more
-  const it = mainhand(a), id = it?.typeId; if (!id?.startsWith("wilds:") || !it.getComponent("minecraft:durability")) return;
+  const it = mainhand(a), id = it?.typeId; if (!id?.startsWith("thewilds:") || !it.getComponent("minecraft:durability")) return;
   let dmg; try { dmg = it.getComponent("minecraft:durability").damage; } catch { /* */ }
   system.run(() => wear(a, id, dmg));
   const k = `${a.id}|${v.id}|${system.currentTick}`; if (early.has(k)) { early.delete(k); return; }   // a rushed heavy swing
@@ -125,7 +125,7 @@ world.afterEvents.entitySpawn.subscribe(guard("weapons.arrow", (e) => {
     try {
       const p = ar.getComponent("minecraft:projectile")?.owner; if (!isPlayer(p)) return;
       const l = loosed.get(p.id); if (!l || system.currentTick - l.tick > 3) return;
-      if (l.moon) ar.setDynamicProperty("wilds:moon", true);
+      if (l.moon) ar.setDynamicProperty("thewilds:moon", true);
     } catch { /* */ }
   });
 }));
@@ -142,7 +142,7 @@ function takeOne(p, typeId) {
   return false;
 }
 world.afterEvents.playerBreakBlock.subscribe(guard("weapons.break", (e) => {
-  const before = e.itemStackBeforeBreak, id = before?.typeId; if (!id?.startsWith("wilds:") || !before.getComponent("minecraft:durability")) return;
+  const before = e.itemStackBeforeBreak, id = before?.typeId; if (!id?.startsWith("thewilds:") || !before.getComponent("minecraft:durability")) return;
   let dmg; try { dmg = e.itemStackAfterBreak?.getComponent("minecraft:durability")?.damage; } catch { /* */ }
   const p = e.player; system.run(() => wear(p, id, dmg));
   if (id !== W("thornvine_sickle")) return;
@@ -160,7 +160,7 @@ world.afterEvents.playerBreakBlock.subscribe(guard("weapons.break", (e) => {
 }));
 
 // ---- Mandible War Pick: Haste I underground; Gloomlantern Staff: a light that follows its holder (TW36-03)
-// Every light the staff places is recorded (world property wilds:lights, by dimension and spot) the moment it is placed,
+// Every light the staff places is recorded (world property thewilds:lights, by dimension and spot) the moment it is placed,
 // and only ever removed by the staff: when no holder stands at that spot any more. A spot that can't be reached right then
 // (unloaded) stays in the record and is tried again every 10 s and at every start, until it is cleaned or found to no longer
 // be a staff light. Two holders at one spot share one light. Existing lights and blocks are never touched.
@@ -175,7 +175,7 @@ const holders = new Map();         // key -> Set(player id)
 const holderAt = new Map();        // player id -> key
 const lit = new Set();             // players whose staff is lit (the hum plays once when it lights up)
 let ready = false;
-const saveLights = () => { try { world.setDynamicProperty("wilds:lights", placed.size ? JSON.stringify([...placed].slice(0, 256)) : undefined); } catch { /* */ } };
+const saveLights = () => { try { world.setDynamicProperty("thewilds:lights", placed.size ? JSON.stringify([...placed].slice(0, 256)) : undefined); } catch { /* */ } };
 /** Try to take the light at k away; true when it is gone (or not ours any more). */
 function unlight(k) {
   const l = parse(k); let b;
@@ -192,7 +192,7 @@ function release(pid) {
   holders.delete(k); unlight(k); saveLights();
 }
 world.afterEvents.worldLoad.subscribe(guard("weapons.lights", () => {
-  try { placed = new Set(JSON.parse(world.getDynamicProperty("wilds:lights") ?? "[]")); } catch { placed = new Set(); }
+  try { placed = new Set(JSON.parse(world.getDynamicProperty("thewilds:lights") ?? "[]")); } catch { placed = new Set(); }
   ready = true;
   system.runTimeout(() => { for (const k of [...placed]) if (!holders.has(k)) unlight(k); saveLights(); }, 40);
 }));

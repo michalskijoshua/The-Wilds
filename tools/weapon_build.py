@@ -7,7 +7,7 @@ q.item_slot_to_bone_name)  ->
      textures/items/wilds/weapons/<key>.png (Codex's icon from assets/weapons/icons/<key>.png if present, else an interim
      32x32 icon rendered from the model's side), item_texture.json, en_US.lang
 Damage: Bedrock adds the bare-hand 1 to "minecraft:damage", so the value written is the total minus 1.
-Specialties live in scripts/weapons.js (they read the tag wilds:weapon_<key>). Idempotent.
+Specialties live in scripts/weapons.js (they read the tag thewilds:weapon_<key>). Idempotent.
 Usage: python3 tools/weapon_build.py
 """
 import json, os, sys
@@ -23,24 +23,24 @@ I = lambda i: {"item": i}
 STICK = I("minecraft:stick")
 # kind: sword | axe | pickaxe | bow | staff | sickle | heavy
 WEAPONS = {
-    "carapex_saber": dict(name="Carapex Saber", kind="sword", dmg=7, dur=350, repair=[f"wilds:carapex_scute_{c}" for c in SCUTES],
-        recipes=[dict(pattern=["S", "S", "I"], key={"S": I(f"wilds:carapex_scute_{c}"), "I": I("minecraft:iron_ingot")}, suffix=c) for c in SCUTES]),
+    "carapex_saber": dict(name="Carapex Saber", kind="sword", dmg=7, dur=350, repair=[f"thewilds:carapex_scute_{c}" for c in SCUTES],
+        recipes=[dict(pattern=["S", "S", "I"], key={"S": I(f"thewilds:carapex_scute_{c}"), "I": I("minecraft:iron_ingot")}, suffix=c) for c in SCUTES]),
     "crag_cleaver": dict(name="Crag Cleaver", kind="axe", dmg=7, dur=400, repair=["minecraft:iron_ingot"],
         recipes=[dict(pattern=["ID", "I/", " /"], key={"I": I("minecraft:iron_ingot"), "D": I("minecraft:cobbled_deepslate"), "/": STICK})]),
-    "gloomlantern_staff": dict(name="Gloomlantern Staff", kind="staff", dmg=3, dur=250, repair=["wilds:gloomwing_membrane"],
-        recipes=[dict(pattern=["MLM", " / ", " / "], key={"M": I("wilds:gloomwing_membrane"), "L": I("minecraft:lantern"), "/": STICK})]),
+    "gloomlantern_staff": dict(name="Gloomlantern Staff", kind="staff", dmg=3, dur=250, repair=["thewilds:gloomwing_membrane"],
+        recipes=[dict(pattern=["MLM", " / ", " / "], key={"M": I("thewilds:gloomwing_membrane"), "L": I("minecraft:lantern"), "/": STICK})]),
     "hoarfrost_axe": dict(name="Hoarfrost Axe", kind="axe", dmg=6, dur=375, repair=["minecraft:iron_ingot"],
-        recipes=[dict(pattern=["II ", "F/P", " / "], key={"I": I("minecraft:iron_ingot"), "F": I(f"wilds:{f}"), "P": I("minecraft:packed_ice"), "/": STICK}, suffix=f) for f in FURS]),
-    "mandible_war_pick": dict(name="Mandible War Pick", kind="pickaxe", dmg=5, dur=300, repair=[f"wilds:carapex_scute_{c}" for c in SCUTES],
-        recipes=[dict(pattern=["SSS", " / ", " / "], key={"S": I(f"wilds:carapex_scute_{c}"), "/": STICK}, suffix=c) for c in SCUTES]),
-    "mooneye_recurve": dict(name="Mooneye Recurve", kind="bow", dmg=1, dur=384, repair=["wilds:gloomwing_membrane"],
-        recipes=[dict(pattern=[" /M", "/ A", " /M"], key={"M": I("wilds:gloomwing_membrane"), "A": I("minecraft:amethyst_shard"), "/": STICK})]),
+        recipes=[dict(pattern=["II ", "F/P", " / "], key={"I": I("minecraft:iron_ingot"), "F": I(f"thewilds:{f}"), "P": I("minecraft:packed_ice"), "/": STICK}, suffix=f) for f in FURS]),
+    "mandible_war_pick": dict(name="Mandible War Pick", kind="pickaxe", dmg=5, dur=300, repair=[f"thewilds:carapex_scute_{c}" for c in SCUTES],
+        recipes=[dict(pattern=["SSS", " / ", " / "], key={"S": I(f"thewilds:carapex_scute_{c}"), "/": STICK}, suffix=c) for c in SCUTES]),
+    "mooneye_recurve": dict(name="Mooneye Recurve", kind="bow", dmg=1, dur=384, repair=["thewilds:gloomwing_membrane"],
+        recipes=[dict(pattern=[" /M", "/ A", " /M"], key={"M": I("thewilds:gloomwing_membrane"), "A": I("minecraft:amethyst_shard"), "/": STICK})]),
     "petaljaw_morning_star": dict(name="Petaljaw Morning Star", kind="heavy", dmg=8, dur=400, repair=["minecraft:iron_ingot"],
         recipes=[dict(pattern=[" PB", " L ", " L "], key={"P": I("minecraft:pink_petals"), "B": I("minecraft:iron_block"), "L": I("minecraft:cherry_log")})]),
     "ridgeback_maul": dict(name="Ridgeback Maul", kind="heavy", dmg=9, dur=450, repair=["minecraft:iron_ingot"],
-        recipes=[dict(pattern=["BHB", " / ", " / "], key={"B": I("minecraft:iron_block"), "H": I("wilds:tuskbeast_hide"), "/": STICK})]),
-    "thornvine_sickle": dict(name="Thornvine Sickle", kind="sickle", dmg=5, dur=250, repair=["wilds:briar_plate"],
-        recipes=[dict(pattern=["BI", "/ "], key={"B": I("wilds:briar_plate"), "I": I("minecraft:iron_ingot"), "/": STICK})]),
+        recipes=[dict(pattern=["BHB", " / ", " / "], key={"B": I("minecraft:iron_block"), "H": I("thewilds:tuskbeast_hide"), "/": STICK})]),
+    "thornvine_sickle": dict(name="Thornvine Sickle", kind="sickle", dmg=5, dur=250, repair=["thewilds:briar_plate"],
+        recipes=[dict(pattern=["BI", "/ "], key={"B": I("thewilds:briar_plate"), "I": I("minecraft:iron_ingot"), "/": STICK})]),
 }
 ENCH = {"sword": ("sword", 14), "axe": ("axe", 14), "pickaxe": ("pickaxe", 14), "bow": ("bow", 1), "heavy": ("sword", 10), "sickle": ("hoe", 10)}
 TAGS = {"sword": ["minecraft:is_sword"], "heavy": ["minecraft:is_sword"], "axe": ["minecraft:is_axe", "minecraft:is_tool", "minecraft:iron_tier"],
@@ -94,7 +94,7 @@ def build():
     lang, atlas, anims = {}, {}, {}
     anims["animation.wilds_weapon.first_person"] = {"loop": True, "bones": {"grip": {"scale": 0.6, "position": [1, -2, -1]}}}
     for key, w in WEAPONS.items():
-        iid = f"wilds:{key}"; bb = os.path.join(ROOT, "assets", "weapons", f"{key}.bbmodel")
+        iid = f"thewilds:{key}"; bb = os.path.join(ROOT, "assets", "weapons", f"{key}.bbmodel")
         tex = os.path.join(RP, "textures", "models", "weapons", f"{key}.png"); os.makedirs(os.path.dirname(tex), exist_ok=True)
         tmp = os.path.join(SCRATCH, f"{key}.png")
         geo, a = convert(bb, f"geometry.wilds.weapon.{key}", f"animation.wilds_weapon.{key}", tmp)
@@ -122,7 +122,7 @@ def build():
                  # TW36-14: the game takes no wear itself; scripts/weapons.js is the one durability rule
                  "minecraft:durability": {"max_durability": w["dur"], "damage_chance": {"min": 0, "max": 0}},
                  "minecraft:repairable": {"repair_items": [{"items": w["repair"], "repair_amount": "context.other->query.remaining_durability + 0.25 * context.other->query.max_durability"}]},
-                 "minecraft:tags": {"tags": TAGS[kind] + ["wilds:weapon", f"wilds:weapon_{key}"]}}
+                 "minecraft:tags": {"tags": TAGS[kind] + ["thewilds:weapon", f"thewilds:weapon_{key}"]}}
         if kind != "bow": comps["minecraft:damage"] = w["dmg"] - 1
         if kind in ENCH: comps["minecraft:enchantable"] = {"slot": ENCH[kind][0], "value": ENCH[kind][1]}
         if kind in DIG: comps["minecraft:digger"] = {"use_efficiency": True, "destroy_speeds": [{"block": {"tags": t}, "speed": sp} for t, sp in DIG[kind]]}

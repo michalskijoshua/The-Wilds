@@ -19,7 +19,7 @@ function Get-Ids([string]$root) {
 }
 $a = Get-Ids $Wilds; $b = Get-Ids $Other
 $hits = $a.Keys | Where-Object { $b.ContainsKey($_) }
-$prefix = $a.Keys | Where-Object { $_ -like 'identifier|*' -and $_ -notlike 'identifier|wilds:*' -and $_ -notlike 'identifier|geometry.*' }
+$prefix = $a.Keys | Where-Object { $_ -like 'identifier|*' -and $_ -notlike 'identifier|thewilds:*' -and $_ -notlike 'identifier|geometry.*' }
 "Wilds ids: $($a.Count)   other ids: $($b.Count)"
-if ($prefix) { "Wilds identifiers without the wilds: prefix:"; $prefix } else { "All Wilds identifiers use wilds: (geometry ids excepted)." }
-if ($hits) { "COLLISIONS:"; $hits | ForEach-Object { "  $_   wilds: $($a[$_])   other: $($b[$_])" }; exit 1 } else { "No collisions." }
+if ($prefix) { "Wilds identifiers without the thewilds: prefix:"; $prefix } else { "All Wilds identifiers use thewilds: (geometry ids excepted)." }
+if ($hits) { "COLLISIONS:"; $hits | ForEach-Object { "  $_   thewilds: $($a[$_])   other: $($b[$_])" }; exit 1 } else { "No collisions." }

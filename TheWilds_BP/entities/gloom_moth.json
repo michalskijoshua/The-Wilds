@@ -2,12 +2,12 @@
   "format_version": "1.21.90",
   "minecraft:entity": {
     "description": {
-      "identifier": "wilds:gloom_moth",
+      "identifier": "thewilds:gloom_moth",
       "is_spawnable": true,
       "is_summonable": true
     },
     "component_groups": {
-      "wilds:var_gloom_moth": {
+      "thewilds:var_gloom_moth": {
         "minecraft:variant": {
           "value": 0
         },
@@ -15,7 +15,7 @@
           "table": "loot_tables/entities/gloom_moth_gloom_moth.json"
         }
       },
-      "wilds:wild": {
+      "thewilds:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
             "min_distance": 40,
@@ -27,10 +27,10 @@
           }
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "minecraft:persistent": {}
       },
-      "wilds:air": {
+      "thewilds:air": {
         "minecraft:mark_variant": {
           "value": 0
         },
@@ -63,7 +63,7 @@
           ]
         }
       },
-      "wilds:mode_1": {
+      "thewilds:mode_1": {
         "minecraft:mark_variant": {
           "value": 1
         },
@@ -118,49 +118,49 @@
       }
     },
     "events": {
-      "wilds:var_gloom_moth": {
+      "thewilds:var_gloom_moth": {
         "remove": {
           "component_groups": []
         },
         "add": {
           "component_groups": [
-            "wilds:var_gloom_moth"
+            "thewilds:var_gloom_moth"
           ]
         }
       },
-      "wilds:keep": {
+      "thewilds:keep": {
         "remove": {
           "component_groups": [
-            "wilds:wild"
+            "thewilds:wild"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:keep"
+            "thewilds:keep"
           ]
         }
       },
-      "wilds:air": {
+      "thewilds:air": {
         "remove": {
           "component_groups": [
-            "wilds:mode_1"
+            "thewilds:mode_1"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:air"
+            "thewilds:air"
           ]
         }
       },
-      "wilds:mode_1": {
+      "thewilds:mode_1": {
         "remove": {
           "component_groups": [
-            "wilds:air"
+            "thewilds:air"
           ]
         },
         "add": {
           "component_groups": [
-            "wilds:mode_1"
+            "thewilds:mode_1"
           ]
         }
       },
@@ -173,26 +173,26 @@
             },
             "add": {
               "component_groups": [
-                "wilds:var_gloom_moth"
+                "thewilds:var_gloom_moth"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
-                "wilds:wild",
-                "wilds:air"
+                "thewilds:wild",
+                "thewilds:air"
               ]
             }
           }
         ]
       },
-      "wilds:spawn_gloom_moth": {
+      "thewilds:spawn_gloom_moth": {
         "add": {
           "component_groups": [
-            "wilds:var_gloom_moth",
-            "wilds:keep",
-            "wilds:air"
+            "thewilds:var_gloom_moth",
+            "thewilds:keep",
+            "thewilds:air"
           ]
         }
       }

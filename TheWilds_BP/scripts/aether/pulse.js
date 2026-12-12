@@ -4,12 +4,12 @@
 // Withered (no warning, by decision): crops lose a stage, flowers and saplings become dead bushes.
 // Potted plants: a flower pot keeps its plant inside the pot block, so a potted plant is never a plant block in the
 // world; on top of that, every target must stand on soil (farmland for crops, dirt-family for the rest).
-// No duplicate pulses: one loop, the due time is stored on the seed itself (wilds:next_pulse), and a block is touched
+// No duplicate pulses: one loop, the due time is stored on the seed itself (thewilds:next_pulse), and a block is touched
 // by at most one seed per loop.
 import { world, system, guard, dbg, sfx, each } from "../core/util.js";
 import { CROPS, canGrow, growBy } from "../core/crops.js";
 
-const SEED = "wilds:aetherseed";
+const SEED = "thewilds:aetherseed";
 export const PULSE = { everyMs: 45000, radius: 5, maxTargets: 3, below: 3, above: 3 };   // below 3: it hovers 1-2 blocks up
 const FORM = ["original", "bloom", "withered"];
 const FLOWERS = new Set(["dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
@@ -52,7 +52,7 @@ function apply(form, b, dim, touched) {
 /** TW-24: one key per block per dimension ("dimensionId:x:y:z"), so the same coordinates in two dimensions differ. */
 const tkey = (dim, l) => `${dim.id}:${l.x}:${l.y}:${l.z}`;
 function pulse(seed, touched) {
-  const form = seed.getProperty("wilds:form"), dim = seed.dimension;
+  const form = seed.getProperty("thewilds:form"), dim = seed.dimension;
   const cx = Math.floor(seed.location.x), cy = Math.floor(seed.location.y), cz = Math.floor(seed.location.z);
   const found = [];
   for (let x = cx - PULSE.radius; x <= cx + PULSE.radius; x++)
@@ -87,10 +87,10 @@ system.runInterval(guard("aether", () => {
     let list; try { list = world.getDimension(d).getEntities({ type: SEED }); } catch { continue; }
     each("pulse", list, (s) => {
       if (done >= PER_RUN || !s.isValid) return;
-      const due = s.getDynamicProperty("wilds:next_pulse");
-      if (due === undefined) { s.setDynamicProperty("wilds:next_pulse", t + PULSE.everyMs * (0.5 + Math.random() * 0.5)); return; }   // stagger new seeds
+      const due = s.getDynamicProperty("thewilds:next_pulse");
+      if (due === undefined) { s.setDynamicProperty("thewilds:next_pulse", t + PULSE.everyMs * (0.5 + Math.random() * 0.5)); return; }   // stagger new seeds
       if (t < due) return;
-      s.setDynamicProperty("wilds:next_pulse", t + PULSE.everyMs);                // set before acting: one pulse per due time
+      s.setDynamicProperty("thewilds:next_pulse", t + PULSE.everyMs);                // set before acting: one pulse per due time
       pulse(s, touched); done++;
     });
   }
@@ -100,8 +100,8 @@ export function seedForm(player, name) {
   const s = player.dimension.getEntities({ type: SEED, location: player.location, maxDistance: 16, closest: 1 })[0];
   if (!s) return player.sendMessage("§eNo Aetherseed within 16 blocks.");
   const i = FORM.indexOf(name);
-  if (i < 0) return player.sendMessage(`§bThis Aetherseed is ${FORM[s.getProperty("wilds:form")]}. Use original, bloom or withered to change it.`);
-  s.triggerEvent(`wilds:form_${name}`);
-  s.setDynamicProperty("wilds:next_pulse", Date.now() + 3000);
+  if (i < 0) return player.sendMessage(`§bThis Aetherseed is ${FORM[s.getProperty("thewilds:form")]}. Use original, bloom or withered to change it.`);
+  s.triggerEvent(`thewilds:form_${name}`);
+  s.setDynamicProperty("thewilds:next_pulse", Date.now() + 3000);
   player.sendMessage(`§bAetherseed is now ${name}; it pulses in 3 s.`);
 }

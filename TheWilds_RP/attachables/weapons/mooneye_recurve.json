@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "wilds:mooneye_recurve",
+      "identifier": "thewilds:mooneye_recurve",
       "materials": {
         "default": "entity_alphatest",
         "enchanted": "entity_alphatest_glint"

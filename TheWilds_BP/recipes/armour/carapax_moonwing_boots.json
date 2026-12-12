@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wilds:carapax_moonwing_boots"
+      "identifier": "thewilds:carapax_moonwing_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "M": {
-        "item": "wilds:carapex_scute_moonwing"
+        "item": "thewilds:carapex_scute_moonwing"
       }
     },
     "unlock": [
       {
-        "item": "wilds:carapex_scute_moonwing"
+        "item": "thewilds:carapex_scute_moonwing"
       }
     ],
     "result": {
-      "item": "wilds:carapax_moonwing_boots",
+      "item": "thewilds:carapax_moonwing_boots",
       "count": 1
     }
   }

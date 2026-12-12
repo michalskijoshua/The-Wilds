@@ -1,7 +1,7 @@
 {
   "entity_sounds": {
     "entities": {
-      "wilds:bloomling": {
+      "thewilds:bloomling": {
         "volume": 1.0,
         "pitch": [
           0.9,
@@ -17,7 +17,7 @@
           }
         }
       },
-      "wilds:frost_lynx": {
+      "thewilds:frost_lynx": {
         "volume": 1.0,
         "pitch": [
           0.9,
@@ -29,7 +29,7 @@
           "death": "wilds.frost_lynx.death"
         }
       },
-      "wilds:carapex": {
+      "thewilds:carapex": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -41,7 +41,7 @@
           "death": "wilds.carapex.death"
         }
       },
-      "wilds:gloom_moth": {
+      "thewilds:gloom_moth": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -53,7 +53,7 @@
           "death": "wilds.gloom_moth.death"
         }
       },
-      "wilds:shelltortoise": {
+      "thewilds:shelltortoise": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -65,7 +65,7 @@
           "death": "wilds.shelltortoise.death"
         }
       },
-      "wilds:tumbletusk": {
+      "thewilds:tumbletusk": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -77,7 +77,7 @@
           "death": "wilds.tumbletusk.death"
         }
       },
-      "wilds:cliffjaw": {
+      "thewilds:cliffjaw": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -88,7 +88,7 @@
           "death": "wilds.cliffjaw.death"
         }
       },
-      "wilds:sprucewarden": {
+      "thewilds:sprucewarden": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -99,7 +99,7 @@
           "death": "wilds.sprucewarden.death"
         }
       },
-      "wilds:timberhorn": {
+      "thewilds:timberhorn": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -110,7 +110,7 @@
           "death": "wilds.timberhorn.death"
         }
       },
-      "wilds:vinecrawler": {
+      "thewilds:vinecrawler": {
         "volume": 1.0,
         "pitch": [
           0.96,
@@ -125,7 +125,7 @@
           "death": "wilds.vinecrawler.death"
         }
       },
-      "wilds:vinecrawler_broodling": {
+      "thewilds:vinecrawler_broodling": {
         "volume": 1.0,
         "pitch": [
           0.96,

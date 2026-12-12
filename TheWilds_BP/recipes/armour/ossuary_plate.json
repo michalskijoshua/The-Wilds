@@ -2,7 +2,7 @@
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "wilds:ossuary_plate"
+      "identifier": "thewilds:ossuary_plate"
     },
     "tags": [
       "crafting_table"
@@ -27,7 +27,7 @@
       }
     ],
     "result": {
-      "item": "wilds:ossuary_plate",
+      "item": "thewilds:ossuary_plate",
       "count": 2
     }
   }

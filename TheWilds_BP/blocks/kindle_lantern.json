@@ -2,30 +2,30 @@
   "format_version": "1.21.90",
   "minecraft:block": {
     "description": {
-      "identifier": "wilds:kindle_lantern",
+      "identifier": "thewilds:kindle_lantern",
       "menu_category": {
         "category": "none"
       },
       "states": {
-        "wilds:variant": [
+        "thewilds:variant": [
           0,
           1,
           2,
           3,
           4
         ],
-        "wilds:lit": [
+        "thewilds:lit": [
           true,
           false
         ],
-        "wilds:hanging": [
+        "thewilds:hanging": [
           false,
           true
         ]
       }
     },
     "components": {
-      "minecraft:display_name": "tile.wilds:kindle_lantern.name",
+      "minecraft:display_name": "tile.thewilds:kindle_lantern.name",
       "minecraft:geometry": "geometry.wilds_kindle_lantern",
       "minecraft:material_instances": {
         "*": {
@@ -68,7 +68,7 @@
     },
     "permutations": [
       {
-        "condition": "q.block_state('wilds:variant') == 0 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 0 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -105,7 +105,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 0 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 0 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -142,7 +142,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 0 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 0 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -179,7 +179,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 0 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 0 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -216,7 +216,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 1 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 1 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -253,7 +253,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 1 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 1 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -290,7 +290,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 1 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 1 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -327,7 +327,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 1 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 1 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -364,7 +364,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 2 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 2 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -401,7 +401,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 2 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 2 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -438,7 +438,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 2 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 2 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -475,7 +475,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 2 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 2 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -512,7 +512,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 3 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 3 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -549,7 +549,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 3 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 3 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -586,7 +586,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 3 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 3 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -623,7 +623,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 3 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 3 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -660,7 +660,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 4 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 4 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -697,7 +697,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 4 && q.block_state('wilds:lit') == true && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 4 && q.block_state('thewilds:lit') == true && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -734,7 +734,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 4 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == false",
+        "condition": "q.block_state('thewilds:variant') == 4 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == false",
         "components": {
           "minecraft:material_instances": {
             "*": {
@@ -771,7 +771,7 @@
         }
       },
       {
-        "condition": "q.block_state('wilds:variant') == 4 && q.block_state('wilds:lit') == false && q.block_state('wilds:hanging') == true",
+        "condition": "q.block_state('thewilds:variant') == 4 && q.block_state('thewilds:lit') == false && q.block_state('thewilds:hanging') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
