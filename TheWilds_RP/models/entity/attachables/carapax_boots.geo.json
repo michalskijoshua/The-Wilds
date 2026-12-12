@@ -24,6 +24,22 @@
           ]
         },
         {
+          "name": "rightLeg",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ]
+        },
+        {
+          "name": "leftLeg",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ]
+        },
+        {
           "name": "wilds_boots",
           "pivot": [
             0,
@@ -1316,7 +1332,7 @@
               ]
             }
           ],
-          "parent": "wilds_boots"
+          "parent": "leftLeg"
         },
         {
           "name": "wilds_boot_r",
@@ -2601,7 +2617,7 @@
               ]
             }
           ],
-          "parent": "wilds_boots"
+          "parent": "rightLeg"
         }
       ]
     }

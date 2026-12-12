@@ -24,6 +24,22 @@
           ]
         },
         {
+          "name": "rightLeg",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ]
+        },
+        {
+          "name": "leftLeg",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ]
+        },
+        {
           "name": "wilds_belt",
           "pivot": [
             0.0,
@@ -833,7 +849,7 @@
               }
             }
           ],
-          "parent": "wilds_hips"
+          "parent": "leftLeg"
         },
         {
           "name": "wilds_right_leg",
@@ -992,7 +1008,7 @@
               }
             }
           ],
-          "parent": "wilds_hips"
+          "parent": "rightLeg"
         }
       ]
     }

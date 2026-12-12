@@ -6,6 +6,8 @@
   3. No geometry adds an armor_offset.* locator (several looks on one entity clashed on devices), and the looks of one
      entity agree on where their "body" bone is (the game builds armor_offset.default_neck from it: 0.0.39 device log).
   4. The RP manifest declares the "pbr" capability (0.0.41: without it Vibrant Visuals was off on the Director's Realm).
+  5. Armour geometry has the player bones it must follow (0.0.43: 27 pieces lacked arm/leg bones and stayed stiff):
+     helmet: head; chestplate: body, rightArm, leftArm; leggings and boots: rightLeg, leftLeg.
 Exits 1 on any problem. Usage: python3 tools/check_pack.py
 """
 import glob, json, os, re, sys
@@ -48,6 +50,14 @@ for kind, pat in (("attachable", "attachables/**/*.json"), ("client_entity", "en
             used = set(re.findall(r"\b(Geometry|Texture|Material)\.([A-Za-z0-9_]+)", json.dumps(r)))
             for k, n in used:
                 if f"{k}.{n}" not in names: probs.append(f"{ident}: {rid} uses {k}.{n}, not defined by the entity")
+NEED = {"helmet": {"head"}, "chestplate": {"body", "rightArm", "leftArm"}, "leggings": {"rightLeg", "leftLeg"}, "boots": {"rightLeg", "leftLeg"}}
+for f in glob.glob(os.path.join(RP, "models", "entity", "attachables", "*.geo.json")):
+    n = os.path.basename(f)[:-len(".geo.json")]
+    slot = next((k for k in NEED if re.search(rf"_{k}(_glow|_layer\d+)?$", n)), None)
+    if not slot: continue
+    for g in json.load(open(f))["minecraft:geometry"]:
+        miss = NEED[slot] - {b["name"] for b in g["bones"]}
+        if miss: probs.append(f"{n}: {slot} geometry lacks player bone(s) {sorted(miss)}: it would not follow the wearer")
 if "pbr" not in json.load(open(os.path.join(RP, "manifest.json"))).get("capabilities", []):
     probs.append("manifest.json: no \"pbr\" capability (Vibrant Visuals gets switched off for the whole world)")
 for p in probs: print("PROBLEM", p)

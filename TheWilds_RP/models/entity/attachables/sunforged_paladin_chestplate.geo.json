@@ -24,6 +24,22 @@
           ]
         },
         {
+          "name": "rightArm",
+          "pivot": [
+            -5,
+            22,
+            0
+          ]
+        },
+        {
+          "name": "leftArm",
+          "pivot": [
+            5,
+            22,
+            0
+          ]
+        },
+        {
           "name": "wilds_torso",
           "pivot": [
             0.0,
@@ -2599,7 +2615,7 @@
               }
             }
           ],
-          "parent": "wilds_torso"
+          "parent": "leftArm"
         },
         {
           "name": "wilds_left_arm",
@@ -3372,7 +3388,7 @@
               }
             }
           ],
-          "parent": "wilds_torso"
+          "parent": "rightArm"
         },
         {
           "name": "wilds_right_arm",

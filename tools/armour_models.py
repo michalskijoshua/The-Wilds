@@ -94,6 +94,16 @@ def slot_geometries(path, ident_prefix, tex_outs, assign, flip=False, keep_anim=
                 nb = dict(b); nb["name"] = f"wilds_{b['name']}"
                 p = b.get("parent")
                 nb["parent"] = f"wilds_{p}" if p and own.get(p) and own[p][0] == slot else o[1]
+                if b["name"] in assign and nb["parent"] != o[1] and p and own.get(p) and own[p][1] != o[1]:
+                    # 0.0.43: a bone assigned to its own player bone (arm, leg) hangs from it, not from a body-side
+                    # parent in the same slot (that left arms and legs following the chest only). Pivots are absolute
+                    # in Bedrock geometry, so the part keeps its place unless an ancestor on the way is rotated.
+                    q = p
+                    while q and own.get(q) and own[q][0] == slot and own[q][1] != o[1]:
+                        qb = next(x for x in src_bones if x["name"] == q)
+                        assert not any(qb.get("rotation", [0, 0, 0])), f"{path}: {q} is rotated; re-parenting {b['name']} would move it"
+                        q = qb.get("parent")
+                    nb["parent"] = o[1]
                 if nb["parent"] in PLAYER and nb["parent"] not in used_players: used_players.append(nb["parent"])
                 mine.append(nb)
             if li > 0 and not any(b["cubes"] for b in mine): layers.append(None); continue

@@ -24,6 +24,22 @@
           ]
         },
         {
+          "name": "rightArm",
+          "pivot": [
+            -5,
+            22,
+            0
+          ]
+        },
+        {
+          "name": "leftArm",
+          "pivot": [
+            5,
+            22,
+            0
+          ]
+        },
+        {
           "name": "wilds_chestplate",
           "pivot": [
             0,
@@ -516,7 +532,7 @@
             0
           ],
           "cubes": [],
-          "parent": "wilds_chestplate"
+          "parent": "rightArm"
         },
         {
           "name": "wilds_arm_r",
@@ -1149,7 +1165,7 @@
             0
           ],
           "cubes": [],
-          "parent": "wilds_chestplate"
+          "parent": "leftArm"
         },
         {
           "name": "wilds_arm_l",

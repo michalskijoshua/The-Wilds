@@ -24,6 +24,22 @@
           ]
         },
         {
+          "name": "rightLeg",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ]
+        },
+        {
+          "name": "leftLeg",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ]
+        },
+        {
           "name": "wilds_leggings",
           "pivot": [
             0,
@@ -1212,7 +1228,7 @@
             0
           ],
           "cubes": [],
-          "parent": "wilds_leggings"
+          "parent": "rightLeg"
         },
         {
           "name": "wilds_leg_r",
@@ -1381,7 +1397,7 @@
             0
           ],
           "cubes": [],
-          "parent": "wilds_leggings"
+          "parent": "leftLeg"
         },
         {
           "name": "wilds_leg_l",
