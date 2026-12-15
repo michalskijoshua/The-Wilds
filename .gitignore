@@ -4,3 +4,4 @@ bds*/
 *.mcpack
 test_logs/
 __pycache__/
+/tools/__scratch__/
